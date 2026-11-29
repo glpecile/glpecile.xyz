@@ -485,13 +485,9 @@
 		transition: scale 200ms var(--ease-reveal);
 	}
 
-	.nav-link:focus-visible .nav-link-label::after,
-	[aria-current="page"] > .nav-link-label::after {
-		scale: 1;
-	}
-
 	[aria-current="page"] > .nav-link-label::after {
 		background: var(--color-link);
+		scale: 1;
 	}
 
 	@media (hover: hover) and (pointer: fine) {
@@ -515,7 +511,6 @@
 			transition: opacity 150ms ease;
 		}
 
-		.nav-link:focus-visible .nav-link-label::after,
 		[aria-current="page"] > .nav-link-label::after {
 			opacity: 1;
 		}
