@@ -45,7 +45,10 @@ const headings = Astro.props.headings.filter(
 			aria-hidden="true"
 		>
 			<span class="h-0.5 w-32 overflow-hidden rounded-full bg-border">
-				<span class="block h-full w-0 bg-link" data-toc-bar></span>
+				<span
+					class="block h-full origin-left scale-x-0 bg-link"
+					data-toc-bar
+				></span>
 			</span>
 			<span class="font-mono text-xs" data-toc-percent>
 				0%
@@ -86,7 +89,7 @@ const headings = Astro.props.headings.filter(
 			const progress =
 				max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1;
 
-			bar.style.width = `${progress * 100}%`;
+			bar.style.scale = `${progress} 1`;
 			percent.textContent = `${Math.round(progress * 100)}%`;
 			// Title only once the post's own h1 has scrolled out of view.
 			title.toggleAttribute(
