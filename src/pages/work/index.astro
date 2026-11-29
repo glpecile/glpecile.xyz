@@ -141,7 +141,9 @@ const cvFileName = cvDownloadName();
 		)}
 	</section>
 
-	<Toaster client:load position="bottom-center" />
+	<div class="absolute">
+		<Toaster client:load position="bottom-center" />
+	</div>
 
 	<script>
 		import { sayHello } from "@/components/hello-toast";

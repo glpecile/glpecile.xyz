@@ -97,7 +97,9 @@ const introExtra = `Jump with ${navShortcutCopy}.<span class="block">Move throug
 			for the rest.
 		</p>
 
-		<FilmListLoader client:load limit={4} layout="grid" films={latestFilms} />
+		<div>
+			<FilmListLoader client:load limit={4} layout="grid" films={latestFilms} />
+		</div>
 
 		<MoreLink href="/films" label="all films" />
 	</section>

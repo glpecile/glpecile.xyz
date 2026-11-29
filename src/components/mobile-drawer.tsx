@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Drawer } from "vaul";
 
 import { icons } from "@/lib/icons";
@@ -7,31 +7,40 @@ import { siteConfig } from "#config/site";
 
 type Props = { menu: "nav" | "footer"; currentPath?: string };
 
+const desktopQuery = "(min-width: 640px)";
+
+const subscribeDesktop = (onChange: () => void) => {
+	const media = window.matchMedia(desktopQuery);
+	media.addEventListener("change", onChange);
+	return () => media.removeEventListener("change", onChange);
+};
+
+const getDesktop = () => window.matchMedia(desktopQuery).matches;
+
+const subscribeTheme = (onChange: () => void) => {
+	const observer = new MutationObserver(onChange);
+	observer.observe(document.documentElement, {
+		attributes: true,
+		attributeFilter: ["data-theme-preference"],
+	});
+	return () => observer.disconnect();
+};
+
+const getTheme = () =>
+	document.documentElement.dataset.themePreference ?? "auto";
+
 export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 	const [open, setOpen] = useState(false);
 	const [instant, setInstant] = useState(false);
-	const [theme, setTheme] = useState("auto");
+	const desktop = useSyncExternalStore(
+		subscribeDesktop,
+		getDesktop,
+		() => false,
+	);
+	const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "auto");
 	const isNav = menu === "nav";
 
-	useEffect(() => {
-		const desktop = window.matchMedia("(min-width: 640px)");
-		const closeOnDesktop = () => {
-			if (desktop.matches) setOpen(false);
-		};
-		desktop.addEventListener("change", closeOnDesktop);
-		const root = document.documentElement;
-		const syncTheme = () => setTheme(root.dataset.themePreference ?? "auto");
-		const observer = new MutationObserver(syncTheme);
-		observer.observe(root, {
-			attributes: true,
-			attributeFilter: ["data-theme-preference"],
-		});
-		syncTheme();
-		return () => {
-			desktop.removeEventListener("change", closeOnDesktop);
-			observer.disconnect();
-		};
-	}, []);
+	if (open && desktop) setOpen(false);
 
 	return (
 		<Drawer.Root
@@ -43,7 +52,7 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 			<Drawer.Trigger
 				aria-label={isNav ? "Open navigation" : "Open footer menu"}
 				onClick={(event) => setInstant(event.detail === 0)}
-				className="-mr-3 inline-flex size-11 cursor-pointer items-center justify-center text-tone-mid hover:text-foreground sm:hidden"
+				className="-mr-3 inline-flex size-11 cursor-pointer items-center justify-center text-tone-mid transition-[color,scale] duration-150 ease-(--ease-reveal) [-webkit-tap-highlight-color:transparent] hover:text-foreground active:scale-[0.97] motion-reduce:transition-colors sm:hidden"
 			>
 				{isNav ? (
 					<span aria-hidden="true" className="flex w-5 flex-col gap-1.5">
@@ -150,13 +159,24 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 													?.click()
 											}
 											className={cn(
-												"flex min-h-12 cursor-pointer items-center justify-between gap-4 text-left",
+												"flex min-h-12 cursor-pointer items-center justify-between gap-4 text-left transition-colors duration-150 in-data-[instant=true]:transition-none",
 												theme === item.theme
-													? "text-foreground font-[575]"
+													? "text-foreground"
 													: "text-tone-mid",
 											)}
 										>
-											<span>{item.theme}</span>
+											<span className="inline-flex items-center gap-2.5">
+												{item.theme}
+												<span
+													aria-hidden="true"
+													className={cn(
+														"size-1.5 rounded-full bg-link transition-[opacity,scale] duration-200 ease-(--ease-reveal) in-data-[instant=true]:transition-none! motion-reduce:transition-opacity",
+														theme === item.theme
+															? "opacity-100"
+															: "scale-50 opacity-0",
+													)}
+												/>
+											</span>
 											<span className="kbd" aria-hidden="true">
 												{item.shortcut}
 											</span>

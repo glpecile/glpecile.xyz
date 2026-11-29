@@ -5,24 +5,31 @@ import { render, type CollectionEntry } from "astro:content";
 import Icon from "@/components/icon.astro";
 import PostToc from "@/components/post-toc.astro";
 import PostAuthors from "@/components/post-authors.astro";
+import SectionLabel from "@/components/section-label.astro";
 import SiteLayout from "@/layouts/site-layout.astro";
-import { formatDate, getBlogPosts } from "@/lib/blog";
+import { formatDate, getBlogPostUrl, getBlogPosts } from "@/lib/blog";
 import { formatReadingTime, getReadingTimeMinutes } from "@/lib/reading-time";
 
 export const getStaticPaths = (async () => {
 	const posts = await getBlogPosts();
 
-	return posts.map((post) => ({
+	return posts.map((post, index) => ({
 		params: { slug: post.id },
-		props: { post },
+		props: {
+			post,
+			nearby: [posts[index - 1], posts[index + 1]].filter(
+				(other) => other !== undefined,
+			),
+		},
 	}));
 }) satisfies GetStaticPaths;
 
 type Props = {
 	post: CollectionEntry<"blog">;
+	nearby: CollectionEntry<"blog">[];
 };
 
-const { post } = Astro.props as Props;
+const { post, nearby } = Astro.props as Props;
 const { Content, headings } = await render(post);
 const displayDate = post.data.updatedDate ?? post.data.pubDate;
 const readingTime = formatReadingTime(getReadingTimeMinutes(post.body));
@@ -317,4 +324,28 @@ const postPath = `/blog/${post.id}`;
 			})();
 		</script>
 	</article>
+
+	{nearby.length > 0 && (
+		<nav aria-labelledby="keep-reading" class="space-y-4" data-reveal>
+			<SectionLabel id="keep-reading" label="keep reading" />
+			<ol class="space-y-3">
+				{nearby.map((other) => (
+					<li data-tui-row class="flex items-baseline gap-3">
+						<a class="min-w-0 no-underline" href={getBlogPostUrl(other.id)}>
+							{other.data.title}
+						</a>
+						<span
+							aria-hidden="true"
+							class="hidden min-w-4 flex-1 -translate-y-1 border-b border-dashed border-border sm:block"
+						></span>
+						<time class="ml-auto shrink-0 font-mono text-xs text-tone-faint">
+							{formatDate(
+								other.data.updatedDate ?? other.data.pubDate,
+							).toLowerCase()}
+						</time>
+					</li>
+				))}
+			</ol>
+		</nav>
+	)}
 </SiteLayout>
