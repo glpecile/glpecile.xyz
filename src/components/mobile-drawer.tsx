@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Drawer } from "vaul";
 
 import { icons } from "@/lib/icons";
@@ -7,31 +7,42 @@ import { siteConfig } from "#config/site";
 
 type Props = { menu: "nav" | "footer"; currentPath?: string };
 
+const desktopQuery = "(min-width: 640px)";
+
+const subscribeDesktop = (onChange: () => void) => {
+	const media = window.matchMedia(desktopQuery);
+	media.addEventListener("change", onChange);
+	return () => media.removeEventListener("change", onChange);
+};
+
+const getDesktop = () => window.matchMedia(desktopQuery).matches;
+
+// The head script owns the theme; read it off <html> instead of copying it.
+const subscribeTheme = (onChange: () => void) => {
+	const observer = new MutationObserver(onChange);
+	observer.observe(document.documentElement, {
+		attributes: true,
+		attributeFilter: ["data-theme-preference"],
+	});
+	return () => observer.disconnect();
+};
+
+const getTheme = () =>
+	document.documentElement.dataset.themePreference ?? "auto";
+
 export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 	const [open, setOpen] = useState(false);
 	const [instant, setInstant] = useState(false);
-	const [theme, setTheme] = useState("auto");
+	const desktop = useSyncExternalStore(
+		subscribeDesktop,
+		getDesktop,
+		() => false,
+	);
+	const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "auto");
 	const isNav = menu === "nav";
 
-	useEffect(() => {
-		const desktop = window.matchMedia("(min-width: 640px)");
-		const closeOnDesktop = () => {
-			if (desktop.matches) setOpen(false);
-		};
-		desktop.addEventListener("change", closeOnDesktop);
-		const root = document.documentElement;
-		const syncTheme = () => setTheme(root.dataset.themePreference ?? "auto");
-		const observer = new MutationObserver(syncTheme);
-		observer.observe(root, {
-			attributes: true,
-			attributeFilter: ["data-theme-preference"],
-		});
-		syncTheme();
-		return () => {
-			desktop.removeEventListener("change", closeOnDesktop);
-			observer.disconnect();
-		};
-	}, []);
+	// The drawer only exists below sm; widening the window closes it.
+	if (open && desktop) setOpen(false);
 
 	return (
 		<Drawer.Root
