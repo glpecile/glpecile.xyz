@@ -608,6 +608,13 @@
 		padding: 1rem 1.125rem;
 	}
 
+	/* Wide code and diagrams scroll sideways; keep that bar thin and quiet. */
+	.blog-prose pre,
+	.diagram {
+		scrollbar-color: hsl(var(--foreground) / 0.2) transparent;
+		scrollbar-width: thin;
+	}
+
 	.blog-prose .code-frame {
 		position: relative;
 	}
