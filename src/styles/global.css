@@ -474,10 +474,9 @@
 	}
 
 	.nav-link-label::after {
-		background: hsl(var(--tone-faint));
+		border-top: 1px solid hsl(var(--tone-faint));
 		bottom: -0.25rem;
 		content: "";
-		height: 1px;
 		inset-inline: 0;
 		position: absolute;
 		scale: 0 1;
@@ -486,7 +485,7 @@
 	}
 
 	[aria-current="page"] > .nav-link-label::after {
-		background: var(--color-link);
+		border-color: var(--color-link);
 		scale: 1;
 	}
 
