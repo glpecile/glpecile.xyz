@@ -458,10 +458,6 @@
 		}
 	}
 
-	/*
-		Header nav link. The underline draws in from the left on hover and
-		stays drawn, in blue, on the current page.
-	*/
 	.nav-link {
 		-webkit-tap-highlight-color: transparent;
 		transition:
@@ -913,7 +909,6 @@
 	}
 }
 
-/* Nav rows settle in one after another while the drawer slides up. */
 @media (prefers-reduced-motion: no-preference) {
 	[data-mobile-drawer][data-state="open"]:not([data-instant="true"])
 		[data-drawer-row] {
