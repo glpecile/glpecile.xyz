@@ -458,6 +458,79 @@
 		}
 	}
 
+	/*
+		Header nav link. The underline draws in from the left on hover and
+		stays drawn, in blue, on the current page.
+	*/
+	.nav-link {
+		-webkit-tap-highlight-color: transparent;
+		transition:
+			color 150ms ease,
+			scale 150ms var(--ease-reveal);
+	}
+
+	.nav-link:active {
+		scale: 0.97;
+	}
+
+	.nav-link-label {
+		position: relative;
+	}
+
+	.nav-link-label::after {
+		background: hsl(var(--tone-faint));
+		bottom: -0.25rem;
+		content: "";
+		height: 1px;
+		inset-inline: 0;
+		position: absolute;
+		scale: 0 1;
+		transform-origin: left;
+		transition: scale 200ms var(--ease-reveal);
+	}
+
+	.nav-link:focus-visible .nav-link-label::after,
+	[aria-current="page"] > .nav-link-label::after {
+		scale: 1;
+	}
+
+	[aria-current="page"] > .nav-link-label::after {
+		background: var(--color-link);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.nav-link:hover .nav-link-label::after {
+			scale: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.nav-link {
+			transition: color 150ms ease;
+		}
+
+		.nav-link:active {
+			scale: none;
+		}
+
+		.nav-link-label::after {
+			opacity: 0;
+			scale: 1;
+			transition: opacity 150ms ease;
+		}
+
+		.nav-link:focus-visible .nav-link-label::after,
+		[aria-current="page"] > .nav-link-label::after {
+			opacity: 1;
+		}
+
+		@media (hover: hover) and (pointer: fine) {
+			.nav-link:hover .nav-link-label::after {
+				opacity: 1;
+			}
+		}
+	}
+
 	.blog-prose {
 		@apply text-blog;
 		color: hsl(var(--tone-mid));
@@ -837,6 +910,22 @@
 	[data-mobile-drawer] {
 		animation-duration: 0s !important;
 		transition: none !important;
+	}
+}
+
+/* Nav rows settle in one after another while the drawer slides up. */
+@media (prefers-reduced-motion: no-preference) {
+	[data-mobile-drawer][data-state="open"]:not([data-instant="true"])
+		[data-drawer-row] {
+		animation: drawer-row 250ms var(--ease-reveal) both;
+		animation-delay: calc(60ms + var(--row-index, 0) * 40ms);
+	}
+}
+
+@keyframes drawer-row {
+	from {
+		opacity: 0;
+		translate: 0 0.5rem;
 	}
 }
 

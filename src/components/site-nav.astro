@@ -27,18 +27,11 @@ const navItems = siteConfig.shortcuts.nav.map((item) => ({
 						aria-current={item.isActive ? "page" : undefined}
 						aria-keyshortcuts={item.shortcut}
 						class:list={[
-							"inline-flex items-center gap-1.5 no-underline transition-colors duration-150 hover:text-foreground",
+							"nav-link inline-flex items-center gap-1.5 no-underline hover:text-foreground",
 							item.isActive ? "text-foreground" : "text-tone-soft",
 						]}
 					>
-						<span
-							class:list={[
-								"lowercase",
-								item.isActive && "underline decoration-link underline-offset-4",
-							]}
-						>
-							{item.title}
-						</span>
+						<span class="nav-link-label lowercase">{item.title}</span>
 						<span class="kbd" aria-hidden="true">
 							{item.shortcut}
 						</span>
