@@ -458,6 +458,14 @@
 		}
 	}
 
+	.nav-line {
+		border-block-end: 1px solid var(--color-link);
+		inset-block-end: 0.15em;
+		inset-inline: 0;
+		position: absolute;
+		view-transition-name: nav-line;
+	}
+
 	.blog-prose {
 		@apply text-blog;
 		color: hsl(var(--tone-mid));
@@ -837,6 +845,25 @@
 	[data-mobile-drawer] {
 		animation-duration: 0s !important;
 		transition: none !important;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+
+	:root {
+		view-transition-name: none;
+	}
+
+	::view-transition {
+		pointer-events: none;
+	}
+
+	::view-transition-group(nav-line) {
+		animation-duration: 250ms;
+		animation-timing-function: var(--ease-reveal);
 	}
 }
 

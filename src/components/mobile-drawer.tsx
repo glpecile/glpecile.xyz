@@ -52,13 +52,21 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 			<Drawer.Trigger
 				aria-label={isNav ? "Open navigation" : "Open footer menu"}
 				onClick={(event) => setInstant(event.detail === 0)}
-				className="-mr-3 inline-flex size-11 cursor-pointer items-center justify-center text-tone-mid transition-[color,scale] duration-150 ease-(--ease-reveal) [-webkit-tap-highlight-color:transparent] hover:text-foreground active:scale-[0.97] motion-reduce:transition-colors sm:hidden"
+				className="group -mr-3 inline-flex size-11 cursor-pointer items-center justify-center text-tone-mid transition-[color,scale] duration-150 ease-(--ease-reveal) [-webkit-tap-highlight-color:transparent] hover:text-foreground active:scale-[0.97] motion-reduce:transition-colors sm:hidden"
 			>
 				{isNav ? (
-					<span aria-hidden="true" className="flex w-5 flex-col gap-1.5">
-						<span className="h-px w-full bg-current" />
-						<span className="h-px w-full bg-current" />
-						<span className="h-px w-full bg-current" />
+					<span
+						aria-hidden="true"
+						className={cn(
+							"flex w-5 flex-col gap-[6px] *:h-px *:w-full *:bg-current",
+							instant
+								? "*:transition-none"
+								: "*:transition-[translate,rotate,opacity] *:duration-200 *:ease-(--ease-reveal) motion-reduce:*:transition-none",
+						)}
+					>
+						<span className="group-data-[state=open]:translate-y-[7px] group-data-[state=open]:rotate-45" />
+						<span className="group-data-[state=open]:opacity-0" />
+						<span className="group-data-[state=open]:-translate-y-[7px] group-data-[state=open]:-rotate-45" />
 					</span>
 				) : (
 					<span aria-hidden="true" className="tracking-[-0.2em]">
