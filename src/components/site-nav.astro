@@ -18,7 +18,11 @@ const navItems = siteConfig.shortcuts.nav.map((item) => ({
 
 <div class="shrink-0" data-site-nav>
 	<MobileDrawer menu="nav" currentPath={currentPath} client:load />
-	<nav aria-label="Primary" class="hidden sm:block sm:w-auto">
+	<nav
+		aria-label="Primary"
+		class="relative hidden sm:block sm:w-auto"
+		data-nav-line
+	>
 		<ul class="flex items-center gap-x-5 gap-y-2 sm:justify-start">
 			{navItems.map((item) => (
 				<li>
@@ -31,7 +35,7 @@ const navItems = siteConfig.shortcuts.nav.map((item) => ({
 							item.isActive ? "text-foreground" : "text-tone-soft",
 						]}
 					>
-						<span class="nav-link-label relative lowercase">{item.title}</span>
+						<span class="lowercase">{item.title}</span>
 						<span class="kbd" aria-hidden="true">
 							{item.shortcut}
 						</span>
@@ -39,5 +43,41 @@ const navItems = siteConfig.shortcuts.nav.map((item) => ({
 				</li>
 			))}
 		</ul>
+		<span class="nav-line" aria-hidden="true"></span>
 	</nav>
 </div>
+
+<script is:inline>
+	(() => {
+		const nav = document.querySelector("[data-nav-line]");
+		const line = nav?.querySelector(".nav-line");
+		if (!nav || !line) return;
+		const current = nav.querySelector('[aria-current="page"]');
+
+		const place = (link, animate = true) => {
+			if (!link) {
+				line.removeAttribute("data-shown");
+				return;
+			}
+			if (!animate || !line.hasAttribute("data-shown")) {
+				nav.removeAttribute("data-ready");
+			}
+			const box = nav.getBoundingClientRect();
+			const label = link.firstElementChild.getBoundingClientRect();
+			line.style.setProperty("--x", `${label.left - box.left}px`);
+			line.style.setProperty("--w", `${label.width}`);
+			line.toggleAttribute("data-current", link === current);
+			line.getBoundingClientRect();
+			nav.setAttribute("data-ready", "");
+			line.setAttribute("data-shown", "");
+		};
+
+		nav.addEventListener("pointerover", (event) => {
+			if (event.pointerType === "touch") return;
+			const link = event.target.closest("a");
+			if (link) place(link);
+		});
+		nav.addEventListener("pointerleave", () => place(current));
+		new ResizeObserver(() => place(current, false)).observe(nav);
+	})();
+</script>

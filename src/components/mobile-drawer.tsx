@@ -1,4 +1,4 @@
-import { type CSSProperties, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Drawer } from "vaul";
 
 import { icons } from "@/lib/icons";
@@ -106,18 +106,14 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 						{isNav ? (
 							<nav aria-label="Mobile primary">
 								<ul className="flex flex-col text-base">
-									{siteConfig.shortcuts.nav.map((item, index) => {
+									{siteConfig.shortcuts.nav.map((item) => {
 										const active =
 											item.href === "/"
 												? currentPath === "/"
 												: currentPath === item.href ||
 													currentPath.startsWith(`${item.href}/`);
 										return (
-											<li
-												key={item.href}
-												data-tui-row=""
-												style={{ "--row-index": index } as CSSProperties}
-											>
+											<li key={item.href} data-tui-row="">
 												<a
 													href={item.href}
 													aria-current={active ? "page" : undefined}
