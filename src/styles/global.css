@@ -469,10 +469,6 @@
 		scale: 0.97;
 	}
 
-	.nav-link-label {
-		position: relative;
-	}
-
 	.nav-link-label::after {
 		border-top: 1px solid hsl(var(--tone-faint));
 		bottom: 0.15em;
