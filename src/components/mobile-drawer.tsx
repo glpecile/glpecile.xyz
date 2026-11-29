@@ -54,7 +54,7 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 			<Drawer.Trigger
 				aria-label={isNav ? "Open navigation" : "Open footer menu"}
 				onClick={(event) => setInstant(event.detail === 0)}
-				className="-mr-3 inline-flex size-11 cursor-pointer items-center justify-center text-tone-mid hover:text-foreground sm:hidden"
+				className="-mr-3 inline-flex size-11 cursor-pointer items-center justify-center text-tone-mid transition-[color,scale] duration-150 ease-(--ease-reveal) [-webkit-tap-highlight-color:transparent] hover:text-foreground active:scale-[0.97] motion-reduce:transition-colors sm:hidden"
 			>
 				{isNav ? (
 					<span aria-hidden="true" className="flex w-5 flex-col gap-1.5">
@@ -161,13 +161,25 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 													?.click()
 											}
 											className={cn(
-												"flex min-h-12 cursor-pointer items-center justify-between gap-4 text-left",
+												"flex min-h-12 cursor-pointer items-center justify-between gap-4 text-left transition-colors duration-150",
 												theme === item.theme
-													? "text-foreground font-[575]"
+													? "text-foreground"
 													: "text-tone-mid",
 											)}
 										>
-											<span>{item.theme}</span>
+											{/* Constant weight: a blue dot marks the choice, so the label never reflows. */}
+											<span className="inline-flex items-center gap-2.5">
+												{item.theme}
+												<span
+													aria-hidden="true"
+													className={cn(
+														"size-1.5 rounded-full bg-link transition-[opacity,scale] duration-200 ease-(--ease-reveal) in-data-[instant=true]:transition-none motion-reduce:transition-opacity",
+														theme === item.theme
+															? "opacity-100"
+															: "scale-50 opacity-0",
+													)}
+												/>
+											</span>
 											<span className="kbd" aria-hidden="true">
 												{item.shortcut}
 											</span>
