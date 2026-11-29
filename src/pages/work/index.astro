@@ -141,7 +141,10 @@ const cvFileName = cvDownloadName();
 		)}
 	</section>
 
-	<Toaster client:load position="bottom-center" />
+	{/* Out of flow: sonner's empty section would add a second gap in main. */}
+	<div class="fixed">
+		<Toaster client:load position="bottom-center" />
+	</div>
 
 	<script>
 		import { sayHello } from "@/components/hello-toast";
