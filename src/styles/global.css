@@ -178,7 +178,6 @@
 		text-underline-offset: 0.2em;
 	}
 
-	/* No one-word last lines in running text. */
 	p,
 	li,
 	blockquote,
@@ -320,7 +319,6 @@
 		scale: 0.97;
 	}
 
-	/* These controls press in on their own, so drop the grey tap flash on top. */
 	.action,
 	.card a,
 	.chip {
@@ -608,7 +606,6 @@
 		padding: 1rem 1.125rem;
 	}
 
-	/* Wide code and diagrams scroll sideways; keep that bar thin and quiet. */
 	.blog-prose pre,
 	.diagram {
 		scrollbar-color: hsl(var(--foreground) / 0.2) transparent;
@@ -674,7 +671,6 @@
 		transition: color 150ms ease;
 	}
 
-	/* The label is ~12px tall; grow the target to about 40px. */
 	.blog-prose .code-copy-button::before {
 		content: "";
 		inset: -0.75rem -0.5rem -0.3rem;

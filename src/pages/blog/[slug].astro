@@ -13,7 +13,6 @@ import { formatReadingTime, getReadingTimeMinutes } from "@/lib/reading-time";
 export const getStaticPaths = (async () => {
 	const posts = await getBlogPosts();
 
-	// Posts are newest first, so the neighbors are the next newer and older post.
 	return posts.map((post, index) => ({
 		params: { slug: post.id },
 		props: {

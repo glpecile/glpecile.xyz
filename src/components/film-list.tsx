@@ -79,8 +79,7 @@ const groupFilmsByMonth = <T extends LetterboxdFilm>(filmList: T[]) => {
 // image when the island hydrates, so there is no reload flash. (The runtime
 // `/_image` optimizer 404s on this prerendered site, so raw URLs are required.)
 // The 1px frame makes each poster read like a TUI pane; the grid brightens it
-// on hover like a focused one. Each poster sits beside its title text, which
-// already names the link, so the image itself is decorative.
+// on hover like a focused one.
 const Poster = ({
 	film,
 	className,

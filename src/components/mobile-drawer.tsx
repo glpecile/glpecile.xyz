@@ -17,7 +17,6 @@ const subscribeDesktop = (onChange: () => void) => {
 
 const getDesktop = () => window.matchMedia(desktopQuery).matches;
 
-// The head script owns the theme; read it off <html> instead of copying it.
 const subscribeTheme = (onChange: () => void) => {
 	const observer = new MutationObserver(onChange);
 	observer.observe(document.documentElement, {
@@ -41,7 +40,6 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 	const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "auto");
 	const isNav = menu === "nav";
 
-	// The drawer only exists below sm; widening the window closes it.
 	if (open && desktop) setOpen(false);
 
 	return (
@@ -167,7 +165,6 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 													: "text-tone-mid",
 											)}
 										>
-											{/* Constant weight: a blue dot marks the choice, so the label never reflows. */}
 											<span className="inline-flex items-center gap-2.5">
 												{item.theme}
 												<span
