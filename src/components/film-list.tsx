@@ -79,7 +79,8 @@ const groupFilmsByMonth = <T extends LetterboxdFilm>(filmList: T[]) => {
 // image when the island hydrates, so there is no reload flash. (The runtime
 // `/_image` optimizer 404s on this prerendered site, so raw URLs are required.)
 // The 1px frame makes each poster read like a TUI pane; the grid brightens it
-// on hover like a focused one.
+// on hover like a focused one. Each poster sits beside its title text, which
+// already names the link, so the image itself is decorative.
 const Poster = ({
 	film,
 	className,
@@ -89,7 +90,7 @@ const Poster = ({
 }) => (
 	<img
 		src={film.image}
-		alt={`Poster for ${film.title} (${film.year}).`}
+		alt=""
 		width={300}
 		height={450}
 		loading="lazy"
@@ -109,7 +110,7 @@ const FilmGrid = ({ films }: { films: FilmWithBlur[] }) => (
 					href={film.url}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="group block"
+					className="group block [-webkit-tap-highlight-color:transparent]"
 				>
 					{film.image ? (
 						<Poster
@@ -124,7 +125,9 @@ const FilmGrid = ({ films }: { films: FilmWithBlur[] }) => (
 						</div>
 					)}
 					<p className="mt-2 text-sm leading-snug">
-						<span className="text-foreground">{film.title}</span>
+						<span className="text-foreground transition-colors duration-150 group-hover:text-link">
+							{film.title}
+						</span>
 						<span className="text-tone-faint">, {film.year}</span>
 					</p>
 				</a>
@@ -156,6 +159,8 @@ const FilmTimeline = ({
 										href={film.url}
 										target="_blank"
 										rel="noopener noreferrer"
+										tabIndex={-1}
+										aria-hidden="true"
 										className="block shrink-0"
 									>
 										<Poster film={film} className="w-16 sm:w-20" />
