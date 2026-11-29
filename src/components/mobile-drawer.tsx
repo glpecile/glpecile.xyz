@@ -59,8 +59,9 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 						aria-hidden="true"
 						className={cn(
 							"flex w-5 flex-col gap-[6px] *:h-px *:w-full *:bg-current",
-							!instant &&
-								"*:transition-[translate,rotate,opacity] *:duration-200 *:ease-(--ease-reveal) motion-reduce:*:transition-none",
+							instant
+								? "*:transition-none"
+								: "*:transition-[translate,rotate,opacity] *:duration-200 *:ease-(--ease-reveal) motion-reduce:*:transition-none",
 						)}
 					>
 						<span className="group-data-[state=open]:translate-y-[7px] group-data-[state=open]:rotate-45" />

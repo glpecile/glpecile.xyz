@@ -458,31 +458,12 @@
 		}
 	}
 
-	.nav-link {
-		-webkit-tap-highlight-color: transparent;
-		transition:
-			color 150ms ease,
-			scale 150ms var(--ease-reveal);
-	}
-
-	.nav-link:active {
-		scale: 0.97;
-	}
-
-	/* The current page underline. It slides to the next page's link on navigation. */
 	.nav-line {
-		background: var(--color-link);
-		bottom: 0.15em;
-		height: 1px;
+		border-block-end: 1px solid var(--color-link);
+		inset-block-end: 0.15em;
 		inset-inline: 0;
 		position: absolute;
 		view-transition-name: nav-line;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.nav-link {
-			transition: none;
-		}
 	}
 
 	.blog-prose {
@@ -867,7 +848,6 @@
 	}
 }
 
-/* Only the nav underline moves between pages; the rest swaps at once. */
 @media (prefers-reduced-motion: no-preference) {
 	@view-transition {
 		navigation: auto;
@@ -875,6 +855,10 @@
 
 	:root {
 		view-transition-name: none;
+	}
+
+	::view-transition {
+		pointer-events: none;
 	}
 
 	::view-transition-group(nav-line) {

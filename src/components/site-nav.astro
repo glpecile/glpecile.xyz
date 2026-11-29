@@ -27,7 +27,7 @@ const navItems = siteConfig.shortcuts.nav.map((item) => ({
 						aria-current={item.isActive ? "page" : undefined}
 						aria-keyshortcuts={item.shortcut}
 						class:list={[
-							"nav-link inline-flex items-center gap-1.5 no-underline hover:text-foreground",
+							"inline-flex items-center gap-1.5 no-underline transition-[color,scale] duration-150 ease-(--ease-reveal) [-webkit-tap-highlight-color:transparent] hover:text-foreground active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-none",
 							item.isActive ? "text-foreground" : "text-tone-soft",
 						]}
 					>
@@ -47,12 +47,28 @@ const navItems = siteConfig.shortcuts.nav.map((item) => ({
 
 <script is:inline>
 	(() => {
-		// Keyboard navigation stays instant: skip the underline slide.
-		let keyboard = false;
-		addEventListener("keydown", () => (keyboard = true), true);
-		addEventListener("pointerdown", () => (keyboard = false), true);
+		const hasVisibleUnderline = () => {
+			const rect = document.querySelector(".nav-line")?.getBoundingClientRect();
+			return (
+				rect && rect.width > 0 && rect.bottom > 0 && rect.top < innerHeight
+			);
+		};
+
+		let lastInputWasKeyboard = false;
+		addEventListener("keydown", () => (lastInputWasKeyboard = true), true);
+		addEventListener("pointerdown", () => (lastInputWasKeyboard = false), true);
 		addEventListener("pageswap", (event) => {
-			if (keyboard) event.viewTransition?.skipTransition();
+			if (
+				event.viewTransition &&
+				(lastInputWasKeyboard || !hasVisibleUnderline())
+			) {
+				event.viewTransition.skipTransition();
+			}
+		});
+		addEventListener("pagereveal", (event) => {
+			if (event.viewTransition && !hasVisibleUnderline()) {
+				event.viewTransition.skipTransition();
+			}
 		});
 	})();
 </script>
