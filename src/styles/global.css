@@ -497,28 +497,9 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.nav-link {
-			transition: color 150ms ease;
-		}
-
-		.nav-link:active {
-			scale: none;
-		}
-
+		.nav-link,
 		.nav-link-label::after {
-			opacity: 0;
-			scale: 1;
-			transition: opacity 150ms ease;
-		}
-
-		[aria-current="page"] > .nav-link-label::after {
-			opacity: 1;
-		}
-
-		@media (hover: hover) and (pointer: fine) {
-			.nav-link:hover .nav-link-label::after {
-				opacity: 1;
-			}
+			transition: none;
 		}
 	}
 
