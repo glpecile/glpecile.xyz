@@ -116,7 +116,6 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 											<li
 												key={item.href}
 												data-tui-row=""
-												data-drawer-row=""
 												style={{ "--row-index": index } as CSSProperties}
 											>
 												<a

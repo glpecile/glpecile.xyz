@@ -881,12 +881,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	[data-mobile-drawer] [data-drawer-row] {
+	[data-mobile-drawer] [data-tui-row] {
 		animation: drawer-row 250ms var(--ease-reveal) both;
 		animation-delay: calc(60ms + var(--row-index, 0) * 40ms);
 	}
 
-	[data-mobile-drawer][data-instant="true"] [data-drawer-row] {
+	[data-mobile-drawer][data-instant="true"] [data-tui-row] {
 		animation-duration: 0s;
 		animation-delay: 0s;
 	}
