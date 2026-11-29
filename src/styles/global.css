@@ -475,7 +475,7 @@
 
 	.nav-link-label::after {
 		border-top: 1px solid hsl(var(--tone-faint));
-		bottom: -0.25rem;
+		bottom: 0.15em;
 		content: "";
 		inset-inline: 0;
 		position: absolute;
