@@ -159,7 +159,7 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 													?.click()
 											}
 											className={cn(
-												"flex min-h-12 cursor-pointer items-center justify-between gap-4 text-left transition-colors duration-150",
+												"flex min-h-12 cursor-pointer items-center justify-between gap-4 text-left transition-colors duration-150 in-data-[instant=true]:transition-none",
 												theme === item.theme
 													? "text-foreground"
 													: "text-tone-mid",
@@ -170,7 +170,7 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 												<span
 													aria-hidden="true"
 													className={cn(
-														"size-1.5 rounded-full bg-link transition-[opacity,scale] duration-200 ease-(--ease-reveal) in-data-[instant=true]:transition-none motion-reduce:transition-opacity",
+														"size-1.5 rounded-full bg-link transition-[opacity,scale] duration-200 ease-(--ease-reveal) in-data-[instant=true]:transition-none! motion-reduce:transition-opacity",
 														theme === item.theme
 															? "opacity-100"
 															: "scale-50 opacity-0",
