@@ -662,9 +662,16 @@
 		gap: 0.35rem;
 		padding: 0;
 		padding-bottom: 0.45rem;
-		position: static;
+		position: relative;
 		text-decoration: none;
 		transition: color 150ms ease;
+	}
+
+	/* The label is ~12px tall; grow the target to about 40px. */
+	.blog-prose .code-copy-button::before {
+		content: "";
+		inset: -0.75rem -0.5rem -0.3rem;
+		position: absolute;
 	}
 
 	.blog-prose .code-copy-button:focus-visible {
