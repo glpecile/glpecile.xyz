@@ -114,12 +114,12 @@ const FilmGrid = ({ films }: { films: FilmWithBlur[] }) => (
 					{film.image ? (
 						<Poster
 							film={film}
-							className="w-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-(--ease-reveal) motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:rotate-(--tilt) motion-safe:group-active:scale-[0.97]"
+							className="w-full group-active:scale-[0.97] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-(--ease-reveal) motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:rotate-(--tilt)"
 						/>
 					) : (
 						<div
 							aria-hidden="true"
-							className="aspect-[2/3] w-full rounded-md border border-border bg-muted p-3 group-hover:border-tone-mid motion-safe:transition-[border-color,translate,rotate,scale] motion-safe:duration-200 motion-safe:ease-(--ease-reveal) motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:rotate-(--tilt) motion-safe:group-active:scale-[0.97]"
+							className="aspect-[2/3] w-full rounded-md border border-border bg-muted p-3 group-hover:border-tone-mid group-active:scale-[0.97] motion-safe:transition-[border-color,translate,rotate,scale] motion-safe:duration-200 motion-safe:ease-(--ease-reveal) motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:rotate-(--tilt)"
 						>
 							<p className="text-sm leading-relaxed text-tone-mid">
 								{film.title}
