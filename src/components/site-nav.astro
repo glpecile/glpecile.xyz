@@ -47,23 +47,12 @@ const navItems = siteConfig.shortcuts.nav.map((item) => ({
 
 <script is:inline>
 	(() => {
-		// Skip the transition when the underline is hidden (mobile) or off screen.
-		const hasVisibleUnderline = () => {
+		const skipIfHidden = (event) => {
 			const rect = document.querySelector(".nav-line")?.getBoundingClientRect();
-			return (
-				rect && rect.width > 0 && rect.bottom > 0 && rect.top < innerHeight
-			);
+			if (!(rect?.bottom > 0)) event.viewTransition?.skipTransition();
 		};
 
-		addEventListener("pageswap", (event) => {
-			if (event.viewTransition && !hasVisibleUnderline()) {
-				event.viewTransition.skipTransition();
-			}
-		});
-		addEventListener("pagereveal", (event) => {
-			if (event.viewTransition && !hasVisibleUnderline()) {
-				event.viewTransition.skipTransition();
-			}
-		});
+		addEventListener("pageswap", skipIfHidden);
+		addEventListener("pagereveal", skipIfHidden);
 	})();
 </script>
