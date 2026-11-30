@@ -44,3 +44,15 @@ const navItems = siteConfig.shortcuts.nav.map((item) => ({
 		</ul>
 	</nav>
 </div>
+
+<script is:inline>
+	(() => {
+		const skipIfHidden = (event) => {
+			const rect = document.querySelector(".nav-line")?.getBoundingClientRect();
+			if (!(rect?.bottom > 0)) event.viewTransition?.skipTransition();
+		};
+
+		addEventListener("pageswap", skipIfHidden);
+		addEventListener("pagereveal", skipIfHidden);
+	})();
+</script>

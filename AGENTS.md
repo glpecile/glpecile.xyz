@@ -63,5 +63,5 @@ Every first-class route should have a corresponding `index.html.md.ts` endpoint 
 - Radii: `rounded-md` for media and code, 4px for row highlights and `.kbd`, full for chips and the theme switch.
 - List rows opt into keyboard selection with `data-tui-row`: a subtle fill that bleeds past the column, `j`/`k` + `enter` navigation (script in `site-layout.astro`, styles at the end of `global.css`). Use it for text rows only; rows with media skip it.
 - Show shortcut keys as `.kbd` hints next to their label, derived from `siteConfig.shortcuts`.
-- Motion answers the user (hover, press, toggle) and uses `--ease-reveal`; the page-enter cascade is the only unprompted sequence. Respect reduced motion. Keyboard-driven navigation stays instant with no decorative animation.
+- Motion answers the user (hover, press, toggle) and uses `--ease-reveal`; the page-enter cascade is the only unprompted sequence. Respect reduced motion. Keyboard-driven navigation stays instant with no decorative animation. The one exception is the nav underline, which slides on every navigation where it is visible on both pages, keyboard included.
 - The footer is a short rule, the source link and the theme switch (`.theme-thumb` follows `data-theme-preference`). It is not sticky.
