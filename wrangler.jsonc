@@ -3,7 +3,7 @@
 	"name": "glpecile-xyz",
 	"compatibility_date": "2026-05-09",
 	"observability": {
-		"enabled": true,
+		"enabled": false,
 	},
 	"main": "@astrojs/cloudflare/entrypoints/server",
 	"compatibility_flags": ["global_fetch_strictly_public", "nodejs_compat"],
