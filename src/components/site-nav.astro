@@ -44,31 +44,3 @@ const navItems = siteConfig.shortcuts.nav.map((item) => ({
 		</ul>
 	</nav>
 </div>
-
-<script is:inline>
-	(() => {
-		const hasVisibleUnderline = () => {
-			const rect = document.querySelector(".nav-line")?.getBoundingClientRect();
-			return (
-				rect && rect.width > 0 && rect.bottom > 0 && rect.top < innerHeight
-			);
-		};
-
-		let lastInputWasKeyboard = false;
-		addEventListener("keydown", () => (lastInputWasKeyboard = true), true);
-		addEventListener("pointerdown", () => (lastInputWasKeyboard = false), true);
-		addEventListener("pageswap", (event) => {
-			if (
-				event.viewTransition &&
-				(lastInputWasKeyboard || !hasVisibleUnderline())
-			) {
-				event.viewTransition.skipTransition();
-			}
-		});
-		addEventListener("pagereveal", (event) => {
-			if (event.viewTransition && !hasVisibleUnderline()) {
-				event.viewTransition.skipTransition();
-			}
-		});
-	})();
-</script>
