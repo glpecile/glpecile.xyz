@@ -407,6 +407,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 					{!open && (
 						<button
 							type="button"
+							tabIndex={-1}
 							onClick={() => reopen(view)}
 							className="absolute inset-x-6 bottom-6 rounded-full border border-border bg-card py-2 font-mono text-xs text-tone-mid transition-[scale,color] duration-150 ease-(--ease-reveal) hover:text-tone-strong active:scale-[0.97]"
 						>
