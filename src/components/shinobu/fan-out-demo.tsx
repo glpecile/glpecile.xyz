@@ -173,6 +173,15 @@ export function FanOutDemo() {
 					<g key={`scene-${scene}`}>
 						<path
 							d={feed}
+							fill="none"
+							pathLength={100}
+							strokeDasharray={100}
+							strokeWidth={1.5}
+							className="stroke-link/70 motion-reduce:animate-none!"
+							style={run("demo-draw", 300, 80, "ease-in")}
+						/>
+						<path
+							d={feed}
 							{...dot}
 							style={run("demo-travel", 300, 80, "ease-in")}
 						/>
