@@ -394,6 +394,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 			<Demo.Footer className="text-center font-mono text-xs tabular-nums">
 				finger {finger} pt past the top · sheet up {lift} pt
 			</Demo.Footer>
+			<Demo.Note>An illustration of Shinobu, not its real interface.</Demo.Note>
 		</Demo>
 	);
 }

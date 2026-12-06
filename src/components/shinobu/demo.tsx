@@ -162,5 +162,27 @@ function Footer({ className = "", ...props }: ComponentProps<"div">) {
 	return <div className={`text-tone-soft ${className}`} {...props} />;
 }
 
-export const Demo = Object.assign(Root, { Header, Title, Play, Body, Footer });
+// A small aside with an info icon, like "this is an illustration".
+function Note({ children, className = "", ...props }: ComponentProps<"p">) {
+	return (
+		<p
+			className={`m-0 flex items-center justify-center gap-1.5 text-xs text-tone-soft ${className}`}
+			{...props}
+		>
+			<svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
+				<path d={icons.info} />
+			</svg>
+			{children}
+		</p>
+	);
+}
+
+export const Demo = Object.assign(Root, {
+	Header,
+	Title,
+	Play,
+	Body,
+	Footer,
+	Note,
+});
 export { useDemo };

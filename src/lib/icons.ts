@@ -6,6 +6,7 @@ export const icons = {
 	download: "M12 3v12M8 11l4 4 4-4M5 21h14",
 	pause: "M9 5v14M15 5v14",
 	play: "M8 5.5v13l10-6.5z",
+	info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16v-4M12 8h.01",
 	markdown:
 		"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4",
 	rss: "M5 11a8 8 0 0 1 8 8M5 4a15 15 0 0 1 15 15M5 19h.01",
