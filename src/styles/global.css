@@ -325,13 +325,18 @@
 		-webkit-tap-highlight-color: transparent;
 	}
 
-	/* Raised surface for a project; lifts on hover. */
-	.card {
+	/* Raised surface: a project card, or a static panel like a post summary. */
+	.card,
+	.panel {
 		background: hsl(var(--card));
 		border-radius: 0.875rem;
 		box-shadow:
 			0 0 0 1px hsl(var(--foreground) / 0.07),
 			0 1px 2px hsl(var(--foreground) / 0.05);
+	}
+
+	/* A project card lifts on hover. */
+	.card {
 		transition:
 			translate 200ms var(--ease-reveal),
 			scale 150ms var(--ease-reveal),
