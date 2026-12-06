@@ -763,6 +763,33 @@
 		margin-top: 0.4rem;
 	}
 
+	/* Wide tables scroll inside the column instead of widening the page. */
+	.blog-prose table {
+		border-collapse: collapse;
+		display: block;
+		font-size: 0.85rem;
+		line-height: 1.45;
+		max-width: 100%;
+		overflow-x: auto;
+	}
+
+	.blog-prose th,
+	.blog-prose td {
+		border-bottom: 1px solid hsl(var(--border));
+		padding: 0.5rem 0.75rem 0.5rem 0;
+		text-align: left;
+		vertical-align: top;
+	}
+
+	.blog-prose th {
+		color: hsl(var(--tone-strong));
+		font-weight: 575;
+	}
+
+	.blog-prose td:first-child {
+		color: hsl(var(--tone-strong));
+	}
+
 	.blog-prose li > ul,
 	.blog-prose li > ol {
 		margin-top: 0.5rem;
@@ -957,4 +984,63 @@
 :root[data-theme-switching] *::before,
 :root[data-theme-switching] *::after {
 	transition: none !important;
+}
+
+/* Autoplay demos in the shinobu post. Each starts from its first frame and
+   ends on the element's own style, so `animation: none` shows the end state. */
+@keyframes demo-timer {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+@keyframes demo-travel {
+	from {
+		opacity: 1;
+		stroke-dashoffset: 0;
+	}
+	90% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+		stroke-dashoffset: -100;
+	}
+}
+
+@keyframes demo-draw {
+	from {
+		stroke-dashoffset: 100;
+	}
+}
+
+@keyframes demo-light {
+	from {
+		filter: grayscale(1);
+		opacity: 0.3;
+	}
+}
+
+@keyframes demo-pulse {
+	50% {
+		transform: scale(1.08);
+	}
+}
+
+@keyframes demo-enter {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+}
+
+@keyframes demo-tap {
+	from {
+		opacity: 0.5;
+		transform: scale(0.4);
+	}
+	to {
+		opacity: 0;
+		transform: scale(1.6);
+	}
 }
