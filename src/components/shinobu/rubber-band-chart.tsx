@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
-import { curves } from "@/lib/rubber-band";
+import { curves, PULL_LOOP_MS, pullLoop } from "@/lib/rubber-band";
 
-import { DemoFrame } from "./demo-frame";
+import { DemoFrame, PlayButton, reducedMotion } from "./demo-frame";
 
 // Points free above the detent: a sheet at about a third of an iPhone 17 Pro.
 const ROOM = 600;
@@ -26,17 +26,58 @@ const tone = {
 // One sheet measured on the simulator: a 350 pt drag lifts it 68.5 to 70.5 pt.
 const measured = { x: 350, y: 69.5 };
 
+const lifts = curves.map((curve) => {
+	const at = (x: number) => curve.lift(x, ROOM);
+	const points = Array.from({ length: 101 }, (_, i) => {
+		const x = (i / 100) * MAX_X;
+		return `${sx(x).toFixed(1)},${sy(at(x)).toFixed(1)}`;
+	}).join(" ");
+	return { curve, at, points };
+});
+
+type Clock = { frame: number; start: number; from: number };
+
+// Plays the pull loop from `from`, one state update per frame.
+function run(clock: Clock, setOver: (over: number) => void, from: number) {
+	clock.from = from;
+	clock.start = 0;
+	const tick = (now: number) => {
+		if (!clock.start) clock.start = now;
+		if (now - clock.start >= PULL_LOOP_MS) {
+			clock.start = now;
+			clock.from = pullLoop(PULL_LOOP_MS, 0);
+		}
+		setOver(pullLoop(now - clock.start, clock.from));
+		clock.frame = requestAnimationFrame(tick);
+	};
+	clock.frame = requestAnimationFrame(tick);
+}
+
+const halt = (clock: Clock) => cancelAnimationFrame(clock.frame);
+
 export function RubberBandChart() {
 	const [over, setOver] = useState(240);
-	const lifts = curves.map((curve) => ({
-		curve,
-		at: (x: number) => curve.lift(x, ROOM),
-	}));
+	const [playing, setPlaying] = useState(() => !reducedMotion());
+	const clock = useRef<Clock>({ frame: 0, start: 0, from: 0 });
+	// The frame clock is the one outside system here: start it when the chart
+	// mounts, stop it when it unmounts.
+	const mount = useCallback((node: HTMLDivElement | null) => {
+		if (!node || reducedMotion()) return;
+		run(clock.current, setOver, 240);
+		return () => halt(clock.current);
+	}, []);
 	const native = Math.round(curves[3].lift(over, ROOM));
+	const shown = Math.round(over);
+
+	function toggle() {
+		if (playing) halt(clock.current);
+		else run(clock.current, setOver, over);
+		setPlaying(!playing);
+	}
 
 	return (
 		<DemoFrame label="finger past the top → sheet lift, in pt">
-			<div className="grid gap-4 p-4">
+			<div ref={mount} className="grid gap-4 p-4">
 				<svg
 					viewBox={`0 0 ${W} ${H}`}
 					role="img"
@@ -98,16 +139,12 @@ export function RubberBandChart() {
 					>
 						iOS, measured
 					</text>
-					{lifts.map(({ curve, at }) => {
-						const points = Array.from({ length: 101 }, (_, i) => {
-							const x = (i / 100) * MAX_X;
-							return `${sx(x).toFixed(1)},${sy(at(x)).toFixed(1)}`;
-						});
+					{lifts.map(({ curve, at, points }) => {
 						const merged = curve.id === "native";
 						return (
 							<g key={curve.id} className={tone[curve.id]}>
 								<polyline
-									points={points.join(" ")}
+									points={points}
 									fill="none"
 									stroke="currentColor"
 									strokeWidth={merged ? 2 : 1.5}
@@ -133,29 +170,51 @@ export function RubberBandChart() {
 					})}
 				</svg>
 				<label className="grid gap-2 font-mono text-xs text-tone-soft">
-					<span>
-						finger{" "}
-						<span className="text-tone-strong tabular-nums">{over} pt</span>{" "}
-						past the top
+					<span className="flex items-center justify-between gap-3">
+						<span>
+							finger{" "}
+							<span className="text-tone-strong tabular-nums">{shown} pt</span>{" "}
+							past the top
+						</span>
+						<PlayButton playing={playing} onToggle={toggle} />
 					</span>
 					<input
 						type="range"
 						min={0}
 						max={MAX_X}
 						step={10}
-						value={over}
-						onChange={(event) => setOver(Number(event.target.value))}
-						aria-valuetext={`${over} pt past the top. The merged sheet lifts ${native} pt.`}
+						value={shown}
+						onChange={(event) => {
+							halt(clock.current);
+							setPlaying(false);
+							setOver(Number(event.target.value));
+						}}
+						aria-valuetext={`${shown} pt past the top. The merged sheet lifts ${native} pt.`}
 						className="w-full accent-link"
 					/>
 				</label>
-				<ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-1 p-0 font-mono text-xs sm:grid-cols-4">
-					{lifts.map(({ curve, at }) => (
-						<li key={curve.id} className={`m-0 ${tone[curve.id]}`}>
-							{curve.label}{" "}
-							<span className="tabular-nums">{Math.round(at(over))} pt</span>
-						</li>
-					))}
+				<ul className="m-0 grid list-none grid-cols-4 gap-3 p-0">
+					{lifts.map(({ curve, at }) => {
+						const lift = at(over);
+						const merged = curve.id === "native";
+						return (
+							<li key={curve.id} className="m-0 grid gap-1.5 font-mono text-xs">
+								<div
+									aria-hidden="true"
+									className="relative h-16 overflow-hidden rounded-md border border-border bg-background"
+								>
+									<div
+										className={`absolute inset-x-1.5 top-9 h-24 rounded-t-md border ${merged ? "border-link/50 bg-link/10" : "border-border bg-card"}`}
+										style={{ transform: `translateY(${-lift * 0.13}px)` }}
+									/>
+								</div>
+								<span className={tone[curve.id]}>{curve.label}</span>
+								<span className="text-tone-soft tabular-nums">
+									{Math.round(lift)} pt
+								</span>
+							</li>
+						);
+					})}
 				</ul>
 			</div>
 		</DemoFrame>

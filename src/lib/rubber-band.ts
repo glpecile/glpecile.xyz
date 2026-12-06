@@ -48,3 +48,17 @@ export const curves: Curve[] = [
 		unlift: (lift, room) => unRubberBand(lift, Math.min(NATIVE_LIMIT, room)),
 	},
 ];
+
+// One loop of a finger pulling past the top: let go of `from` and spring back,
+// rest, pull out to `peak`, hold. `t` is in ms from the start of the loop.
+export const PULL_LOOP_MS = 2600;
+
+export function pullLoop(t: number, from: number, peak = 420) {
+	const easeOut = (p: number) => 1 - (1 - p) ** 3;
+	const easeInOut = (p: number) =>
+		p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+	if (t < 450) return from * (1 - easeOut(t / 450));
+	if (t < 700) return 0;
+	if (t < 2100) return peak * easeInOut((t - 700) / 1400);
+	return peak;
+}

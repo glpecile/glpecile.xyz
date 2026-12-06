@@ -56,9 +56,10 @@ type PlayButtonProps = {
 	playing: boolean;
 	onToggle: () => void;
 	// The current step: it fills the button over `ms`, then calls `onDone`.
-	step: string | number;
-	ms: number;
-	onDone: () => void;
+	// Leave them out for a plain toggle.
+	step?: string | number;
+	ms?: number;
+	onDone?: () => void;
 };
 
 // Pause and play, with the step's time filling the pill. Hovering the demo
@@ -76,17 +77,19 @@ export function PlayButton({
 			onClick={onToggle}
 			className="relative isolate shrink-0 overflow-hidden rounded-full border border-border px-3 py-1 font-mono text-xs text-tone-mid transition-[color,scale] duration-150 ease-(--ease-reveal) hover:text-tone-strong active:scale-[0.97]"
 		>
-			<span
-				key={`${step}-${playing}`}
-				aria-hidden="true"
-				onAnimationEnd={onDone}
-				className="absolute inset-0 -z-10 origin-left bg-link/15 group-hover/demo:[animation-play-state:paused]"
-				style={
-					playing
-						? { animation: `demo-timer ${ms}ms linear both` }
-						: { transform: "scaleX(0)" }
-				}
-			/>
+			{ms != null && (
+				<span
+					key={`${step}-${playing}`}
+					aria-hidden="true"
+					onAnimationEnd={onDone}
+					className="absolute inset-0 -z-10 origin-left bg-link/15 group-hover/demo:[animation-play-state:paused]"
+					style={
+						playing
+							? { animation: `demo-timer ${ms}ms linear both` }
+							: { transform: "scaleX(0)" }
+					}
+				/>
+			)}
 			{playing ? "pause" : "play"}
 		</button>
 	);
