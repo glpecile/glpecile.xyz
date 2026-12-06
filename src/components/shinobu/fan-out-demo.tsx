@@ -150,7 +150,7 @@ export function FanOutDemo() {
 						preserveAspectRatio="xMidYMid slice"
 						clipPath="url(#fan-poster)"
 						className="motion-reduce:animate-none!"
-						style={run("demo-enter", 250, 0, "ease-out")}
+						style={run("demo-enter", 250, 0, "var(--ease-reveal)")}
 					/>
 					<rect
 						x={POSTER.x}
@@ -242,7 +242,9 @@ export function FanOutDemo() {
 										on ? "motion-reduce:animate-none!" : "opacity-30 grayscale"
 									}
 									style={
-										on ? run("demo-light", 200, 800, "ease-out") : undefined
+										on
+											? run("demo-light", 200, 800, "var(--ease-reveal)")
+											: undefined
 									}
 								>
 									<image

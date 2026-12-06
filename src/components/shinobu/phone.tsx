@@ -187,7 +187,7 @@ export function TapRing() {
 	return (
 		<span
 			className="pointer-events-none absolute top-1/2 left-1/2 -mt-5 -ml-5 size-10 rounded-full bg-tone-strong/30 motion-reduce:hidden"
-			style={{ animation: "demo-tap 450ms ease-out both" }}
+			style={{ animation: "demo-tap 450ms var(--ease-reveal) both" }}
 		/>
 	);
 }
