@@ -5,14 +5,14 @@ import { LogSheetBody, Phone, Toast, UpNext } from "./phone";
 
 // One loop of logging an episode, the way the app does it.
 const steps = [
-	{ ms: 700, caption: "Up Next has the episode you are on." },
-	{ ms: 350, caption: "Tap Log." },
-	{ ms: 1000, caption: "A sheet asks where the log goes." },
-	{ ms: 800, caption: "Skip a tracker for this one." },
-	{ ms: 350, caption: "Log it." },
-	{ ms: 600, caption: "Every write goes out at once." },
-	{ ms: 1200, caption: "Each tracker reports on its own." },
-	{ ms: 1600, caption: "Up Next moves on to episode 4." },
+	{ ms: 1200, caption: "Up Next has the episode you are on." },
+	{ ms: 700, caption: "Tap Log." },
+	{ ms: 1600, caption: "A sheet asks where the log goes." },
+	{ ms: 1400, caption: "Skip a tracker for this one." },
+	{ ms: 700, caption: "Log it." },
+	{ ms: 1100, caption: "Every write goes out at once." },
+	{ ms: 1800, caption: "Each tracker reports on its own." },
+	{ ms: 2200, caption: "Up Next moves on to episode 4." },
 ];
 
 const OPEN = 2;
@@ -31,7 +31,7 @@ export function LogSheetDemo() {
 	return (
 		<Demo label="shinobu's log sheet">
 			<Demo.Header>
-				<Demo.Title key={step} kicker={`${step + 1} of ${steps.length}`}>
+				<Demo.Title kicker={`${step + 1} of ${steps.length}`}>
 					{steps[step].caption}
 				</Demo.Title>
 				<Demo.Play

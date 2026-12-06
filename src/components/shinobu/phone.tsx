@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 
 import bakemonogatari from "@/assets/blog/shinobu/covers/bakemonogatari.jpg";
 
+import { Morph } from "./demo";
 import { iconOf } from "./trackers";
 
 export const STAGE = 440;
-export const targets = ["AniList", "Simkl", "Trakt", "Serializd"];
+export const targets = ["AniList", "Simkl", "Serializd"];
 
 // A phone at half size, drawn with the site's tokens.
 export function Phone({ children }: { children: ReactNode }) {
@@ -42,12 +43,8 @@ export function UpNext({
 						<p className="m-0 text-xs font-[575] text-tone-strong">
 							Bakemonogatari
 						</p>
-						<p
-							key={episode}
-							className="m-0 text-[0.7rem] text-tone-soft motion-reduce:animate-none!"
-							style={{ animation: "demo-enter 250ms ease-out both" }}
-						>
-							Episode {episode}
+						<p className="m-0 text-[0.7rem] text-tone-soft">
+							<Morph>{`Episode ${episode}`}</Morph>
 						</p>
 					</div>
 					<Press tapped={tapped}>
@@ -135,9 +132,9 @@ export function LogSheetBody({
 					className={`absolute inset-0 grid content-start gap-2 bg-card transition-opacity duration-200 ${report ? "opacity-100" : "pointer-events-none opacity-0"}`}
 				>
 					<p className="m-0 text-[0.7rem] text-tone-mid">
-						Logged to AniList, Simkl and Trakt.
+						Logged to AniList and Simkl.
 					</p>
-					{targets.slice(0, 3).map((name) => (
+					{targets.slice(0, 2).map((name) => (
 						<p
 							key={name}
 							className="m-0 flex items-center gap-2 text-[0.7rem] text-tone-strong"
@@ -158,7 +155,7 @@ export function LogSheetBody({
 				<div
 					className={`mt-3 rounded-full bg-primary py-2 text-center text-xs font-[575] text-primary-foreground transition-opacity duration-200 ${report ? "opacity-0" : ""}`}
 				>
-					{logging ? "Logging…" : "Log episode 3"}
+					<Morph>{logging ? "Logging…" : "Log episode 3"}</Morph>
 				</div>
 			</Press>
 		</>
@@ -205,7 +202,7 @@ export function Toast({ shown }: { shown: boolean }) {
 			style={{ transform: shown ? "translateY(0)" : "translateY(-140%)" }}
 		>
 			<p className="m-0 text-[0.75rem] font-[575] text-tone-strong">Logged</p>
-			<p className="m-0 text-[0.7rem] text-tone-soft">AniList, Simkl, Trakt</p>
+			<p className="m-0 text-[0.7rem] text-tone-soft">AniList, Simkl</p>
 		</div>
 	);
 }

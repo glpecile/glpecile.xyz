@@ -7,7 +7,7 @@ import { LogSheetBody, Phone, STAGE, TapRing, UpNext } from "./phone";
 
 // A phone at half size: 1 px here is 2 pt on the device.
 const PT = 2;
-const SHEET = 322;
+const SHEET = 300;
 // Points free above the sheet's detent.
 const ROOM = (STAGE - SHEET) * PT;
 // Sheet background below the stage, so a lift never opens a gap.
@@ -348,9 +348,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 			}}
 		>
 			<Demo.Header>
-				<Demo.Title key={scene} kicker={curve.label}>
-					{scripts[curve.id].title}
-				</Demo.Title>
+				<Demo.Title kicker={curve.label}>{scripts[curve.id].title}</Demo.Title>
 				<Demo.Play step={round} ms={SCENE_MS} />
 			</Demo.Header>
 			<Demo.Body>

@@ -6,7 +6,10 @@ import {
 	type ReactNode,
 } from "react";
 
+import { TextMorph } from "torph/react";
+
 import { icons } from "@/lib/icons";
+import { textMorphOptions } from "@/lib/text-morph";
 
 export const reducedMotion = () =>
 	window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -77,21 +80,32 @@ function Header({ className = "", ...props }: ComponentProps<"div">) {
 	);
 }
 
-type TitleProps = ComponentProps<"div"> & { kicker?: ReactNode };
+type TitleProps = ComponentProps<"div"> & { kicker?: string };
 
-// Key it by step, so each step slides in.
+// What is happening now. String text morphs into the next step's text.
 function Title({ kicker, children, className = "", ...props }: TitleProps) {
 	return (
-		<div
-			className={`grid gap-0.5 motion-reduce:animate-none! ${className}`}
-			style={{ animation: "demo-enter 250ms ease-out both" }}
-			{...props}
-		>
+		<div className={`grid gap-0.5 ${className}`} {...props}>
 			{kicker != null && (
-				<span className="font-mono text-xs text-tone-soft">{kicker}</span>
+				<Morph className="font-mono text-xs font-normal text-tone-soft">
+					{kicker}
+				</Morph>
 			)}
-			<span className="text-tone-strong">{children}</span>
+			<Morph className="text-tone-strong">{children}</Morph>
 		</div>
+	);
+}
+
+type MorphProps = { className?: string; children: ReactNode };
+
+// TextMorph for a string, the node as it is for anything else.
+export function Morph({ className, children }: MorphProps) {
+	return typeof children === "string" ? (
+		<TextMorph {...textMorphOptions} className={className}>
+			{children}
+		</TextMorph>
+	) : (
+		<span className={className}>{children}</span>
 	);
 }
 

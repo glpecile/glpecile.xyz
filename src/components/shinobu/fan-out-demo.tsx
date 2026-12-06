@@ -1,48 +1,53 @@
 import { useState } from "react";
 
-import perfectDays from "@/assets/blog/shinobu/covers/perfect-days.jpg";
-import severance from "@/assets/blog/shinobu/covers/severance.jpg";
+import cook from "@/assets/blog/shinobu/covers/cook.jpg";
+import sunny from "@/assets/blog/shinobu/covers/sunny.jpg";
 import bakemonogatari from "@/assets/blog/shinobu/covers/bakemonogatari.jpg";
 import perfectBlue from "@/assets/blog/shinobu/covers/perfect-blue.jpg";
 import chainsawMan from "@/assets/blog/shinobu/covers/chainsaw-man.jpg";
 import projectHailMary from "@/assets/blog/shinobu/covers/project-hail-mary.jpg";
 import bakemonogatariNovel from "@/assets/blog/shinobu/covers/bakemonogatari-novel.jpg";
-import { Demo } from "./demo";
+import { Demo, Morph } from "./demo";
 import { shinobu, trackers } from "./trackers";
 
 // Mirrors src/lib/providers/routing.ts in the shinobu repo.
 const scenes = [
 	{
 		kind: "movie",
-		title: "Perfect Days",
-		cover: perfectDays,
-		targets: ["Simkl", "Trakt", "Letterboxd"],
-		note: "Movies go to the general trackers and to Letterboxd, the film diary.",
+		title: "The Cook, the Thief, His Wife & Her Lover",
+		year: 1989,
+		cover: cook,
+		targets: ["Simkl", "Letterboxd"],
+		note: "Movies go to Simkl and to Letterboxd, the film diary.",
 	},
 	{
 		kind: "tv episode",
-		title: "Severance, 2×10",
-		cover: severance,
-		targets: ["Simkl", "Trakt", "Serializd"],
-		note: "TV goes to the general trackers and to Serializd. Letterboxd does not track TV.",
+		title: "It's Always Sunny in Philadelphia, 18×10",
+		year: 2026,
+		cover: sunny,
+		targets: ["Simkl", "Serializd"],
+		note: "TV goes to Simkl and to Serializd. Letterboxd does not track TV.",
 	},
 	{
 		kind: "anime episode",
 		title: "Bakemonogatari, ep. 3",
+		year: 2009,
 		cover: bakemonogatari,
-		targets: ["Simkl", "Trakt", "AniList", "Serializd"],
+		targets: ["Simkl", "AniList", "Serializd"],
 		note: "AniList and Simkl track anime. Most anime also has a TMDB id, so it counts as TV too.",
 	},
 	{
 		kind: "anime film",
 		title: "Perfect Blue",
+		year: 1998,
 		cover: perfectBlue,
-		targets: ["Simkl", "Trakt", "AniList", "Letterboxd"],
-		note: "A movie to Trakt and Letterboxd, an anime to AniList. It goes to all of them.",
+		targets: ["Simkl", "AniList", "Letterboxd"],
+		note: "A movie to Letterboxd, an anime to AniList, and both to Simkl.",
 	},
 	{
 		kind: "manga chapter",
-		title: "Chainsaw Man, ch. 200",
+		title: "Chainsaw Man, ch. 1",
+		year: 2018,
 		cover: chainsawMan,
 		targets: ["AniList"],
 		note: "Only AniList tracks manga.",
@@ -50,6 +55,7 @@ const scenes = [
 	{
 		kind: "book",
 		title: "Project Hail Mary",
+		year: 2021,
 		cover: projectHailMary,
 		targets: ["Hardcover"],
 		note: "Books go to Hardcover, in pages or percent.",
@@ -57,6 +63,7 @@ const scenes = [
 	{
 		kind: "light novel",
 		title: "Bakemonogatari, vol. 1",
+		year: 2006,
 		cover: bakemonogatariNovel,
 		targets: ["AniList", "Hardcover"],
 		note: "Hardcover tracks the book. AniList counts it as a volume of the light novel.",
@@ -70,7 +77,7 @@ const CY = H / 2;
 const POSTER = { x: 8, y: CY - 54, w: 72, h: 108 };
 const HUB = { x: 140, size: 56 };
 const ICON = { x: 330, size: 28 };
-const rowY = (i: number) => 40 + i * 48;
+const rowY = (i: number) => CY + (i - 2) * 56;
 const feed = `M${POSTER.x + POSTER.w} ${CY} H${HUB.x}`;
 const branch = (y: number) => {
 	const from = HUB.x + HUB.size;
@@ -105,8 +112,11 @@ export function FanOutDemo() {
 	return (
 		<Demo label="one log, every tracker">
 			<Demo.Header>
-				<Demo.Title key={scene} kicker={current.kind}>
-					<span className="font-[575]">{current.title}</span>
+				<Demo.Title
+					kicker={`${current.kind} · ${current.year}`}
+					className="font-[575]"
+				>
+					{current.title}
 				</Demo.Title>
 				<Demo.Play
 					step={scene}
@@ -131,7 +141,7 @@ export function FanOutDemo() {
 						/>
 					</clipPath>
 					<image
-						key={scene}
+						key={`poster-${scene}`}
 						href={current.cover.src}
 						x={POSTER.x}
 						y={POSTER.y}
@@ -160,7 +170,7 @@ export function FanOutDemo() {
 							className="stroke-tone-faint/25"
 						/>
 					))}
-					<g key={scene}>
+					<g key={`scene-${scene}`}>
 						<path
 							d={feed}
 							{...dot}
@@ -239,7 +249,9 @@ export function FanOutDemo() {
 				</svg>
 			</Demo.Body>
 			<Demo.Footer>
-				<p className="m-0 min-h-[3em]">{current.note}</p>
+				<p className="m-0 min-h-[3em]">
+					<Morph>{current.note}</Morph>
+				</p>
 			</Demo.Footer>
 			<ul className="sr-only">
 				{scenes.map((option) => (
