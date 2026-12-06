@@ -10,7 +10,7 @@ type DemoFrameProps = {
 // Mono caption over a bordered viewport, like the map post's frames.
 export function DemoFrame({ label, children }: DemoFrameProps) {
 	return (
-		<figure className="my-10 overflow-hidden rounded-md border border-border text-sm">
+		<figure className="group/demo my-10 overflow-hidden rounded-md border border-border text-sm">
 			<figcaption className="border-b border-border bg-muted/40 px-3 py-1.5 font-mono text-xs text-tone-soft">
 				{label}
 			</figcaption>
@@ -46,5 +46,49 @@ export function Choices<T extends string>({
 				</button>
 			))}
 		</div>
+	);
+}
+
+export const reducedMotion = () =>
+	window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+type TimerProps = {
+	ms: number;
+	playing: boolean;
+	onDone: () => void;
+	className?: string;
+};
+
+// A bar that fills over `ms` and calls `onDone`. Key it by step so each step
+// starts a new fill. Hovering the demo holds it.
+export function Timer({ ms, playing, onDone, className = "" }: TimerProps) {
+	return (
+		<span
+			aria-hidden="true"
+			onAnimationEnd={onDone}
+			className={`block origin-left group-hover/demo:[animation-play-state:paused] ${className}`}
+			style={
+				playing
+					? { animation: `demo-timer ${ms}ms linear both` }
+					: { transform: "scaleX(0)" }
+			}
+		/>
+	);
+}
+
+type PlayButtonProps = {
+	playing: boolean;
+	onToggle: () => void;
+};
+
+export function PlayButton({ playing, onToggle }: PlayButtonProps) {
+	return (
+		<button
+			type="button"
+			onClick={onToggle}
+			className="shrink-0 rounded-full border border-border px-3 py-1 font-mono text-xs text-tone-mid transition-[color,scale] duration-150 ease-(--ease-reveal) hover:text-tone-strong active:scale-[0.97]"
+		>
+			{playing ? "pause" : "play"}
+		</button>
 	);
 }
