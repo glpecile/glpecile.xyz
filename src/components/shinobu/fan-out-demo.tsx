@@ -170,6 +170,14 @@ export function FanOutDemo() {
 							className="stroke-tone-faint/25"
 						/>
 					))}
+					<text
+						x={HUB.x + HUB.size / 2}
+						y={CY + HUB.size / 2 + 22}
+						textAnchor="middle"
+						className="fill-tone-strong"
+					>
+						Shinobu
+					</text>
 					<g key={`scene-${scene}`}>
 						<path
 							d={feed}
