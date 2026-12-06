@@ -215,6 +215,9 @@ function run(clock: Clock, options: Curve[], view: View) {
 		if (t >= SCENE_MS) {
 			clock.scene = (clock.scene + 1) % options.length;
 			clock.elapsed = 0;
+			clock.gesture = null;
+			view.setTouch(null);
+			view.setFinger(0);
 			view.setScene(clock.scene);
 			view.setRound((round) => round + 1);
 			reopen(view);
@@ -322,6 +325,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 		reopen(view);
 		run(clock.current, options, view);
 		setPlaying(true);
+		setFinger(0);
 		setRound(round + 1);
 	}
 
