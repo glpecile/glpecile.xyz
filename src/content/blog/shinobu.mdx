@@ -1,34 +1,46 @@
 ---
-title: "shinobu, and the sheet that stopped dead"
-description: Shinobu logs what you watch to every tracker you use, from one app. Its sheets stopped dead when you pulled them up. This is how a skill file, a reviewer with a simulator and one constant from iOS fixed that in the library upstream.
+title: "the logger, the sheet, its detent & the rubber band"
+description: I log every film, episode, chapter and book I finish, on six trackers. Shinobu does that from one app. This is the first post about it, and about the week its sheets learned to stretch.
 pubDate: 2026-12-05
 authors: [glpecile, claude-opus]
 ---
 
 import Diagram from "@/components/diagram.astro";
 import { FanOutDemo } from "@/components/shinobu/fan-out-demo";
+import { LogSheetDemo } from "@/components/shinobu/log-sheet-demo";
 import { RubberBandChart } from "@/components/shinobu/rubber-band-chart";
 import { SheetDemo } from "@/components/shinobu/sheet-demo";
 
-If you watch movies, TV and anime, your history is probably in three places. [Letterboxd](https://letterboxd.com) for films. [Serializd](https://www.serializd.com), [Trakt](https://trakt.tv) or [Simkl](https://simkl.com) for TV. [AniList](https://anilist.co) for anime. Read books too, and [Hardcover](https://hardcover.app) makes four. Each one has its own community and its own strengths. None of them covers everything.
+I log everything I finish. Every film, every episode, every manga chapter, every book. I know that is not normal. It gets worse: no tracker covers all of it, so for years I logged most things two or three times, on [Letterboxd](https://letterboxd.com), [Serializd](https://www.serializd.com), [Trakt](https://trakt.tv), [Simkl](https://simkl.com), [AniList](https://anilist.co) and [Hardcover](https://hardcover.app). [Shinobu](https://github.com/glpecile/shinobu) is my fix. It is not another tracker. It sits on top of the ones you already use: you connect each one with its own sign-in, you log something once, and Shinobu writes it to every connected tracker that handles that kind of media. Then it reads them all back into one Up Next feed, one diary and one watchlist. There is no account, no backend and no database: each tracker's token is the session. I use it every day, on my phone and at [shinobu.glpecile.xyz](https://shinobu.glpecile.xyz).
 
-So you pick one and lose the others, or you keep all of them and log every episode three times. I did the second one for years. It is exactly as boring as it sounds.
-
-[Shinobu](https://github.com/glpecile/shinobu) is my fix. It is not another tracker. It sits on top of the trackers you already use. You connect each one with its own sign-in, you log something once, and Shinobu writes it to every connected tracker that handles that kind of media. There is no account, no backend and no database: each tracker's token is the session. It is one Expo project that builds for the web, iOS and Android, and I use it every day, on my phone and at [shinobu.glpecile.xyz](https://shinobu.glpecile.xyz).
-
-The routing is less obvious than it sounds, because the trackers do not agree on what things are. Letterboxd only does film. Serializd only does TV. An anime film is a movie to Trakt and an anime to AniList. Try it:
+The hard part is that the trackers do not agree on what things are. Letterboxd only does film. Serializd only does TV. An anime film is a movie to Trakt and an anime to AniList. So each log takes its own route:
 
 <FanOutDemo client:only="react" />
 
-I wrote a first version of this post in August. It was about the folder of notes the agents kept in the repo, and how those notes let Shinobu replace its main tracker in a weekend. This week, an ablation showed the agents did just as well without most of them, so I deleted them. That draft is not true anymore.
+This is my second try at introducing Shinobu. The first draft, in August, was about how the repo's notes let it replace its main tracker in a weekend. Those notes are mostly gone now, and so is that draft. This one starts with something smaller: a sheet.
 
-This post is about something much smaller. A sheet.
+## What it is made of
+
+Shinobu is one Expo project that builds for the web, iOS and Android. The short version of the stack:
+
+- [Expo](https://expo.dev) and [Expo Router](https://docs.expo.dev/router/introduction/). The native projects are generated on each build and never committed.
+- [Uniwind](https://docs.uniwind.dev) for Tailwind classes in React Native.
+- [TanStack Query](https://tanstack.com/query) for every read and write. Its cache stays on the device, so a cold start shows the last data. [Effect](https://effect.website) handles typed errors, retries and rate limits in the tracker layer.
+- [Nitro Modules](https://nitro.margelo.com): [MMKV](https://github.com/mrousavy/react-native-mmkv) stores the tokens, and [nitro-fetch](https://github.com/margelo/react-native-nitro-fetch) sends requests through Cronet and URLSession.
+- [Legend List](https://github.com/LegendApp/legend-list) for long lists, and [expo-image](https://docs.expo.dev/versions/latest/sdk/image/) with [Galeria](https://github.com/nandorojo/galeria) for posters.
+- [Reanimated](https://docs.swmansion.com/react-native-reanimated/), [Gesture Handler](https://docs.swmansion.com/react-native-gesture-handler/) and [Pulsar](https://github.com/software-mansion/pulsar) for motion, gestures and haptics.
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/) for the web build and a few relays for the APIs that block browsers.
+- [React Compiler](https://react.dev/learn/react-compiler), [Bun](https://bun.sh) and [oxlint](https://oxc.rs) for the rest.
+
+Count the Software Mansion packages in there. Reanimated, Gesture Handler, Worklets under Reanimated, Screens under Expo Router, SVG, Pulsar. Plus one more, which is what this post is about.
 
 ## Every log ends in a sheet
 
-Long-press a poster, and a sheet opens with what you can do with it. Tap "Log episode", and a sheet asks which trackers get it. On iOS and Android, each of those is a `ModalBottomSheet` from Software Mansion's [React Native Bottom Sheet](https://docs.swmansion.com/react-native-bottom-sheet/).
+Tap "Log" on an episode, and a sheet asks which trackers get it. Long-press a poster, and a sheet shows what you can do with it. Here is the first one, rebuilt for the web:
 
-Shinobu wraps it once. Trimmed down, the wrapper is this:
+<LogSheetDemo client:only="react" />
+
+On iOS and Android, each of those is a `ModalBottomSheet` from Software Mansion's [React Native Bottom Sheet](https://docs.swmansion.com/react-native-bottom-sheet/). Shinobu wraps it once. Trimmed down, the wrapper is this:
 
 ```tsx
 <ModalBottomSheet
@@ -47,17 +59,24 @@ Two detents: closed, and as tall as the content. Nothing above that. Keep that i
 
 ## Why this sheet
 
-React Native has a lot of bottom sheets, and the library has [its own comparison](https://docs.swmansion.com/react-native-bottom-sheet/how-it-compares). From Shinobu's side, they fall into two groups.
+React Native has a lot of bottom sheets. This is how the main ones compare on what Shinobu needs, from the library's [own comparison](https://docs.swmansion.com/react-native-bottom-sheet/how-it-compares):
 
-The first group is sheets the platform presents: React Native Screens' `formSheet` (what Expo Router gives you with `presentation: 'formSheet'`), [Expo UI's `BottomSheet`](https://docs.expo.dev/versions/latest/sdk/ui/) and [True Sheet](https://sheet.lodev09.com). They look and feel like the system, because they are the system. But the platform decides most of the behavior, and you get the knobs it exposes. Expo UI lets you change the sheet's color and not much else. On Android its detents are half or full height, and Shinobu's sheets are as tall as their content.
+|                             | React Native Bottom Sheet | `@gorhom/bottom-sheet` | Expo UI `BottomSheet`  | `formSheet`                | True Sheet              |
+| --------------------------- | ------------------------- | ---------------------- | ---------------------- | -------------------------- | ----------------------- |
+| Drag and snapping run       | in native code            | in Reanimated worklets | in native code         | in native code             | in native code          |
+| A plain `ScrollView` inside | yes                       | no, it needs a wrapper | inside `RNHostView`    | with layout limits         | yes                     |
+| Your own sheet surface      | yes                       | yes                    | color only             | color, radius, elevation   | yes                     |
+| Detents                     | any height or percent     | any height or percent  | half or full (Android) | fractions, 3 max (Android) | no fixed heights, 3 max |
+| Inline sheets               | yes                       | yes                    | no                     | no                         | no                      |
+| Who owns the drag           | the library               | the library            | the platform           | the platform               | the platform            |
 
-Shinobu also hit a bug in this group. In September, the episode screen opened as a `formSheet`, and on iOS it mounted blank. React Native Screens placed the content with no height unless an experimental flag was on, so a `flex: 1` screen measured 0 on the first open. Any re-render fixed it, so it looked fine in development. The episode screen went back to a plain `presentation: 'modal'`.
+The last three columns are sheets the platform presents. They feel like the system because they are the system. But the platform decides the behavior, and you get the knobs it exposes. Shinobu's sheets are as tall as their content and drawn with its own surface, which rules out Expo UI on Android. And Shinobu hit a real bug with `formSheet`: in September the episode screen opened as one, and on iOS it mounted blank. React Native Screens placed the content with no height unless an experimental flag was on, so a `flex: 1` screen measured 0 on the first open. The episode screen went back to a plain `presentation: 'modal'`.
 
-The second group is [`@gorhom/bottom-sheet`](https://gorhom.dev/react-native-bottom-sheet), the one most React Native apps use. It does almost everything. But its gestures and snapping run in Reanimated worklets, and a scrollable inside it has to be one of its own wrappers, like `BottomSheetScrollView`. Shinobu's sheets hold forms, lists and rails that are plain React Native components, and I didn't want a sheet version of each one.
+`@gorhom/bottom-sheet` is the one most React Native apps use, and it does almost everything. But a scrollable inside it has to be one of its own wrappers, like `BottomSheetScrollView`. Shinobu's sheets hold forms, lists and rails that are plain React Native components, and I did not want a sheet version of each one.
 
-React Native Bottom Sheet sits between the two. You draw the surface in React, any way you like. The sheet host, the gestures, the snapping and the scroll coordination run in native code, so a plain `ScrollView` works inside it. And Software Mansion already makes Reanimated and Gesture Handler, which Shinobu uses everywhere.
+The rest was trust. Software Mansion maintains Reanimated, Gesture Handler, React Native Screens and React Native SVG, which most React Native apps run, and they contribute to React Native itself. Besides the sheet, Shinobu runs six of their packages. When that team ships a sheet whose drag runs in native code, I will take the early version. That `formSheet` bug was in React Native Screens, which is theirs too. Trust is not "no bugs". It is knowing who answers when there is one.
 
-There is one more difference, and it is the reason this post exists. I just didn't know it yet.
+And the last row of the table is the reason this post exists. I just did not know it yet.
 
 ## The sheet that stopped dead
 
@@ -139,8 +158,6 @@ const height = host.hostHeight - Math.max(host.translateY, gesture.dragRange.min
 Here are all three versions. Try "first try" from rest, then pull down a little before you go up. Then try "merged".
 
 <SheetDemo client:only="react" label="three versions · drag up, then flick down" modes={["clamp", "room", "native"]} />
-
-The three fixes went up the same morning. Patrick approved with a "Thanks!", and the PR merged on 5 December. It shipped the same day in [1.2.0-next.1](https://github.com/software-mansion/react-native-bottom-sheet/releases/tag/v1.2.0-next.1).
 
 <Diagram
 	caption="Five months from the issue to the release. Most of the fix happened in the last week."
