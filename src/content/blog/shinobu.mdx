@@ -6,12 +6,13 @@ authors: [glpecile, claude-opus]
 ---
 
 import Diagram from "@/components/diagram.astro";
+import Detents from "@/components/shinobu/detents.astro";
 import { FanOutDemo } from "@/components/shinobu/fan-out-demo";
 import { LogSheetDemo } from "@/components/shinobu/log-sheet-demo";
 import { RubberBandChart } from "@/components/shinobu/rubber-band-chart";
 import { SheetDemo } from "@/components/shinobu/sheet-demo";
 
-I log everything I finish. Every film, every episode, every manga chapter, every book. I know that is not normal. It gets worse: no tracker covers all of it, so for years I logged most things two or three times, on [Letterboxd](https://letterboxd.com), [Serializd](https://www.serializd.com), [Trakt](https://trakt.tv), [Simkl](https://simkl.com), [AniList](https://anilist.co) and [Hardcover](https://hardcover.app). [Shinobu](https://github.com/glpecile/shinobu) is my fix. It is not another tracker. It sits on top of the ones you already use: you connect each one with its own sign-in, you log something once, and Shinobu writes it to every connected tracker that handles that kind of media. Then it reads them all back into one Up Next feed, one diary and one watchlist. There is no account, no backend and no database: each tracker's token is the session. I use it every day, on my phone and at [shinobu.glpecile.xyz](https://shinobu.glpecile.xyz).
+I like to log everything I finish. Every film, every episode, every manga chapter, every book. I know that is not normal. It gets worse: no tracker covers all of it, so for years I logged most things two or three times, on [Letterboxd](https://letterboxd.com), [Serializd](https://www.serializd.com), [Trakt](https://trakt.tv), [Simkl](https://simkl.com), [AniList](https://anilist.co) and [Hardcover](https://hardcover.app). [Shinobu](https://github.com/glpecile/shinobu) is my fix. It is not another tracker. It sits on top of the ones you already use: you connect each one with its own sign-in, you log something once, and Shinobu writes it to every connected tracker that handles that kind of media. Then it reads them all back into one Up Next feed, one diary and one watchlist. There is no account, no backend and no database: each tracker's token is the session. I use it every day, on my phone and on the web at [shinobu.glpecile.xyz](https://shinobu.glpecile.xyz).
 
 The hard part is that the trackers do not agree on what things are. Letterboxd only does film. Serializd only does TV. An anime film is a movie to Trakt and an anime to AniList. So each log takes its own route:
 
@@ -55,7 +56,11 @@ On iOS and Android, each of those is a `ModalBottomSheet` from Software Mansion'
 </ModalBottomSheet>
 ```
 
-Two detents: closed, and as tall as the content. Nothing above that. Keep that in mind.
+Note the `detents` prop. A detent is a height where a sheet can rest. The word comes from mechanics: it is the notch that makes a dial click into place. A sheet works the same way. Drag it and let go, and it settles on the nearest detent, or on the next one if you flicked it. Apple uses the same name for its own sheets: `UISheetPresentationController.Detent`, with `.medium()` and `.large()`. Most sheets have two or three.
+
+<Detents />
+
+Shinobu's sheet has two: 0, which is closed, and `"content"`, which is as tall as what is inside. So an open sheet already rests on its highest detent. There is no higher place for it to go. Keep that in mind.
 
 ## Why this sheet
 
