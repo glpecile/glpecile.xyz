@@ -5,7 +5,6 @@ pubDate: 2026-12-05
 authors: [glpecile, claude-opus]
 ---
 
-import Diagram from "@/components/diagram.astro";
 import Detents from "@/components/shinobu/detents.astro";
 import { FanOutDemo } from "@/components/shinobu/fan-out-demo";
 import { LogSheetDemo } from "@/components/shinobu/log-sheet-demo";
@@ -172,15 +171,6 @@ const height = host.hostHeight - Math.max(host.translateY, gesture.dragRange.min
 Here are all three versions. Try "first try" from rest, then pull down a little before you go up. Then try "merged".
 
 <SheetDemo client:only="react" label="three versions · drag up, then flick down" modes={["clamp", "room", "native"]} />
-
-<Diagram
-	caption="Five months from the issue to the release. Most of the fix happened in the last week."
-	code={`timeline
-    Jul 2026 : Shinobu's first commit : Issue 53 asks for overdrag : Shinobu adds the sheet
-    27 Nov : Pull-to-refresh gets the rubber band : PR 141 opens
-    4 Dec : Review on a simulator : Three fixes and a measurement
-    5 Dec : Merged : 1.2.0-next.1`}
-/>
 
 ## What I take from it
 
