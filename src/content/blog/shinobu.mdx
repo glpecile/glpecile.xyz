@@ -6,6 +6,7 @@ authors: [glpecile, claude-opus]
 ---
 
 import Detents from "@/components/shinobu/detents.astro";
+import Fafo from "@/components/shinobu/fafo.astro";
 import { FanOutDemo } from "@/components/shinobu/fan-out-demo";
 import { LogSheetDemo } from "@/components/shinobu/log-sheet-demo";
 import { RepoStatsList } from "@/components/shinobu/repo-stats";
@@ -93,11 +94,11 @@ And the last row of the table is the reason this post exists. I just did not kno
 
 ## The sheet that stopped dead
 
-Drag the sheet up.
+Watch the finger pull the sheet up, then flick it down. Grab the sheet to try it yourself.
 
 <SheetDemo client:only="react" label="react-native-bottom-sheet 1.1.0 · drag the sheet up" modes={["clamp"]} />
 
-Nothing. The sheet is at its top detent, so it does not go higher. Now try this: start the drag upward, and then, without letting go, pull down. Still nothing. The sheet decided at the start that this drag was not for it, and it kept that decision until you let go.
+Nothing. The sheet is at its top detent, so it does not go higher. And when the finger turns around and pulls down, without letting go, still nothing. The sheet decided at the start that this drag was not for it, and it kept that decision until the finger let go.
 
 This is [issue #53](https://github.com/software-mansion/react-native-bottom-sheet/issues/53), opened on 5 July 2026, three days after Shinobu's first commit:
 
@@ -168,16 +169,20 @@ The other two fixes were smaller. An upward drag can now start at rest when ther
 const height = host.hostHeight - Math.max(host.translateY, gesture.dragRange.minTy);
 ```
 
-Here are all three versions. Try "first try" from rest, then pull down a little before you go up. Then try "merged".
+Here are all three versions, each with the gesture that shows it best. Grab the sheet at any point to try it yourself.
 
 <SheetDemo client:only="react" label="three versions · drag up, then flick down" modes={["clamp", "room", "native"]} />
 
-## What I take from it
+## Fuck around and find out
 
-The skill was right about the shape and wrong about the number. A skill can tell an agent that a sheet should stretch. It cannot tell it how far this sheet stretches. A simulator and a ruler can.
+None of this was planned. I was polishing a pull-to-refresh. A skill told me that things slow down before they stop, and after that I could not unsee it. The sheet one screen over stopped dead, and suddenly it was the only thing I noticed.
 
-"I have not tried the feel on a device" was the most useful sentence in the PR. It told the reviewer exactly where to look. A PR that said "works on all platforms" would have taken the same review, with less trust at the end of it.
+That is the part I want to keep. Be curious about the small stuff. Why does this drag feel wrong? Why 0.55? How far does Apple's own sheet go when you pull it? Each question was a rabbit hole, and each one left me with something I now use everywhere: tension, velocity, where a release should land. Interactions are never done. You notice one detail, and three more show up behind it.
 
-And the library choice mattered in a way I did not plan for. I picked React Native Bottom Sheet for plain scrollables and a custom surface. What I got was a sheet whose gesture code I could open, change and send back, and a team that tested it on a simulator within a week.
+The first try was wrong, and that was fine. A reviewer with a simulator showed me what I missed, I measured the real thing, and the fix got better. That is how it is supposed to work. Ship it, look at it, measure it, improve it.
+
+So if something in a library you use feels wrong, do not wait for someone else to fix it. Open the code. Read the issue. Try a fix and say what you did not test. The worst case is a review that teaches you something, from the people who know that code best. The best case is that someone you never met, who opened an issue in July, gets the sheet they asked for.
+
+<Fafo />
 
 Shinobu is still on 1.1.0 as I write this. On the next bump, its sheets will still stop at the top. They just won't stop dead.

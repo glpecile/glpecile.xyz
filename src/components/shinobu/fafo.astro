@@ -1,0 +1,61 @@
+---
+// The classic chart: the more you fuck around, the more you find out.
+---
+
+<figure class="my-10 grid gap-3">
+	<svg
+		viewBox="0 0 400 260"
+		role="img"
+		aria-label="A chart. The x axis is fuck around, the y axis is find out. The curve starts flat and then shoots up."
+		class="mx-auto h-auto w-full max-w-[28rem] font-mono text-[13px]"
+	>
+		<defs>
+			<marker
+				id="fafo-arrow"
+				viewBox="0 0 8 8"
+				refX="4"
+				refY="4"
+				markerWidth="8"
+				markerHeight="8"
+				orient="auto-start-reverse"
+			>
+				<path d="M0 0 L8 4 L0 8 Z" class="fill-tone-soft"></path>
+			</marker>
+		</defs>
+		<path
+			d="M44 220 H372"
+			fill="none"
+			class="stroke-tone-soft"
+			stroke-width="1.5"
+			marker-end="url(#fafo-arrow)"
+		></path>
+		<line
+			x1="44"
+			y1="220"
+			x2="44"
+			y2="20"
+			class="stroke-tone-soft"
+			stroke-width="1.5"
+			marker-end="url(#fafo-arrow)"
+		></line>
+		<path
+			d="M48 214 C 220 214, 300 190, 352 36"
+			fill="none"
+			class="stroke-link"
+			stroke-width="3"
+			stroke-linecap="round"
+		></path>
+		<text x="372" y="244" text-anchor="end" class="fill-tone-strong">
+			fuck around
+		</text>
+		<text
+			x="26"
+			y="20"
+			text-anchor="end"
+			transform="rotate(-90 26 20)"
+			class="fill-tone-strong"
+		>
+			find out
+		</text>
+	</svg>
+</figure>
