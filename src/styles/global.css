@@ -1008,9 +1008,10 @@
 
 @keyframes demo-travel {
 	from {
-		opacity: 1;
+		opacity: 0;
 		stroke-dashoffset: 0;
 	}
+	1%,
 	90% {
 		opacity: 1;
 	}
