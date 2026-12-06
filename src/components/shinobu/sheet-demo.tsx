@@ -3,7 +3,7 @@ import { useCallback, useRef, useState, type PointerEvent } from "react";
 import { icons } from "@/lib/icons";
 import { curves, type Curve } from "@/lib/rubber-band";
 
-import { Demo, Morph, reducedMotion } from "./demo";
+import { Demo, Morph, Reserve, reducedMotion } from "./demo";
 import { LogSheetBody, Phone, STAGE, TapRing, UpNext } from "./phone";
 
 // pt per px: the phone is half size.
@@ -444,7 +444,11 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 			</Demo.Body>
 			<Demo.Footer>
 				<p className="m-0 text-center font-mono text-xs tabular-nums">
-					finger {finger} pt past the top · sheet up {lift} pt
+					<Reserve texts={["finger 888 pt past the top · sheet up 888 pt"]}>
+						<span>
+							finger {finger} pt past the top · sheet up {lift} pt
+						</span>
+					</Reserve>
 				</p>
 				<Demo.Note>
 					An illustration of Shinobu, not its real interface.

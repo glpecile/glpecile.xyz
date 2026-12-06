@@ -7,7 +7,7 @@ import perfectBlue from "@/assets/blog/shinobu/covers/perfect-blue.jpg";
 import chainsawMan from "@/assets/blog/shinobu/covers/chainsaw-man.jpg";
 import projectHailMary from "@/assets/blog/shinobu/covers/project-hail-mary.jpg";
 import bakemonogatariNovel from "@/assets/blog/shinobu/covers/bakemonogatari-novel.jpg";
-import { Demo, Fade } from "./demo";
+import { Demo, Fade, Reserve } from "./demo";
 import { shinobu, trackers } from "./trackers";
 
 const scenes = [
@@ -266,8 +266,10 @@ export function FanOutDemo() {
 				</svg>
 			</Demo.Body>
 			<Demo.Footer>
-				<p className="m-0 min-h-[3em]">
-					<Fade>{current.note}</Fade>
+				<p className="m-0">
+					<Reserve texts={scenes.map((option) => option.note)}>
+						<Fade>{current.note}</Fade>
+					</Reserve>
 				</p>
 			</Demo.Footer>
 			<ul className="sr-only">
