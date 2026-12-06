@@ -3,7 +3,7 @@ import { useCallback, useRef, useState, type PointerEvent } from "react";
 import { icons } from "@/lib/icons";
 import { curves, type Curve } from "@/lib/rubber-band";
 
-import { Demo, reducedMotion } from "./demo";
+import { Demo, Morph, reducedMotion } from "./demo";
 import { LogSheetBody, Phone, STAGE, TapRing, UpNext } from "./phone";
 
 // pt per px: the phone is half size.
@@ -363,17 +363,25 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 					kicker={
 						<span className="inline-flex items-center gap-2">
 							{options.length > 1 && (
-								<span className="tabular-nums">
-									{scene + 1} of {options.length}
-								</span>
+								<Morph className="tabular-nums">
+									{`${scene + 1} of ${options.length}`}
+								</Morph>
 							)}
 							<span
-								className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 transition-colors duration-300 ${version.tone}`}
+								className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 transition-colors duration-200 ease-(--ease-reveal) ${version.tone}`}
 							>
-								<svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
+								<svg
+									key={String(version.ok)}
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+									className="icon motion-reduce:animate-none!"
+									style={{
+										animation: "demo-enter 200ms var(--ease-reveal) both",
+									}}
+								>
 									<path d={icons[version.ok ? "check" : "x"]} />
 								</svg>
-								{version.name}
+								<Morph>{version.name}</Morph>
 							</span>
 						</span>
 					}

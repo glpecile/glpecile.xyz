@@ -20,7 +20,7 @@ export function Phone({
 	return (
 		<div
 			aria-hidden="true"
-			className={`relative mx-auto w-[13.5rem] overflow-hidden rounded-[2rem] border bg-background transition-colors duration-300 select-none ${className ?? "border-border"}`}
+			className={`relative mx-auto w-[13.5rem] overflow-hidden rounded-[2rem] border bg-background transition-colors duration-200 ease-(--ease-reveal) select-none ${className ?? "border-border"}`}
 			style={{ height: STAGE }}
 		>
 			{children}
