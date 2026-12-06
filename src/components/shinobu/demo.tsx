@@ -77,7 +77,7 @@ function Root({
 function Header({ className = "", ...props }: ComponentProps<"div">) {
 	return (
 		<div
-			className={`flex items-start justify-between gap-3 ${className}`}
+			className={`flex flex-col items-start gap-3 sm:flex-row sm:justify-between ${className}`}
 			{...props}
 		/>
 	);
@@ -107,21 +107,32 @@ function Title({
 					{kicker}
 				</Morph>
 			)}
-			<div className="grid">
-				{reserve.map((text) => (
-					<span
-						key={text}
-						aria-hidden="true"
-						className="invisible col-start-1 row-start-1"
-					>
-						{text}
-					</span>
-				))}
-				<Fade className="col-start-1 row-start-1 text-tone-strong">
-					{children}
-				</Fade>
-			</div>
+			<Reserve texts={reserve}>
+				<Fade className="text-tone-strong">{children}</Fade>
+			</Reserve>
 		</div>
+	);
+}
+
+// Holds the height and width of the largest of `texts`, so text that changes
+// between steps never moves what is around it. The texts stack in one grid
+// cell, hidden, under the live child.
+export function Reserve({
+	texts,
+	children,
+}: {
+	texts: string[];
+	children: ReactNode;
+}) {
+	return (
+		<span className="grid [&>*]:col-start-1 [&>*]:row-start-1">
+			{texts.map((text) => (
+				<span key={text} aria-hidden="true" className="invisible">
+					{text}
+				</span>
+			))}
+			{children}
+		</span>
 	);
 }
 
