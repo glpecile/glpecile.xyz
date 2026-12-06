@@ -768,7 +768,7 @@
 		margin-top: 0.4rem;
 	}
 
-	/* Tables grow into the free space right of the column, up to 56rem, and
+	/* Tables grow into the free space right of the column, up to 58rem, and
 	   scroll when even that is too narrow. */
 	.blog-prose table {
 		border-collapse: collapse;
@@ -776,7 +776,7 @@
 		font-size: 0.85rem;
 		line-height: 1.45;
 		overflow-x: auto;
-		width: max(100%, min(56rem, calc(100% + (100vw - 100%) / 2 - 2rem)));
+		width: max(100%, min(58rem, calc(100% + (100vw - 100%) / 2 - 2rem)));
 	}
 
 	.blog-prose thead th {
