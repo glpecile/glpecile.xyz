@@ -79,8 +79,6 @@ React Native has a lot of bottom sheets. This is how the main ones compare on wh
 
 The last three columns are sheets the platform presents. They feel like the system because they are the system. But the platform decides the behavior, and you get the knobs it exposes. Shinobu's sheets are as tall as their content and drawn with its own surface, which rules out Expo UI on Android.
 
-`@gorhom/bottom-sheet` is the one most React Native apps use, and it does almost everything. But a scrollable inside it has to be one of its own wrappers, like `BottomSheetScrollView`. Shinobu's sheets hold forms, lists and rails that are plain React Native components, and I did not want a sheet version of each one.
-
 The rest was trust. Software Mansion maintains Reanimated, Gesture Handler, React Native Screens and React Native SVG, which most React Native apps run, and they contribute to React Native itself. Besides the sheet, Shinobu runs six of their packages. When that team ships a sheet whose drag runs in native code, I will take the early version.
 
 And the last row of the table is the reason this post exists. I just did not know it yet.
