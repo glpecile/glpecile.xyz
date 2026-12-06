@@ -77,7 +77,7 @@ function Root({
 function Header({ className = "", ...props }: ComponentProps<"div">) {
 	return (
 		<div
-			className={`flex items-start justify-between gap-3 ${className}`}
+			className={`flex flex-col items-start gap-3 sm:flex-row sm:justify-between ${className}`}
 			{...props}
 		/>
 	);
