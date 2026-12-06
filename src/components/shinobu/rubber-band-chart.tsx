@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 
-import { curves, PULL_LOOP_MS, pullLoop } from "@/lib/rubber-band";
+import { curves, PEAK, PULL_LOOP_MS, pullLoop } from "@/lib/rubber-band";
 
 import { Demo, reducedMotion } from "./demo";
 
@@ -44,7 +44,7 @@ function run(clock: Clock, setOver: (over: number) => void, from: number) {
 		if (!clock.start) clock.start = now;
 		if (now - clock.start >= PULL_LOOP_MS) {
 			clock.start = now;
-			clock.from = pullLoop(PULL_LOOP_MS, 0);
+			clock.from = PEAK;
 		}
 		setOver(pullLoop(now - clock.start, clock.from));
 		clock.frame = requestAnimationFrame(tick);

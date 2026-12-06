@@ -31,9 +31,8 @@ type RootProps = Omit<ComponentProps<"figure">, "children"> & {
 	label: string;
 	children: ReactNode;
 	// Controlled: pass `playing` with `onPlayingChange`. Uncontrolled: leave
-	// `playing` out, and it starts from `defaultPlaying`.
+	// `playing` out.
 	playing?: boolean;
-	defaultPlaying?: boolean;
 	onPlayingChange?: (playing: boolean) => void;
 };
 
@@ -43,12 +42,11 @@ function Root({
 	label,
 	children,
 	playing,
-	defaultPlaying,
 	onPlayingChange,
 	className = "",
 	...props
 }: RootProps) {
-	const [own, setOwn] = useState(() => defaultPlaying ?? !reducedMotion());
+	const [own, setOwn] = useState(() => !reducedMotion());
 	const value = playing ?? own;
 	const setPlaying = (next: boolean) => {
 		if (playing === undefined) setOwn(next);
@@ -210,4 +208,3 @@ export const Demo = Object.assign(Root, {
 	Footer,
 	Note,
 });
-export { useDemo };

@@ -6,7 +6,7 @@ import { Morph } from "./demo";
 import { iconOf } from "./trackers";
 
 export const STAGE = 440;
-export const targets = ["AniList", "Simkl", "Serializd"];
+const targets = ["AniList", "Simkl", "Serializd"];
 
 // A phone at half size, drawn with the site's tokens.
 // `className` replaces the outline color.
@@ -172,7 +172,7 @@ export function LogSheetBody({
 type PressProps = { tapped: boolean; block?: boolean; children: ReactNode };
 
 // Presses like a finger did it: a quick scale and a ring that fades out.
-export function Press({ tapped, block = false, children }: PressProps) {
+function Press({ tapped, block = false, children }: PressProps) {
 	return (
 		<span
 			className={`relative transition-transform duration-150 ease-(--ease-reveal) ${block ? "block" : "inline-block self-start"} ${tapped ? "scale-[0.97]" : ""}`}
