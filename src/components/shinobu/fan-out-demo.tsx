@@ -1,5 +1,12 @@
 import { useState } from "react";
 
+import perfectDays from "@/assets/blog/shinobu/covers/perfect-days.jpg";
+import severance from "@/assets/blog/shinobu/covers/severance.jpg";
+import bakemonogatari from "@/assets/blog/shinobu/covers/bakemonogatari.jpg";
+import perfectBlue from "@/assets/blog/shinobu/covers/perfect-blue.jpg";
+import chainsawMan from "@/assets/blog/shinobu/covers/chainsaw-man.jpg";
+import projectHailMary from "@/assets/blog/shinobu/covers/project-hail-mary.jpg";
+import bakemonogatariNovel from "@/assets/blog/shinobu/covers/bakemonogatari-novel.jpg";
 import { DemoFrame, PlayButton, reducedMotion, Timer } from "./demo-frame";
 import { shinobu, trackers } from "./trackers";
 
@@ -8,42 +15,49 @@ const scenes = [
 	{
 		kind: "movie",
 		title: "Perfect Days",
+		cover: perfectDays,
 		targets: ["Simkl", "Trakt", "Letterboxd"],
 		note: "Movies go to the general trackers and to Letterboxd, the film diary.",
 	},
 	{
 		kind: "tv episode",
 		title: "Severance, 2×10",
+		cover: severance,
 		targets: ["Simkl", "Trakt", "Serializd"],
 		note: "TV goes to the general trackers and to Serializd. Letterboxd does not track TV.",
 	},
 	{
 		kind: "anime episode",
 		title: "Bakemonogatari, ep. 3",
+		cover: bakemonogatari,
 		targets: ["Simkl", "Trakt", "AniList", "Serializd"],
 		note: "AniList and Simkl track anime. Most anime also has a TMDB id, so it counts as TV too.",
 	},
 	{
 		kind: "anime film",
 		title: "Perfect Blue",
+		cover: perfectBlue,
 		targets: ["Simkl", "Trakt", "AniList", "Letterboxd"],
 		note: "A movie to Trakt and Letterboxd, an anime to AniList. It goes to all of them.",
 	},
 	{
 		kind: "manga chapter",
 		title: "Chainsaw Man, ch. 200",
+		cover: chainsawMan,
 		targets: ["AniList"],
 		note: "Only AniList tracks manga.",
 	},
 	{
 		kind: "book",
 		title: "Project Hail Mary",
+		cover: projectHailMary,
 		targets: ["Hardcover"],
 		note: "Books go to Hardcover, in pages or percent.",
 	},
 	{
 		kind: "light novel",
 		title: "Bakemonogatari, vol. 1",
+		cover: bakemonogatariNovel,
 		targets: ["AniList", "Hardcover"],
 		note: "Hardcover tracks the book. AniList counts it as a volume of the light novel.",
 	},
@@ -53,7 +67,7 @@ const SCENE_MS = 3600;
 const W = 456;
 const H = 320;
 const CY = H / 2;
-const POSTER = { x: 8, y: CY - 45, w: 60, h: 90 };
+const POSTER = { x: 8, y: CY - 54, w: 72, h: 108 };
 const HUB = { x: 140, size: 56 };
 const ICON = { x: 330, size: 28 };
 const rowY = (i: number) => 40 + i * 48;
@@ -111,22 +125,36 @@ export function FanOutDemo() {
 					aria-label={`One ${current.kind} log goes through Shinobu to ${targets.join(", ")}.`}
 					className="h-auto w-full text-[16px]"
 				>
+					<clipPath id="fan-poster">
+						<rect
+							x={POSTER.x}
+							y={POSTER.y}
+							width={POSTER.w}
+							height={POSTER.h}
+							rx={6}
+						/>
+					</clipPath>
+					<image
+						key={scene}
+						href={current.cover.src}
+						x={POSTER.x}
+						y={POSTER.y}
+						width={POSTER.w}
+						height={POSTER.h}
+						preserveAspectRatio="xMidYMid slice"
+						clipPath="url(#fan-poster)"
+						className="motion-reduce:animate-none!"
+						style={run("demo-enter", 250, 0, "ease-out")}
+					/>
 					<rect
 						x={POSTER.x}
 						y={POSTER.y}
 						width={POSTER.w}
 						height={POSTER.h}
 						rx={6}
-						className="fill-muted stroke-border"
+						fill="none"
+						className="stroke-border"
 					/>
-					<text
-						x={POSTER.x + POSTER.w / 2}
-						y={CY + 9}
-						textAnchor="middle"
-						className="fill-tone-faint text-[26px] font-[575]"
-					>
-						{current.title[0]}
-					</text>
 					<path d={feed} fill="none" className="stroke-tone-faint/40" />
 					{trackers.map((tracker, i) => (
 						<path
@@ -214,31 +242,14 @@ export function FanOutDemo() {
 					</g>
 				</svg>
 				<p className="m-0 min-h-[3em] text-tone-soft">{current.note}</p>
-				<div
-					role="group"
-					aria-label="What you log"
-					className="flex flex-wrap gap-1.5"
-				>
-					{scenes.map((option, i) => (
-						<button
-							key={option.kind}
-							type="button"
-							aria-pressed={i === scene}
-							onClick={() => setScene(i)}
-							className="relative overflow-hidden rounded-full border border-border px-2.5 py-1 font-mono text-xs text-tone-mid transition-[color,border-color,scale] duration-150 ease-(--ease-reveal) hover:text-tone-strong active:scale-[0.97] aria-pressed:border-link/60 aria-pressed:text-link"
-						>
-							{option.kind}
-							{i === scene && (
-								<Timer
-									key={`${scene}-${playing}`}
-									ms={SCENE_MS}
-									playing={playing}
-									onDone={() => setScene((scene + 1) % scenes.length)}
-									className="absolute inset-x-0 bottom-0 h-0.5 bg-link/60"
-								/>
-							)}
-						</button>
-					))}
+				<div className="h-0.5 overflow-hidden rounded-full bg-muted">
+					<Timer
+						key={`${scene}-${playing}`}
+						ms={SCENE_MS}
+						playing={playing}
+						onDone={() => setScene((scene + 1) % scenes.length)}
+						className="h-full bg-link/60"
+					/>
 				</div>
 				<ul className="sr-only">
 					{scenes.map((option) => (
