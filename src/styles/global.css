@@ -64,6 +64,15 @@
 	}
 }
 
+/* Firefox for Android inflates small text unless told not to, and Tailwind
+   only sets the -webkit- prefix. Inflated text overflowed rows that fit. */
+@layer base {
+	html {
+		-moz-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+	}
+}
+
 @layer base {
 	:root {
 		color-scheme: light;
@@ -611,6 +620,8 @@
 	}
 
 	.blog-prose :not(pre) > code {
+		/* Long identifiers break instead of widening the page on a phone. */
+		overflow-wrap: anywhere;
 		background: hsl(var(--muted));
 		border-radius: 0.3rem;
 		color: hsl(var(--foreground));
