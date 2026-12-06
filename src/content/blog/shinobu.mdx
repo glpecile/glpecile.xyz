@@ -143,7 +143,7 @@ The pass merged that evening. The sheet had the same problem, and the skill had 
 
 ## The fix
 
-[Skalakid](https://github.com/Skalakid) reviewed the first version on an iOS simulator and an Android emulator, and it was a great review. It came with a recording, numbers from Apple's own sheet to compare against, and three problems my tests had missed: the sheet still did not move from rest, it stretched far too much (157 pt where iOS gives about 62), and a flick down snapped back instead of closing it. Every fix below comes from that review. Thank you.
+[Skalakid](https://github.com/Skalakid) tested the first version on an iOS simulator and an Android emulator, and found three problems. From rest, the sheet still did not move. It stretched too far: 157 pt, where Apple's own sheet moves about 62. And a flick down snapped it back instead of closing it. Each fix below answers one of those. Thanks, Skalakid, for testing it on real platforms when I had not.
 
 **The drag starts at rest.** The checks that decide whether a drag belongs to the sheet (`canBeginPan` on iOS, `onInterceptTouchEvent` on Android, `shouldBegin` on the web) now let an upward drag begin on the top detent, when no scrollable is under the finger. When there is one, the content keeps the drag, as before.
 
