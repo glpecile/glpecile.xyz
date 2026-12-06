@@ -40,12 +40,12 @@ function Rows({ stats }: { stats: RepoStats[] }) {
 	return (
 		<ul className="my-8 grid list-none gap-3 p-0">
 			{repos.map((r, i) => (
-				<li key={r.repo} className="m-0 flex items-baseline gap-3">
+				<li key={r.repo} className="m-0 flex flex-wrap items-baseline gap-x-3">
 					<a
 						href={`https://github.com/${r.repo}`}
 						target="_blank"
 						rel="noopener"
-						className="site-link shrink-0 text-tone-strong no-underline hover:text-link"
+						className="site-link text-tone-strong no-underline hover:text-link"
 					>
 						{r.name}
 					</a>
