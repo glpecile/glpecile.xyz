@@ -83,10 +83,20 @@ function Header({ className = "", ...props }: ComponentProps<"div">) {
 	);
 }
 
-type TitleProps = ComponentProps<"div"> & { kicker?: ReactNode };
+type TitleProps = ComponentProps<"div"> & {
+	kicker?: ReactNode;
+	// Every title the demo can show, so the height holds between steps.
+	reserve?: string[];
+};
 
 // What is happening now. The kicker morphs; the title fades in when it changes.
-function Title({ kicker, children, className = "", ...props }: TitleProps) {
+function Title({
+	kicker,
+	reserve = [],
+	children,
+	className = "",
+	...props
+}: TitleProps) {
 	return (
 		<div
 			className={`grid min-w-0 justify-items-start gap-1.5 ${className}`}
@@ -97,7 +107,20 @@ function Title({ kicker, children, className = "", ...props }: TitleProps) {
 					{kicker}
 				</Morph>
 			)}
-			<Fade className="text-tone-strong">{children}</Fade>
+			<div className="grid">
+				{reserve.map((text) => (
+					<span
+						key={text}
+						aria-hidden="true"
+						className="invisible col-start-1 row-start-1"
+					>
+						{text}
+					</span>
+				))}
+				<Fade className="col-start-1 row-start-1 text-tone-strong">
+					{children}
+				</Fade>
+			</div>
 		</div>
 	);
 }

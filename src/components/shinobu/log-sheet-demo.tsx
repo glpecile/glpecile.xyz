@@ -30,7 +30,10 @@ export function LogSheetDemo() {
 	return (
 		<Demo label="shinobu's log sheet">
 			<Demo.Header>
-				<Demo.Title kicker={`${step + 1} of ${steps.length}`}>
+				<Demo.Title
+					kicker={`${step + 1} of ${steps.length}`}
+					reserve={steps.map((option) => option.caption)}
+				>
 					{steps[step].caption}
 				</Demo.Title>
 				<Demo.Play

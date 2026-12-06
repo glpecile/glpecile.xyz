@@ -369,6 +369,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 		>
 			<Demo.Header>
 				<Demo.Title
+					reserve={options.map((option) => scripts[option.id].title)}
 					kicker={
 						<span className="inline-flex items-center gap-2">
 							{options.length > 1 && (

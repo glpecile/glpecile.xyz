@@ -113,6 +113,7 @@ export function FanOutDemo() {
 			<Demo.Header>
 				<Demo.Title
 					kicker={`${current.kind} · ${current.year}`}
+					reserve={scenes.map((option) => option.title)}
 					className="font-[575]"
 				>
 					{current.title}
