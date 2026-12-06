@@ -366,12 +366,6 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 			onPlayingChange={toggle}
 			ref={mount}
 			data-modes={modes.join(",")}
-			onPointerEnter={(event) => {
-				if (event.pointerType === "mouse") clock.current.held = true;
-			}}
-			onPointerLeave={() => {
-				clock.current.held = false;
-			}}
 		>
 			<Demo.Header>
 				<Demo.Title
@@ -397,7 +391,14 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 				</Demo.Title>
 				<Demo.Play step={round} ms={SCENE_MS} />
 			</Demo.Header>
-			<Demo.Body>
+			<Demo.Body
+				onPointerEnter={(event) => {
+					if (event.pointerType === "mouse") clock.current.held = true;
+				}}
+				onPointerLeave={() => {
+					clock.current.held = false;
+				}}
+			>
 				<Phone className={version.ring}>
 					<UpNext />
 					<div

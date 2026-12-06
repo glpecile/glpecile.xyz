@@ -17,6 +17,7 @@ export const reducedMotion = () =>
 type DemoContextValue = {
 	playing: boolean;
 	setPlaying: (playing: boolean) => void;
+	setHeld: (held: boolean) => void;
 };
 
 const DemoContext = createContext<DemoContextValue | null>(null);
@@ -47,6 +48,7 @@ function Root({
 	...props
 }: RootProps) {
 	const [own, setOwn] = useState(() => !reducedMotion());
+	const [held, setHeld] = useState(false);
 	const value = playing ?? own;
 	const setPlaying = (next: boolean) => {
 		if (playing === undefined) setOwn(next);
@@ -56,12 +58,13 @@ function Root({
 	return (
 		<figure
 			className={`group/demo my-10 overflow-hidden rounded-md border border-border text-sm ${className}`}
+			data-held={held || undefined}
 			{...props}
 		>
 			<figcaption className="border-b border-border bg-muted/40 px-3 py-1.5 font-mono text-xs text-tone-soft">
 				{label}
 			</figcaption>
-			<DemoContext value={{ playing: value, setPlaying }}>
+			<DemoContext value={{ playing: value, setPlaying, setHeld }}>
 				<div className="grid grid-cols-[minmax(0,1fr)] gap-5 p-4">
 					{children}
 				</div>
@@ -153,7 +156,7 @@ function Play({ step, ms, onDone, className = "", ...props }: PlayProps) {
 					key={`${step}-${playing}`}
 					aria-hidden="true"
 					onAnimationEnd={onDone}
-					className="absolute inset-0 -z-10 origin-left bg-link/15 group-hover/demo:[animation-play-state:paused]"
+					className="absolute inset-0 -z-10 origin-left bg-link/15 group-data-held/demo:[animation-play-state:paused]!"
 					style={
 						playing
 							? { animation: `demo-timer ${ms}ms linear both` }
@@ -169,10 +172,25 @@ function Play({ step, ms, onDone, className = "", ...props }: PlayProps) {
 	);
 }
 
-function Body({ className = "", ...props }: ComponentProps<"div">) {
+// The stage. A mouse over it holds the step.
+function Body({
+	className = "",
+	onPointerEnter,
+	onPointerLeave,
+	...props
+}: ComponentProps<"div">) {
+	const { setHeld } = useDemo();
 	return (
 		<div
 			className={`grid justify-items-stretch gap-3 ${className}`}
+			onPointerEnter={(event) => {
+				if (event.pointerType === "mouse") setHeld(true);
+				onPointerEnter?.(event);
+			}}
+			onPointerLeave={(event) => {
+				setHeld(false);
+				onPointerLeave?.(event);
+			}}
 			{...props}
 		/>
 	);
