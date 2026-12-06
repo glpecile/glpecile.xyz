@@ -136,7 +136,7 @@ export function Fade({
 	return (
 		<span
 			key={typeof children === "string" ? children : undefined}
-			className={`motion-reduce:animate-none! ${className ?? ""}`}
+			className={`motion-reduce:[animation-name:demo-fade]! ${className ?? ""}`}
 			style={{ animation: "demo-enter 250ms var(--ease-reveal) both" }}
 		>
 			{children}

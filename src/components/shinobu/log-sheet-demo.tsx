@@ -46,7 +46,7 @@ export function LogSheetDemo() {
 				<Phone>
 					<UpNext episode={step >= DONE ? 4 : 3} tapped={step === 1} />
 					<div
-						className={`absolute inset-0 bg-black/40 transition-opacity duration-300 motion-reduce:transition-none ${open ? "opacity-100" : "opacity-0"}`}
+						className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
 					/>
 					<Toast shown={step === DONE} />
 					<div

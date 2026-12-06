@@ -149,7 +149,7 @@ export function FanOutDemo() {
 						height={POSTER.h}
 						preserveAspectRatio="xMidYMid slice"
 						clipPath="url(#fan-poster)"
-						className="motion-reduce:animate-none!"
+						className="motion-reduce:[animation-name:demo-fade]!"
 						style={run("demo-enter", 250, 0, "var(--ease-reveal)")}
 					/>
 					<rect
@@ -238,9 +238,7 @@ export function FanOutDemo() {
 							return (
 								<g
 									key={tracker.name}
-									className={
-										on ? "motion-reduce:animate-none!" : "opacity-30 grayscale"
-									}
+									className={on ? undefined : "opacity-30 grayscale"}
 									style={
 										on
 											? run("demo-light", 200, 800, "var(--ease-reveal)")

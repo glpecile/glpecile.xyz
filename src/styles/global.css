@@ -1040,6 +1040,12 @@
 	}
 }
 
+@keyframes demo-fade {
+	from {
+		opacity: 0;
+	}
+}
+
 @keyframes demo-enter {
 	from {
 		opacity: 0;

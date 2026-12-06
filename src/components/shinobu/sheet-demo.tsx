@@ -374,7 +374,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 									key={String(version.ok)}
 									viewBox="0 0 24 24"
 									aria-hidden="true"
-									className="icon motion-reduce:animate-none!"
+									className="icon motion-reduce:[animation-name:demo-fade]!"
 									style={{
 										animation: "demo-enter 200ms var(--ease-reveal) both",
 									}}
@@ -401,7 +401,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 				<Phone className={version.ring}>
 					<UpNext />
 					<div
-						className={`absolute inset-0 bg-black/40 transition-opacity duration-300 motion-reduce:transition-none ${open ? "opacity-100" : "opacity-0"}`}
+						className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
 					/>
 					{!open && (
 						<button
@@ -434,7 +434,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 					</div>
 					{touch != null && (
 						<span
-							className="pointer-events-none absolute left-1/2 -mt-4 -ml-4 size-8 rounded-full border border-tone-strong/40 bg-tone-strong/20 motion-reduce:hidden"
+							className="pointer-events-none absolute left-1/2 -mt-4 -ml-4 size-8 rounded-full border border-tone-strong/40 bg-tone-strong/20"
 							style={{ top: touch }}
 						>
 							<TapRing />
