@@ -4,7 +4,7 @@ import { curves, PULL_LOOP_MS, pullLoop } from "@/lib/rubber-band";
 
 import { Demo, reducedMotion } from "./demo";
 
-// Points free above the detent: a sheet at about a third of an iPhone 17 Pro.
+// Points free above the detent.
 const ROOM = 600;
 const MAX_X = 500;
 const MAX_Y = 260;
@@ -23,7 +23,7 @@ const tone = {
 	native: "text-link",
 };
 
-// One sheet measured on the simulator: a 350 pt drag lifts it 68.5 to 70.5 pt.
+// iOS simulator: a 350 pt drag lifts 69.5 pt.
 const measured = { x: 350, y: 69.5 };
 
 const lifts = curves.map((curve) => {
@@ -37,7 +37,6 @@ const lifts = curves.map((curve) => {
 
 type Clock = { frame: number; start: number; from: number };
 
-// Plays the pull loop from `from`, one state update per frame.
 function run(clock: Clock, setOver: (over: number) => void, from: number) {
 	clock.from = from;
 	clock.start = 0;
@@ -59,8 +58,6 @@ export function RubberBandChart() {
 	const [over, setOver] = useState(240);
 	const [playing, setPlaying] = useState(() => !reducedMotion());
 	const clock = useRef<Clock>({ frame: 0, start: 0, from: 0 });
-	// The frame clock is the one outside system here: start it when the chart
-	// mounts, stop it when it unmounts.
 	const mount = useCallback((node: HTMLElement | null) => {
 		if (!node || reducedMotion()) return;
 		run(clock.current, setOver, 240);

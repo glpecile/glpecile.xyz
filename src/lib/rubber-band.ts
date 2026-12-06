@@ -7,14 +7,14 @@ export const rubberBand = (over: number, dimension: number) =>
 		? (1 - 1 / ((over * COEFFICIENT) / dimension + 1)) * dimension
 		: 0;
 
-// The drag that gives a `lift`, so a sheet grabbed mid-spring keeps its place.
+// The drag that gives a `lift`: the inverse of `rubberBand`.
 export const unRubberBand = (lift: number, dimension: number) =>
 	dimension > lift
 		? (lift * dimension) / (COEFFICIENT * (dimension - lift))
 		: Number.POSITIVE_INFINITY;
 
 // How far past its largest detent a UISheetPresentationController lifts, in
-// points, measured on iOS 26.5 by react-native-bottom-sheet#141.
+// points.
 export const NATIVE_LIMIT = 110;
 
 export type Curve = {

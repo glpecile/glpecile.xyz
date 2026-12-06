@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Demo, reducedMotion } from "./demo";
 import { LogSheetBody, Phone, Toast, UpNext } from "./phone";
 
-// One loop of logging an episode, the way the app does it.
 const steps = [
 	{ ms: 1200, caption: "Up Next has the episode you are on." },
 	{ ms: 700, caption: "Tap Log." },

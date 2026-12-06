@@ -23,7 +23,7 @@ export const formatAge = (created: string, now: Date) => {
 };
 
 // GitHub's repository payload, or `fallback` when the request fails or the
-// shape is wrong (an unauthenticated client gets 60 requests an hour).
+// shape is wrong.
 export async function fetchRepoStats(
 	repo: string,
 	fallback: RepoStats,

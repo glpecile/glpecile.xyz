@@ -999,8 +999,7 @@
 	transition: none !important;
 }
 
-/* Autoplay demos in the shinobu post. Each starts from its first frame and
-   ends on the element's own style, so `animation: none` shows the end state. */
+/* Autoplay demos in the shinobu post. */
 @keyframes demo-timer {
 	from {
 		transform: scaleX(0);

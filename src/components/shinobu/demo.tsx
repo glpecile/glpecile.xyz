@@ -37,8 +37,8 @@ type RootProps = Omit<ComponentProps<"figure">, "children"> & {
 	onPlayingChange?: (playing: boolean) => void;
 };
 
-// A bordered figure with a mono caption, like the map post's frames. Its
-// parts share whether the demo is playing.
+// A bordered figure with a mono caption. Its parts share whether the demo
+// is playing.
 function Root({
 	label,
 	children,
@@ -84,8 +84,7 @@ function Header({ className = "", ...props }: ComponentProps<"div">) {
 
 type TitleProps = ComponentProps<"div"> & { kicker?: ReactNode };
 
-// What is happening now. The kicker morphs; the title wraps, so it fades in
-// when it changes instead (torph only lays out a single line).
+// What is happening now. The kicker morphs; the title fades in when it changes.
 function Title({ kicker, children, className = "", ...props }: TitleProps) {
 	return (
 		<div
@@ -172,7 +171,6 @@ function Play({ step, ms, onDone, className = "", ...props }: PlayProps) {
 	);
 }
 
-// The stage, centered.
 function Body({ className = "", ...props }: ComponentProps<"div">) {
 	return (
 		<div

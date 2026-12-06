@@ -6,17 +6,17 @@ import { curves, type Curve } from "@/lib/rubber-band";
 import { Demo, reducedMotion } from "./demo";
 import { LogSheetBody, Phone, STAGE, TapRing, UpNext } from "./phone";
 
-// A phone at half size: 1 px here is 2 pt on the device.
+// pt per px: the phone is half size.
 const PT = 2;
 const SHEET = 300;
 // Points free above the sheet's detent.
 const ROOM = (STAGE - SHEET) * PT;
-// Sheet background below the stage, so a lift never opens a gap.
+// Sheet background below the stage, in px.
 const FILL = 240;
 const HIDDEN = SHEET + 24;
 const SLOP = 4;
 const SCENE_MS = 2600;
-// Where the scripted finger lands: on the sheet's handle.
+// Where the scripted finger lands: the sheet's handle.
 const TOUCH_Y = STAGE - SHEET + 20;
 
 const ease = {
@@ -26,8 +26,6 @@ const ease = {
 
 type Settle = keyof typeof ease | null;
 
-// How each version is named and colored: red and amber for the two that
-// failed review, the accent blue for the one that merged.
 const versions: Record<
 	Curve["id"],
 	{ name: string; ok: boolean; tone: string; ring: string }
@@ -58,8 +56,7 @@ const versions: Record<
 	},
 };
 
-// Each version plays the gesture that shows it best. `dy` is the finger's
-// offset from where it landed, in px; `at` is ms into the scene.
+// `dy`: finger offset from where it landed, in px. `at`: ms into the scene.
 const scripts: Record<
 	Curve["id"],
 	{ title: string; keys: { at: number; dy: number }[] }
@@ -107,7 +104,6 @@ const scripts: Record<
 const easeInOut = (p: number) =>
 	p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
 
-// The scripted finger's offset at `t`, or null when it is off the screen.
 function fingerAt(keys: { at: number; dy: number }[], t: number) {
 	if (t < keys[0].at || t > keys[keys.length - 1].at) return null;
 	const i = keys.findIndex((key) => key.at >= t);
@@ -123,7 +119,7 @@ type Gesture = {
 	decided: boolean;
 	dead: boolean;
 	samples: { y: number; t: number }[];
-	// Raw finger offset from the detent, in px. Negative is up.
+	// Finger offset from the detent, in px. Negative is up.
 	raw: number;
 };
 
@@ -139,12 +135,10 @@ const press = (y: number, t: number, startRaw: number): Gesture => ({
 	raw: startRaw,
 });
 
-// Moves the gesture to `y`. Returns how far the finger is above the detent, in pt.
 function follow(g: Gesture, curve: Curve, y: number, t: number) {
 	const dy = y - g.startY;
 	if (!g.decided && Math.abs(dy) > SLOP) {
 		g.decided = true;
-		// Before 1.2, a drag that started upward at rest was refused whole.
 		g.dead =
 			(curve.id === "clamp" || curve.id === "room") &&
 			dy < 0 &&
@@ -158,7 +152,6 @@ function follow(g: Gesture, curve: Curve, y: number, t: number) {
 	return Math.round(Math.max(0, -next) * PT);
 }
 
-// Where a release at `y` sends the sheet, or null for a refused drag.
 function release(g: Gesture, curve: Curve, y: number, t: number) {
 	if (g.dead) return null;
 	const first = g.samples[0];
@@ -166,7 +159,6 @@ function release(g: Gesture, curve: Curve, y: number, t: number) {
 	// px per ms, positive is down.
 	const velocity = dt > 0 ? (y - first.y) / dt : 0;
 	const at = toY(curve, g.raw);
-	// The fix: resolve a release above the detent as if from the detent.
 	const from = Math.max(at, 0);
 	const snapsBack = curve.id === "room" && at < 0;
 	const away =
@@ -212,7 +204,6 @@ type Clock = {
 	gesture: Gesture | null;
 };
 
-// Plays the scripts, one scene after another, one frame at a time.
 function run(clock: Clock, options: Curve[], view: View) {
 	clock.last = 0;
 	const tick = (now: number) => {
@@ -296,8 +287,6 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 	const y = toY(curve, raw);
 	const version = versions[curve.id];
 
-	// The frame clock is the one outside system here: start it when the demo
-	// mounts, stop it when it unmounts.
 	const mount = useCallback(
 		(node: HTMLElement | null) => {
 			if (!node || reducedMotion()) return;
@@ -340,7 +329,6 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 		if (!open || event.button !== 0) return;
 		if (playing) pause();
 		event.currentTarget.setPointerCapture(event.pointerId);
-		// Grabbed mid-spring: start from where the sheet is, not where it goes.
 		const visible = new DOMMatrixReadOnly(
 			getComputedStyle(event.currentTarget).transform,
 		).m42;

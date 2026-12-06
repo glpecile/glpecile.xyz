@@ -7,7 +7,7 @@ import {
 	type RepoStats,
 } from "@/lib/repo-stats";
 
-// `known` is what GitHub said at build time; it shows until the live numbers land.
+// `known`: the numbers shown until the live ones land.
 const repos = [
 	{
 		name: "React Native Bottom Sheet",
@@ -21,7 +21,6 @@ const repos = [
 	},
 ];
 
-// Read once when the island loads. Every render uses the same promise and date.
 const now = new Date();
 const live = Promise.all(repos.map((r) => fetchRepoStats(r.repo, r.known)));
 

@@ -10,7 +10,6 @@ import bakemonogatariNovel from "@/assets/blog/shinobu/covers/bakemonogatari-nov
 import { Demo, Fade } from "./demo";
 import { shinobu, trackers } from "./trackers";
 
-// Mirrors src/lib/providers/routing.ts in the shinobu repo.
 const scenes = [
 	{
 		kind: "movie",
@@ -85,7 +84,7 @@ const branch = (y: number) => {
 	return `M${from} ${CY} C${from + 70} ${CY} ${to - 70} ${y} ${to} ${y}`;
 };
 
-// A dot is a near-zero dash with a round cap; moving the offset moves it.
+// A dot: a near-zero dash with a round cap.
 const dot = {
 	fill: "none",
 	pathLength: 100,

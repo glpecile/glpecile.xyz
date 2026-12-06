@@ -9,7 +9,7 @@ export const STAGE = 440;
 export const targets = ["AniList", "Simkl", "Serializd"];
 
 // A phone at half size, drawn with the site's tokens.
-// `className` replaces the outline color, e.g. to tint it per version.
+// `className` replaces the outline color.
 export function Phone({
 	children,
 	className,
