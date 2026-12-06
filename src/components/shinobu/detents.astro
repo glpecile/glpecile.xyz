@@ -1,0 +1,114 @@
+---
+// Two phones: a sheet with three detents, and Shinobu's sheet with two.
+const W = 150;
+const H = 270;
+const top = 14;
+const bottom = top + H;
+const at = (share: number) => bottom - share * H;
+
+const phones = [
+	{
+		x: 20,
+		title: "three detents",
+		lines: [
+			{ share: 0.3, label: "30%" },
+			{ share: 0.55, label: "55%" },
+			{ share: 0.9, label: "90%" },
+		],
+		rest: 0.55,
+		note: "rests on the middle one",
+	},
+	{
+		x: 230,
+		title: "shinobu's sheet",
+		lines: [{ share: 0.42, label: "content" }],
+		rest: 0.42,
+		note: "no detent above it",
+	},
+];
+---
+
+<figure class="my-10 grid gap-3">
+	<svg
+		viewBox="0 0 400 330"
+		role="img"
+		aria-label="Left: a sheet with detents at 30, 55 and 90 percent of the screen, resting on 55. Right: Shinobu's sheet, with a detent at the height of its content and none above it."
+		class="h-auto w-full font-mono text-[11px]"
+	>
+		{phones.map((phone) => (
+			<g>
+				<rect
+					x={phone.x}
+					y={top}
+					width={W}
+					height={H}
+					rx={22}
+					class="fill-background stroke-border"
+				/>
+				<clipPath id={`detents-${phone.x}`}>
+					<rect x={phone.x} y={top} width={W} height={H} rx={22} />
+				</clipPath>
+				<g clip-path={`url(#detents-${phone.x})`}>
+					<path
+						d={`M${phone.x} ${at(phone.rest) + 12} q0 -12 12 -12 h${W - 24} q12 0 12 12 V${bottom} H${phone.x} Z`}
+						class="fill-card stroke-border"
+					/>
+					<rect
+						x={phone.x + W / 2 - 12}
+						y={at(phone.rest) + 6}
+						width={24}
+						height={3}
+						rx={1.5}
+						class="fill-tone-faint/50"
+					/>
+				</g>
+				{phone.lines.map((line) => (
+					<g
+						class={line.share === phone.rest ? "text-link" : "text-tone-faint"}
+					>
+						<line
+							x1={phone.x - 6}
+							x2={phone.x + W + 6}
+							y1={at(line.share)}
+							y2={at(line.share)}
+							stroke="currentColor"
+							stroke-dasharray="3 3"
+						/>
+						<text x={phone.x + 10} y={at(line.share) - 5} fill="currentColor">
+							{line.label}
+						</text>
+					</g>
+				))}
+				<g class="text-tone-faint">
+					<line
+						x1={phone.x - 6}
+						x2={phone.x + W + 6}
+						y1={bottom}
+						y2={bottom}
+						stroke="currentColor"
+						stroke-dasharray="3 3"
+					/>
+					<text x={phone.x + 10} y={bottom - 6} fill="currentColor">
+						0, closed
+					</text>
+				</g>
+				<text
+					x={phone.x + W / 2}
+					y={bottom + 24}
+					text-anchor="middle"
+					class="fill-tone-strong"
+				>
+					{phone.title}
+				</text>
+				<text
+					x={phone.x + W / 2}
+					y={bottom + 40}
+					text-anchor="middle"
+					class="fill-tone-soft"
+				>
+					{phone.note}
+				</text>
+			</g>
+		))}
+	</svg>
+</figure>

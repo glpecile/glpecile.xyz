@@ -25,6 +25,7 @@
 
 	--color-destructive: hsl(var(--destructive));
 	--color-destructive-foreground: hsl(var(--destructive-foreground));
+	--color-warning: hsl(var(--warning));
 
 	--color-muted: hsl(var(--muted));
 	--color-muted-foreground: hsl(var(--muted-foreground));
@@ -91,6 +92,7 @@
 
 		--destructive: 347 87% 44%;
 		--destructive-foreground: 220 23% 97%;
+		--warning: 32 90% 30%;
 
 		--border: 220 14% 86%;
 		--input: 220 14% 86%;
@@ -140,6 +142,7 @@
 
 		--destructive: 343 81% 75%;
 		--destructive-foreground: 225 14% 8%;
+		--warning: 38 88% 66%;
 
 		--border: 225 9% 20%;
 		--input: 225 9% 20%;
@@ -325,13 +328,18 @@
 		-webkit-tap-highlight-color: transparent;
 	}
 
-	/* Raised surface for a project; lifts on hover. */
-	.card {
+	/* Raised surface: a project card, or a static panel like a post summary. */
+	.card,
+	.panel {
 		background: hsl(var(--card));
 		border-radius: 0.875rem;
 		box-shadow:
 			0 0 0 1px hsl(var(--foreground) / 0.07),
 			0 1px 2px hsl(var(--foreground) / 0.05);
+	}
+
+	/* A project card lifts on hover. */
+	.card {
 		transition:
 			translate 200ms var(--ease-reveal),
 			scale 150ms var(--ease-reveal),
@@ -763,6 +771,38 @@
 		margin-top: 0.4rem;
 	}
 
+	/* Tables grow into the free space right of the column, up to 58rem, and
+	   scroll when even that is too narrow. */
+	.blog-prose table {
+		border-collapse: collapse;
+		display: block;
+		font-size: 0.85rem;
+		line-height: 1.45;
+		overflow-x: auto;
+		width: max(100%, min(58rem, calc(100% + (100vw - 100%) / 2 - 2rem)));
+	}
+
+	.blog-prose thead th {
+		white-space: nowrap;
+	}
+
+	.blog-prose th,
+	.blog-prose td {
+		border-bottom: 1px solid hsl(var(--border));
+		padding: 0.5rem 0.75rem 0.5rem 0;
+		text-align: left;
+		vertical-align: top;
+	}
+
+	.blog-prose th {
+		color: hsl(var(--tone-strong));
+		font-weight: 575;
+	}
+
+	.blog-prose td:first-child {
+		color: hsl(var(--tone-strong));
+	}
+
 	.blog-prose li > ul,
 	.blog-prose li > ol {
 		margin-top: 0.5rem;
@@ -957,4 +997,69 @@
 :root[data-theme-switching] *::before,
 :root[data-theme-switching] *::after {
 	transition: none !important;
+}
+
+/* Autoplay demos in the shinobu post. */
+@keyframes demo-timer {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+@keyframes demo-travel {
+	from {
+		opacity: 0;
+		stroke-dashoffset: 0;
+	}
+	1%,
+	90% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+		stroke-dashoffset: -100;
+	}
+}
+
+@keyframes demo-draw {
+	from {
+		stroke-dashoffset: 100;
+	}
+}
+
+@keyframes demo-light {
+	from {
+		filter: grayscale(1);
+		opacity: 0.3;
+	}
+}
+
+@keyframes demo-pulse {
+	50% {
+		transform: scale(1.08);
+	}
+}
+
+@keyframes demo-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes demo-enter {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+}
+
+@keyframes demo-tap {
+	from {
+		opacity: 0.5;
+		transform: scale(0.4);
+	}
+	to {
+		opacity: 0;
+		transform: scale(1.6);
+	}
 }

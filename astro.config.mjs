@@ -3,11 +3,16 @@ import tailwindcss from "@tailwindcss/vite";
 
 import cloudflare from "@astrojs/cloudflare";
 import mdx from "@astrojs/mdx";
+import { satteri } from "@astrojs/markdown-satteri";
 
 import react from "@astrojs/react";
 
+import { externalLinks } from "./src/lib/external-links.ts";
+
+const site = "https://glpecile.xyz";
+
 export default defineConfig({
-	site: "https://glpecile.xyz",
+	site,
 
 	// The projects collection was merged into the blog; keep old URLs alive.
 	redirects: {
@@ -25,6 +30,7 @@ export default defineConfig({
 	},
 
 	markdown: {
+		processor: satteri({ hastPlugins: [externalLinks(site)] }),
 		shikiConfig: {
 			defaultColor: false,
 			themes: {
