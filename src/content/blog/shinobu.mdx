@@ -77,11 +77,11 @@ React Native has a lot of bottom sheets. This is how the main ones compare on wh
 
 ¹ On Android.
 
-The last three columns are sheets the platform presents. They feel like the system because they are the system. But the platform decides the behavior, and you get the knobs it exposes. Shinobu's sheets are as tall as their content and drawn with its own surface, which rules out Expo UI on Android. And Shinobu hit a real bug with `formSheet`: in September the episode screen opened as one, and on iOS it mounted blank. React Native Screens placed the content with no height unless an experimental flag was on, so a `flex: 1` screen measured 0 on the first open. The episode screen went back to a plain `presentation: 'modal'`.
+The last three columns are sheets the platform presents. They feel like the system because they are the system. But the platform decides the behavior, and you get the knobs it exposes. Shinobu's sheets are as tall as their content and drawn with its own surface, which rules out Expo UI on Android.
 
 `@gorhom/bottom-sheet` is the one most React Native apps use, and it does almost everything. But a scrollable inside it has to be one of its own wrappers, like `BottomSheetScrollView`. Shinobu's sheets hold forms, lists and rails that are plain React Native components, and I did not want a sheet version of each one.
 
-The rest was trust. Software Mansion maintains Reanimated, Gesture Handler, React Native Screens and React Native SVG, which most React Native apps run, and they contribute to React Native itself. Besides the sheet, Shinobu runs six of their packages. When that team ships a sheet whose drag runs in native code, I will take the early version. That `formSheet` bug was in React Native Screens, which is theirs too. Trust is not "no bugs". It is knowing who answers when there is one.
+The rest was trust. Software Mansion maintains Reanimated, Gesture Handler, React Native Screens and React Native SVG, which most React Native apps run, and they contribute to React Native itself. Besides the sheet, Shinobu runs six of their packages. When that team ships a sheet whose drag runs in native code, I will take the early version.
 
 And the last row of the table is the reason this post exists. I just did not know it yet.
 
@@ -170,7 +170,6 @@ Here are all three versions. Try "first try" from rest, then pull down a little 
 	caption="Five months from the issue to the release. Most of the fix happened in the last week."
 	code={`timeline
     Jul 2026 : Shinobu's first commit : Issue 53 asks for overdrag : Shinobu adds the sheet
-    Sep 2026 : A formSheet mounts blank on iOS
     27 Nov : Pull-to-refresh gets the rubber band : PR 141 opens
     4 Dec : Review on a simulator : Three fixes and a measurement
     5 Dec : Merged : 1.2.0-next.1`}
