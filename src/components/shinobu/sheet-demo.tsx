@@ -33,7 +33,7 @@ const versions: Record<
 	clamp: {
 		name: "1.1.0",
 		ok: false,
-		tone: "bg-destructive/12 text-destructive",
+		tone: "bg-destructive/6 text-destructive",
 		ring: "border-destructive/50",
 	},
 	linear: {
@@ -45,13 +45,13 @@ const versions: Record<
 	room: {
 		name: "first try",
 		ok: false,
-		tone: "bg-warning/12 text-warning",
+		tone: "bg-warning/6 text-warning",
 		ring: "border-warning/50",
 	},
 	native: {
 		name: "1.2.0-next.1",
 		ok: true,
-		tone: "bg-link/12 text-link",
+		tone: "bg-link/6 text-link",
 		ring: "border-link/50",
 	},
 };
