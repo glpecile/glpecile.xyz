@@ -67,14 +67,18 @@ Shinobu's sheet has two: 0, which is closed, and `"content"`, which is as tall a
 
 React Native has a lot of bottom sheets. This is how the main ones compare on what Shinobu needs, from the library's [own comparison](https://docs.swmansion.com/react-native-bottom-sheet/how-it-compares):
 
-|                    | React Native Bottom Sheet | `@gorhom/bottom-sheet` | Expo UI         | `formSheet`              | True Sheet        |
-| ------------------ | ------------------------- | ---------------------- | --------------- | ------------------------ | ----------------- |
-| Drag and snapping  | native                    | Reanimated worklets    | native          | native                   | native            |
-| Plain `ScrollView` | ✓                         | its own wrapper        | in `RNHostView` | layout limits            | ✓                 |
-| Your own surface   | ✓                         | ✓                      | color only      | color, radius, elevation | ✓                 |
-| Detents            | any                       | any                    | half, full¹     | fractions, 3 max¹        | 3 max, no heights |
-| Inline sheets      | ✓                         | ✓                      | –               | –                        | –                 |
-| Who owns the drag  | the library               | the library            | the platform    | the platform             | the platform      |
+<div class="my-6 [&_:is(td,th):nth-child(2)]:bg-link/8 [&_:is(td,th)]:px-2 [&_td]:whitespace-nowrap [&_:is(td,th):first-child]:pl-0 [&_em]:text-tone-faint [&_em]:not-italic [&_strong]:font-normal [&_strong]:text-link [&_table]:mt-0">
+
+|                    | [React Native Bottom Sheet](https://docs.swmansion.com/react-native-bottom-sheet/) | [`@gorhom/bottom-sheet`](https://gorhom.dev/react-native-bottom-sheet) | [Expo UI](https://docs.expo.dev/versions/latest/sdk/ui/universal/bottomsheet/) | [`formSheet`](https://docs.expo.dev/router/advanced/modals/#form-sheet) | [True Sheet](https://sheet.lodev09.com) |
+| ------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------- | --------------------------------------- |
+| Drag and snapping  | **native**                                                                         | Reanimated worklets                                                    | **native**                                                                     | **native**                                                              | **native**                              |
+| Plain `ScrollView` | **✓**                                                                              | its own wrapper                                                        | in `RNHostView`                                                                | layout limits                                                           | **✓**                                   |
+| Your own surface   | **✓**                                                                              | **✓**                                                                  | color only                                                                     | color, radius, elevation                                                | **✓**                                   |
+| Detents            | **any**                                                                            | **any**                                                                | half, full¹                                                                    | fractions, 3 max¹                                                       | 3 max, no heights                       |
+| Inline sheets      | **✓**                                                                              | **✓**                                                                  | _–_                                                                            | _–_                                                                     | _–_                                     |
+| Who owns the drag  | **the library**                                                                    | **the library**                                                        | the platform                                                                   | the platform                                                            | the platform                            |
+
+</div>
 
 ¹ On Android.
 
