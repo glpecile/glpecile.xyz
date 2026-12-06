@@ -137,35 +137,25 @@ Here is a finger pulling past the top and letting go, on a loop. Drag the slider
 
 <RubberBandChart client:only="react" />
 
-"Stops dead" is the sheet in 1.1.0. "Half speed" is the old pull-to-refresh: it never ends. The two bent lines are both rubber bands. Ignore the gap between them for now.
+"Stops dead" is the sheet in 1.1.0. "Half speed" is the old pull-to-refresh: it never ends. The two bent lines are both rubber bands. Keep an eye on the gap between them.
 
 The pass merged that evening. The sheet had the same problem, and the skill had just given me the fix. Less than three hours later, [PR #141](https://github.com/software-mansion/react-native-bottom-sheet/pull/141) was open: the same curve, the same 0.55, and the room above the sheet's top detent as the `dimension`. On iOS, Android and the web.
 
-## The first try was wrong
+## The fix
 
-The PR had an honest line at the end:
+[Skalakid](https://github.com/Skalakid) reviewed the first version on an iOS simulator and an Android emulator, and it was a great review. It came with a recording, numbers from Apple's own sheet to compare against, and three problems my tests had missed: the sheet still did not move from rest, it stretched far too much (157 pt where iOS gives about 62), and a flick down snapped back instead of closing it. Every fix below comes from that review. Thank you.
 
-> Not verified: I could not run the Robolectric suite locally (no JDK 21), the Swift and Kotlin changes were only parse-checked, and I have not tried the feel on a device.
+**The drag starts at rest.** The checks that decide whether a drag belongs to the sheet (`canBeginPan` on iOS, `onInterceptTouchEvent` on Android, `shouldBegin` on the web) now let an upward drag begin on the top detent, when no scrollable is under the finger. When there is one, the content keeps the drag, as before.
 
-That line did a lot of work. A week later, [Skalakid](https://github.com/Skalakid) tried it on an iOS simulator and an Android emulator, and found three problems.
-
-**From rest, it still did nothing.** The rubber band worked only if you dragged down a little first and then up, in the same touch. With the sheet resting on its top detent, an upward drag was still refused, "which is the main case from #53". The checks that decide whether a drag belongs to the sheet (`canBeginPan` on iOS, `onInterceptTouchEvent` on Android, `shouldBegin` on the web) said no before the new code ever ran. Our test started from a lower detent, so it never saw this.
-
-**It was much too loose.** A plain `UISheetPresentationController` moved about 62 pt for a drag of 0.4 of the screen. Ours moved about 157 pt.
-
-**A flick down snapped back.** Drag up past the detent, then flick down, and the sheet went back to the detent instead of closing.
-
-The second one is the gap in the chart. The skill says `dimension` is "the size of what's being dragged". For a sheet, we picked the room above its top detent, which for a short sheet is most of the screen. A rubber band that can stretch 600 pt is barely a rubber band.
-
-The funny part: the skill has a rule for exactly this case, and we used the other branch. Its decision tree puts "a sheet pulled above its top" under capped tension, "never more than ~20px". That is too stiff for iOS too.
-
-So we measured the real thing. A plain `UISheetPresentationController` on an iPhone 17 Pro simulator, iOS 26.5, with drags of 100 to 500 pt at detents of 0.5 and 0.8. The lift does not depend on the room above the detent at all. It fits the same 0.55 curve with a limit of about 110 pt: a 350 pt drag lifts it 68.5 to 70.5 pt. That is the dashed ring in the chart, sitting on the "merged" line.
-
-The other two fixes were smaller. An upward drag can now start at rest when there is no scrollable under the finger. With a scrollable under the finger, the content still gets the drag. And a release above the detent now resolves as if it happened at the detent:
+**The stretch matches iOS.** I measured a plain `UISheetPresentationController` on an iPhone 17 Pro simulator, iOS 26.5, with drags of 100 to 500 pt at detents of 0.5 and 0.8. The lift does not depend on the room above the detent. It fits the same 0.55 curve with a limit of about 110 pt, so a 350 pt drag lifts it about 70 pt. The first version used the room above the detent as the limit, which for a short sheet is most of the screen: that is the gap in the chart. Now the limit is 110 pt, or the room above the detent when that is smaller:
 
 ```ts
-// A release past the largest detent resolves as if from that detent, so a
-// flick down still moves one detent along.
+const lift = rubberBand(over, Math.min(110, roomAbove));
+```
+
+**A flick down closes it.** A release above the detent now resolves as if it happened at the detent, so a flick down moves one detent along, or dismisses:
+
+```ts
 const height = host.hostHeight - Math.max(host.translateY, gesture.dragRange.minTy);
 ```
 
@@ -179,7 +169,7 @@ None of this was planned. I was polishing a pull-to-refresh. A skill told me tha
 
 That is the part I want to keep. Be curious about the small stuff. Why does this drag feel wrong? Why 0.55? How far does Apple's own sheet go when you pull it? Each question was a rabbit hole, and each one left me with something I now use everywhere: tension, velocity, where a release should land. Interactions are never done. You notice one detail, and three more show up behind it.
 
-The first try was wrong, and that was fine. A reviewer with a simulator showed me what I missed, I measured the real thing, and the fix got better. That is how it is supposed to work. Ship it, look at it, measure it, improve it.
+The review made the fix better than anything I would have shipped alone. Ship it, look at it, measure it, improve it.
 
 So if something in a library you use feels wrong, do not wait for someone else to fix it. Open the code. Read the issue. Try a fix and say what you did not test. The worst case is a review that teaches you something, from the people who know that code best. The best case is that someone you never met, who opened an issue in July, gets the sheet they asked for.
 
