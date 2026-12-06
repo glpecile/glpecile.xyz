@@ -2,7 +2,7 @@ import { useCallback, useRef, useState, type PointerEvent } from "react";
 
 import { curves, type Curve } from "@/lib/rubber-band";
 
-import { DemoFrame, PlayButton, reducedMotion } from "./demo-frame";
+import { Demo, reducedMotion } from "./demo";
 import { LogSheetBody, Phone, STAGE, TapRing, UpNext } from "./phone";
 
 // A phone at half size: 1 px here is 2 pt on the device.
@@ -265,7 +265,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 	// The frame clock is the one outside system here: start it when the demo
 	// mounts, stop it when it unmounts.
 	const mount = useCallback(
-		(node: HTMLDivElement | null) => {
+		(node: HTMLElement | null) => {
 			if (!node || reducedMotion()) return;
 			const ids = node.dataset.modes?.split(",") ?? [];
 			const list = curves.filter((c) => ids.includes(c.id));
@@ -289,8 +289,8 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 		setTouch(null);
 	}
 
-	function toggle() {
-		if (playing) {
+	function toggle(next: boolean) {
+		if (!next) {
 			pause();
 			return;
 		}
@@ -334,36 +334,26 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 	const lift = Math.round(Math.max(0, -y) * PT);
 
 	return (
-		<DemoFrame label={label}>
-			<div
-				ref={mount}
-				data-modes={modes.join(",")}
-				onPointerEnter={(event) => {
-					if (event.pointerType === "mouse") clock.current.held = true;
-				}}
-				onPointerLeave={() => {
-					clock.current.held = false;
-				}}
-				className="grid gap-3 p-4"
-			>
-				<div className="flex items-start justify-between gap-3">
-					<div
-						key={scene}
-						className="grid gap-0.5 motion-reduce:animate-none!"
-						style={{ animation: "demo-enter 250ms ease-out both" }}
-					>
-						<span className="font-mono text-xs text-tone-soft">
-							{curve.label}
-						</span>
-						<span className="text-tone-strong">{scripts[curve.id].title}</span>
-					</div>
-					<PlayButton
-						playing={playing}
-						onToggle={toggle}
-						step={round}
-						ms={SCENE_MS}
-					/>
-				</div>
+		<Demo
+			label={label}
+			playing={playing}
+			onPlayingChange={toggle}
+			ref={mount}
+			data-modes={modes.join(",")}
+			onPointerEnter={(event) => {
+				if (event.pointerType === "mouse") clock.current.held = true;
+			}}
+			onPointerLeave={() => {
+				clock.current.held = false;
+			}}
+		>
+			<Demo.Header>
+				<Demo.Title key={scene} kicker={curve.label}>
+					{scripts[curve.id].title}
+				</Demo.Title>
+				<Demo.Play step={round} ms={SCENE_MS} />
+			</Demo.Header>
+			<Demo.Body>
 				<Phone>
 					<UpNext />
 					<div
@@ -402,10 +392,10 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 						</span>
 					)}
 				</Phone>
-				<p className="m-0 text-center font-mono text-xs text-tone-soft tabular-nums">
-					finger {finger} pt past the top · sheet up {lift} pt
-				</p>
-			</div>
-		</DemoFrame>
+			</Demo.Body>
+			<Demo.Footer className="text-center font-mono text-xs tabular-nums">
+				finger {finger} pt past the top · sheet up {lift} pt
+			</Demo.Footer>
+		</Demo>
 	);
 }

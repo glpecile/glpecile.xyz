@@ -7,7 +7,7 @@ import perfectBlue from "@/assets/blog/shinobu/covers/perfect-blue.jpg";
 import chainsawMan from "@/assets/blog/shinobu/covers/chainsaw-man.jpg";
 import projectHailMary from "@/assets/blog/shinobu/covers/project-hail-mary.jpg";
 import bakemonogatariNovel from "@/assets/blog/shinobu/covers/bakemonogatari-novel.jpg";
-import { DemoFrame, PlayButton, reducedMotion } from "./demo-frame";
+import { Demo } from "./demo";
 import { shinobu, trackers } from "./trackers";
 
 // Mirrors src/lib/providers/routing.ts in the shinobu repo.
@@ -99,32 +99,22 @@ const run = (
 
 export function FanOutDemo() {
 	const [scene, setScene] = useState(0);
-	const [playing, setPlaying] = useState(() => !reducedMotion());
 	const current = scenes[scene];
 	const targets: string[] = current.targets;
 
 	return (
-		<DemoFrame label="one log, every tracker">
-			<div className="grid gap-3 p-4">
-				<div className="flex items-start justify-between gap-3">
-					<div
-						key={scene}
-						className="grid gap-0.5 motion-reduce:animate-none!"
-						style={run("demo-enter", 250, 0, "ease-out")}
-					>
-						<span className="font-mono text-xs text-tone-soft">
-							{current.kind}
-						</span>
-						<span className="font-[575] text-tone-strong">{current.title}</span>
-					</div>
-					<PlayButton
-						playing={playing}
-						onToggle={() => setPlaying(!playing)}
-						step={scene}
-						ms={SCENE_MS}
-						onDone={() => setScene((scene + 1) % scenes.length)}
-					/>
-				</div>
+		<Demo label="one log, every tracker">
+			<Demo.Header>
+				<Demo.Title key={scene} kicker={current.kind}>
+					<span className="font-[575]">{current.title}</span>
+				</Demo.Title>
+				<Demo.Play
+					step={scene}
+					ms={SCENE_MS}
+					onDone={() => setScene((scene + 1) % scenes.length)}
+				/>
+			</Demo.Header>
+			<Demo.Body>
 				<svg
 					viewBox={`0 0 ${W} ${H}`}
 					role="img"
@@ -247,15 +237,17 @@ export function FanOutDemo() {
 						})}
 					</g>
 				</svg>
-				<p className="m-0 min-h-[3em] text-tone-soft">{current.note}</p>
-				<ul className="sr-only">
-					{scenes.map((option) => (
-						<li key={option.kind}>
-							A {option.kind} goes to {option.targets.join(", ")}.
-						</li>
-					))}
-				</ul>
-			</div>
-		</DemoFrame>
+			</Demo.Body>
+			<Demo.Footer>
+				<p className="m-0 min-h-[3em]">{current.note}</p>
+			</Demo.Footer>
+			<ul className="sr-only">
+				{scenes.map((option) => (
+					<li key={option.kind}>
+						A {option.kind} goes to {option.targets.join(", ")}.
+					</li>
+				))}
+			</ul>
+		</Demo>
 	);
 }

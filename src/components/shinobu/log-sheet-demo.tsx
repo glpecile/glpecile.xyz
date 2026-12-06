@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { DemoFrame, PlayButton, reducedMotion } from "./demo-frame";
+import { Demo, reducedMotion } from "./demo";
 import { LogSheetBody, Phone, Toast, UpNext } from "./phone";
 
 // One loop of logging an episode, the way the app does it.
@@ -26,12 +26,21 @@ const skipped = "Serializd";
 
 export function LogSheetDemo() {
 	const [step, setStep] = useState(() => (reducedMotion() ? OPEN : 0));
-	const [playing, setPlaying] = useState(() => !reducedMotion());
 	const open = step >= OPEN && step < DONE;
 
 	return (
-		<DemoFrame label="shinobu's log sheet">
-			<div className="grid gap-3 p-4">
+		<Demo label="shinobu's log sheet">
+			<Demo.Header>
+				<Demo.Title key={step} kicker={`${step + 1} of ${steps.length}`}>
+					{steps[step].caption}
+				</Demo.Title>
+				<Demo.Play
+					step={step}
+					ms={steps[step].ms}
+					onDone={() => setStep((step + 1) % steps.length)}
+				/>
+			</Demo.Header>
+			<Demo.Body>
 				<Phone>
 					<UpNext episode={step >= DONE ? 4 : 3} tapped={step === 1} />
 					<div
@@ -57,21 +66,11 @@ export function LogSheetDemo() {
 						/>
 					</div>
 				</Phone>
-				<div className="flex items-center justify-between gap-3">
-					<p className="m-0 text-tone-soft">{steps[step].caption}</p>
-					<PlayButton
-						playing={playing}
-						onToggle={() => setPlaying(!playing)}
-						step={step}
-						ms={steps[step].ms}
-						onDone={() => setStep((step + 1) % steps.length)}
-					/>
-				</div>
-				<p className="sr-only">
-					Tap Log on an episode, and a sheet lists the trackers that take it.
-					Turn one off, log, and each tracker reports its own result.
-				</p>
-			</div>
-		</DemoFrame>
+			</Demo.Body>
+			<p className="sr-only">
+				Tap Log on an episode, and a sheet lists the trackers that take it. Turn
+				one off, log, and each tracker reports its own result.
+			</p>
+		</Demo>
 	);
 }

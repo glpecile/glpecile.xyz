@@ -4,6 +4,8 @@ export const icons = {
 	code: "m16 18 6-6-6-6M8 6l-6 6 6 6",
 	copy: "M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM5 15V6a2 2 0 0 1 2-2h9",
 	download: "M12 3v12M8 11l4 4 4-4M5 21h14",
+	pause: "M9 5v14M15 5v14",
+	play: "M8 5.5v13l10-6.5z",
 	markdown:
 		"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4",
 	rss: "M5 11a8 8 0 0 1 8 8M5 4a15 15 0 0 1 15 15M5 19h.01",

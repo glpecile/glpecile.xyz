@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 
 import { curves, PULL_LOOP_MS, pullLoop } from "@/lib/rubber-band";
 
-import { DemoFrame, PlayButton, reducedMotion } from "./demo-frame";
+import { Demo, reducedMotion } from "./demo";
 
 // Points free above the detent: a sheet at about a third of an iPhone 17 Pro.
 const ROOM = 600;
@@ -61,7 +61,7 @@ export function RubberBandChart() {
 	const clock = useRef<Clock>({ frame: 0, start: 0, from: 0 });
 	// The frame clock is the one outside system here: start it when the chart
 	// mounts, stop it when it unmounts.
-	const mount = useCallback((node: HTMLDivElement | null) => {
+	const mount = useCallback((node: HTMLElement | null) => {
 		if (!node || reducedMotion()) return;
 		run(clock.current, setOver, 240);
 		return () => halt(clock.current);
@@ -69,15 +69,26 @@ export function RubberBandChart() {
 	const native = Math.round(curves[3].lift(over, ROOM));
 	const shown = Math.round(over);
 
-	function toggle() {
-		if (playing) halt(clock.current);
-		else run(clock.current, setOver, over);
-		setPlaying(!playing);
+	function toggle(next: boolean) {
+		if (next) run(clock.current, setOver, over);
+		else halt(clock.current);
+		setPlaying(next);
 	}
 
 	return (
-		<DemoFrame label="finger past the top → sheet lift, in pt">
-			<div ref={mount} className="grid gap-4 p-4">
+		<Demo
+			label="finger past the top → sheet lift, in pt"
+			playing={playing}
+			onPlayingChange={toggle}
+			ref={mount}
+		>
+			<Demo.Header>
+				<Demo.Title kicker="a finger past the top">
+					<span className="font-mono tabular-nums">{shown} pt</span>
+				</Demo.Title>
+				<Demo.Play />
+			</Demo.Header>
+			<Demo.Body>
 				<svg
 					viewBox={`0 0 ${W} ${H}`}
 					role="img"
@@ -169,30 +180,23 @@ export function RubberBandChart() {
 						);
 					})}
 				</svg>
-				<label className="grid gap-2 font-mono text-xs text-tone-soft">
-					<span className="flex items-center justify-between gap-3">
-						<span>
-							finger{" "}
-							<span className="text-tone-strong tabular-nums">{shown} pt</span>{" "}
-							past the top
-						</span>
-						<PlayButton playing={playing} onToggle={toggle} />
-					</span>
-					<input
-						type="range"
-						min={0}
-						max={MAX_X}
-						step={10}
-						value={shown}
-						onChange={(event) => {
-							halt(clock.current);
-							setPlaying(false);
-							setOver(Number(event.target.value));
-						}}
-						aria-valuetext={`${shown} pt past the top. The merged sheet lifts ${native} pt.`}
-						className="w-full accent-link"
-					/>
-				</label>
+				<input
+					type="range"
+					min={0}
+					max={MAX_X}
+					step={10}
+					value={shown}
+					onChange={(event) => {
+						halt(clock.current);
+						setPlaying(false);
+						setOver(Number(event.target.value));
+					}}
+					aria-label="How far the finger goes past the top, in pt"
+					aria-valuetext={`${shown} pt past the top. The merged sheet lifts ${native} pt.`}
+					className="w-full accent-link"
+				/>
+			</Demo.Body>
+			<Demo.Footer>
 				<ul className="m-0 grid list-none grid-cols-4 gap-3 p-0">
 					{lifts.map(({ curve, at }) => {
 						const lift = at(over);
@@ -216,7 +220,7 @@ export function RubberBandChart() {
 						);
 					})}
 				</ul>
-			</div>
-		</DemoFrame>
+			</Demo.Footer>
+		</Demo>
 	);
 }

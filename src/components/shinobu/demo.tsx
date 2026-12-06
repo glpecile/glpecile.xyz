@@ -1,0 +1,152 @@
+import {
+	createContext,
+	use,
+	useState,
+	type ComponentProps,
+	type ReactNode,
+} from "react";
+
+import { icons } from "@/lib/icons";
+
+export const reducedMotion = () =>
+	window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+type DemoContextValue = {
+	playing: boolean;
+	setPlaying: (playing: boolean) => void;
+};
+
+const DemoContext = createContext<DemoContextValue | null>(null);
+
+function useDemo() {
+	const context = use(DemoContext);
+	if (!context) throw new Error("Demo parts must be inside <Demo>.");
+	return context;
+}
+
+type RootProps = Omit<ComponentProps<"figure">, "children"> & {
+	label: string;
+	children: ReactNode;
+	// Controlled: pass `playing` with `onPlayingChange`. Uncontrolled: leave
+	// `playing` out, and it starts from `defaultPlaying`.
+	playing?: boolean;
+	defaultPlaying?: boolean;
+	onPlayingChange?: (playing: boolean) => void;
+};
+
+// A bordered figure with a mono caption, like the map post's frames. Its
+// parts share whether the demo is playing.
+function Root({
+	label,
+	children,
+	playing,
+	defaultPlaying,
+	onPlayingChange,
+	className = "",
+	...props
+}: RootProps) {
+	const [own, setOwn] = useState(() => defaultPlaying ?? !reducedMotion());
+	const value = playing ?? own;
+	const setPlaying = (next: boolean) => {
+		if (playing === undefined) setOwn(next);
+		onPlayingChange?.(next);
+	};
+
+	return (
+		<figure
+			className={`group/demo my-10 overflow-hidden rounded-md border border-border text-sm ${className}`}
+			{...props}
+		>
+			<figcaption className="border-b border-border bg-muted/40 px-3 py-1.5 font-mono text-xs text-tone-soft">
+				{label}
+			</figcaption>
+			<DemoContext value={{ playing: value, setPlaying }}>
+				<div className="grid gap-3 p-4">{children}</div>
+			</DemoContext>
+		</figure>
+	);
+}
+
+// The row on top: what is happening now, and the play button.
+function Header({ className = "", ...props }: ComponentProps<"div">) {
+	return (
+		<div
+			className={`flex items-start justify-between gap-3 ${className}`}
+			{...props}
+		/>
+	);
+}
+
+type TitleProps = ComponentProps<"div"> & { kicker?: ReactNode };
+
+// Key it by step, so each step slides in.
+function Title({ kicker, children, className = "", ...props }: TitleProps) {
+	return (
+		<div
+			className={`grid gap-0.5 motion-reduce:animate-none! ${className}`}
+			style={{ animation: "demo-enter 250ms ease-out both" }}
+			{...props}
+		>
+			{kicker != null && (
+				<span className="font-mono text-xs text-tone-soft">{kicker}</span>
+			)}
+			<span className="text-tone-strong">{children}</span>
+		</div>
+	);
+}
+
+type PlayProps = Omit<ComponentProps<"button">, "onClick" | "children"> & {
+	// The current step. With `ms`, the button fills over `ms`, then calls
+	// `onDone`. Hovering the demo holds the fill.
+	step?: string | number;
+	ms?: number;
+	onDone?: () => void;
+};
+
+function Play({ step, ms, onDone, className = "", ...props }: PlayProps) {
+	const { playing, setPlaying } = useDemo();
+	return (
+		<button
+			type="button"
+			onClick={() => setPlaying(!playing)}
+			className={`relative isolate inline-flex shrink-0 items-center gap-1.5 overflow-hidden rounded-full border border-border px-3 py-1 font-mono text-xs text-tone-mid transition-[color,scale] duration-150 ease-(--ease-reveal) hover:text-tone-strong active:scale-[0.97] ${className}`}
+			{...props}
+		>
+			{ms != null && (
+				<span
+					key={`${step}-${playing}`}
+					aria-hidden="true"
+					onAnimationEnd={onDone}
+					className="absolute inset-0 -z-10 origin-left bg-link/15 group-hover/demo:[animation-play-state:paused]"
+					style={
+						playing
+							? { animation: `demo-timer ${ms}ms linear both` }
+							: { transform: "scaleX(0)" }
+					}
+				/>
+			)}
+			<svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
+				<path d={icons[playing ? "pause" : "play"]} />
+			</svg>
+			{playing ? "pause" : "play"}
+		</button>
+	);
+}
+
+// The stage, centered.
+function Body({ className = "", ...props }: ComponentProps<"div">) {
+	return (
+		<div
+			className={`grid justify-items-stretch gap-3 ${className}`}
+			{...props}
+		/>
+	);
+}
+
+// A note or a readout under the stage.
+function Footer({ className = "", ...props }: ComponentProps<"div">) {
+	return <div className={`text-tone-soft ${className}`} {...props} />;
+}
+
+export const Demo = Object.assign(Root, { Header, Title, Play, Body, Footer });
+export { useDemo };
