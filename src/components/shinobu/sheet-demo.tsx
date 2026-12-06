@@ -257,7 +257,9 @@ type SheetDemoProps = {
 };
 
 export function SheetDemo({ label, modes }: SheetDemoProps) {
-	const options = curves.filter((curve) => modes.includes(curve.id));
+	const [options] = useState(() =>
+		curves.filter((option) => modes.includes(option.id)),
+	);
 	const [scene, setScene] = useState(0);
 	const [round, setRound] = useState(0);
 	const [playing, setPlaying] = useState(() => !reducedMotion());
@@ -277,7 +279,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 		gesture: null,
 	});
 	const user = useRef<Gesture | null>(null);
-	const view: View = {
+	const [view] = useState<View>(() => ({
 		setRaw,
 		setSettle,
 		setOpen,
@@ -285,7 +287,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 		setTouch,
 		setScene,
 		setRound,
-	};
+	}));
 	const curve = options[scene] ?? options[0];
 	const y = toY(curve, raw);
 	const version = versions[curve.id];
@@ -293,20 +295,10 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 	const mount = useCallback(
 		(node: HTMLElement | null) => {
 			if (!node || reducedMotion()) return;
-			const ids = node.dataset.modes?.split(",") ?? [];
-			const list = curves.filter((c) => ids.includes(c.id));
-			run(clock.current, list, {
-				setRaw,
-				setSettle,
-				setOpen,
-				setFinger,
-				setTouch,
-				setScene,
-				setRound,
-			});
+			run(clock.current, options, view);
 			return () => halt(clock.current);
 		},
-		[setRaw, setSettle, setOpen, setFinger, setTouch, setScene, setRound],
+		[options, view],
 	);
 
 	function pause() {
@@ -364,13 +356,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 	const lift = Math.round(Math.max(0, -y) * PT);
 
 	return (
-		<Demo
-			label={label}
-			playing={playing}
-			onPlayingChange={toggle}
-			ref={mount}
-			data-modes={modes.join(",")}
-		>
+		<Demo label={label} playing={playing} onPlayingChange={toggle} ref={mount}>
 			<Demo.Header>
 				<Demo.Title
 					reserve={options.map((option) => scripts[option.id].title)}
