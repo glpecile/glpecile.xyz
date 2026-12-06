@@ -52,42 +52,41 @@ export function Choices<T extends string>({
 export const reducedMotion = () =>
 	window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-type TimerProps = {
-	ms: number;
-	playing: boolean;
-	onDone: () => void;
-	className?: string;
-};
-
-// A bar that fills over `ms` and calls `onDone`. Key it by step so each step
-// starts a new fill. Hovering the demo holds it.
-export function Timer({ ms, playing, onDone, className = "" }: TimerProps) {
-	return (
-		<span
-			aria-hidden="true"
-			onAnimationEnd={onDone}
-			className={`block origin-left group-hover/demo:[animation-play-state:paused] ${className}`}
-			style={
-				playing
-					? { animation: `demo-timer ${ms}ms linear both` }
-					: { transform: "scaleX(0)" }
-			}
-		/>
-	);
-}
-
 type PlayButtonProps = {
 	playing: boolean;
 	onToggle: () => void;
+	// The current step: it fills the button over `ms`, then calls `onDone`.
+	step: string | number;
+	ms: number;
+	onDone: () => void;
 };
 
-export function PlayButton({ playing, onToggle }: PlayButtonProps) {
+// Pause and play, with the step's time filling the pill. Hovering the demo
+// holds the fill.
+export function PlayButton({
+	playing,
+	onToggle,
+	step,
+	ms,
+	onDone,
+}: PlayButtonProps) {
 	return (
 		<button
 			type="button"
 			onClick={onToggle}
-			className="shrink-0 rounded-full border border-border px-3 py-1 font-mono text-xs text-tone-mid transition-[color,scale] duration-150 ease-(--ease-reveal) hover:text-tone-strong active:scale-[0.97]"
+			className="relative isolate shrink-0 overflow-hidden rounded-full border border-border px-3 py-1 font-mono text-xs text-tone-mid transition-[color,scale] duration-150 ease-(--ease-reveal) hover:text-tone-strong active:scale-[0.97]"
 		>
+			<span
+				key={`${step}-${playing}`}
+				aria-hidden="true"
+				onAnimationEnd={onDone}
+				className="absolute inset-0 -z-10 origin-left bg-link/15 group-hover/demo:[animation-play-state:paused]"
+				style={
+					playing
+						? { animation: `demo-timer ${ms}ms linear both` }
+						: { transform: "scaleX(0)" }
+				}
+			/>
 			{playing ? "pause" : "play"}
 		</button>
 	);

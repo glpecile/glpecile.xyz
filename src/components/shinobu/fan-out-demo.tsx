@@ -7,7 +7,7 @@ import perfectBlue from "@/assets/blog/shinobu/covers/perfect-blue.jpg";
 import chainsawMan from "@/assets/blog/shinobu/covers/chainsaw-man.jpg";
 import projectHailMary from "@/assets/blog/shinobu/covers/project-hail-mary.jpg";
 import bakemonogatariNovel from "@/assets/blog/shinobu/covers/bakemonogatari-novel.jpg";
-import { DemoFrame, PlayButton, reducedMotion, Timer } from "./demo-frame";
+import { DemoFrame, PlayButton, reducedMotion } from "./demo-frame";
 import { shinobu, trackers } from "./trackers";
 
 // Mirrors src/lib/providers/routing.ts in the shinobu repo.
@@ -63,7 +63,7 @@ const scenes = [
 	},
 ];
 
-const SCENE_MS = 3600;
+const SCENE_MS = 2400;
 const W = 456;
 const H = 320;
 const CY = H / 2;
@@ -117,7 +117,13 @@ export function FanOutDemo() {
 						</span>
 						<span className="font-[575] text-tone-strong">{current.title}</span>
 					</div>
-					<PlayButton playing={playing} onToggle={() => setPlaying(!playing)} />
+					<PlayButton
+						playing={playing}
+						onToggle={() => setPlaying(!playing)}
+						step={scene}
+						ms={SCENE_MS}
+						onDone={() => setScene((scene + 1) % scenes.length)}
+					/>
 				</div>
 				<svg
 					viewBox={`0 0 ${W} ${H}`}
@@ -168,7 +174,7 @@ export function FanOutDemo() {
 						<path
 							d={feed}
 							{...dot}
-							style={run("demo-travel", 450, 150, "ease-in")}
+							style={run("demo-travel", 300, 80, "ease-in")}
 						/>
 						{trackers.map((tracker, i) =>
 							targets.includes(tracker.name) ? (
@@ -180,19 +186,19 @@ export function FanOutDemo() {
 										strokeDasharray={100}
 										strokeWidth={1.5}
 										className="stroke-link/70 motion-reduce:animate-none!"
-										style={run("demo-draw", 650, 650)}
+										style={run("demo-draw", 450, 380)}
 									/>
 									<path
 										d={branch(rowY(i))}
 										{...dot}
-										style={run("demo-travel", 650, 650)}
+										style={run("demo-travel", 450, 380)}
 									/>
 								</g>
 							) : null,
 						)}
 						<g
 							className="origin-center [transform-box:fill-box] motion-reduce:animate-none!"
-							style={run("demo-pulse", 300, 560)}
+							style={run("demo-pulse", 240, 340)}
 						>
 							<rect
 								x={HUB.x}
@@ -219,7 +225,7 @@ export function FanOutDemo() {
 										on ? "motion-reduce:animate-none!" : "opacity-30 grayscale"
 									}
 									style={
-										on ? run("demo-light", 250, 1250, "ease-out") : undefined
+										on ? run("demo-light", 200, 800, "ease-out") : undefined
 									}
 								>
 									<image
@@ -242,15 +248,6 @@ export function FanOutDemo() {
 					</g>
 				</svg>
 				<p className="m-0 min-h-[3em] text-tone-soft">{current.note}</p>
-				<div className="h-0.5 overflow-hidden rounded-full bg-muted">
-					<Timer
-						key={`${scene}-${playing}`}
-						ms={SCENE_MS}
-						playing={playing}
-						onDone={() => setScene((scene + 1) % scenes.length)}
-						className="h-full bg-link/60"
-					/>
-				</div>
 				<ul className="sr-only">
 					{scenes.map((option) => (
 						<li key={option.kind}>

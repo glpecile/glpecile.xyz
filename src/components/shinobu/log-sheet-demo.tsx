@@ -1,18 +1,18 @@
 import { useState, type ReactNode } from "react";
 
-import { DemoFrame, PlayButton, reducedMotion, Timer } from "./demo-frame";
+import { DemoFrame, PlayButton, reducedMotion } from "./demo-frame";
 import { iconOf } from "./trackers";
 
 // One loop of logging an episode, the way the app does it.
 const steps = [
-	{ ms: 1100, caption: "Up Next has the episode you are on." },
-	{ ms: 450, caption: "Tap Log." },
-	{ ms: 1500, caption: "A sheet asks where the log goes." },
-	{ ms: 1100, caption: "Skip a tracker for this one." },
-	{ ms: 450, caption: "Log it." },
-	{ ms: 900, caption: "Every write goes out at once." },
-	{ ms: 1700, caption: "Each tracker reports on its own." },
-	{ ms: 2400, caption: "Up Next moves on to episode 4." },
+	{ ms: 700, caption: "Up Next has the episode you are on." },
+	{ ms: 350, caption: "Tap Log." },
+	{ ms: 1000, caption: "A sheet asks where the log goes." },
+	{ ms: 800, caption: "Skip a tracker for this one." },
+	{ ms: 350, caption: "Log it." },
+	{ ms: 600, caption: "Every write goes out at once." },
+	{ ms: 1200, caption: "Each tracker reports on its own." },
+	{ ms: 1600, caption: "Up Next moves on to episode 4." },
 ];
 
 const OPEN = 2;
@@ -167,15 +167,12 @@ export function LogSheetDemo() {
 				</div>
 				<div className="flex items-center justify-between gap-3">
 					<p className="m-0 text-tone-soft">{steps[step].caption}</p>
-					<PlayButton playing={playing} onToggle={() => setPlaying(!playing)} />
-				</div>
-				<div className="h-0.5 overflow-hidden rounded-full bg-muted">
-					<Timer
-						key={`${step}-${playing}`}
-						ms={steps[step].ms}
+					<PlayButton
 						playing={playing}
+						onToggle={() => setPlaying(!playing)}
+						step={step}
+						ms={steps[step].ms}
 						onDone={() => setStep((step + 1) % steps.length)}
-						className="h-full bg-link/60"
 					/>
 				</div>
 				<p className="sr-only">
