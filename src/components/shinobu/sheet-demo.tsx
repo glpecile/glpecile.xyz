@@ -331,6 +331,9 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 
 	function onPointerDown(event: PointerEvent<HTMLDivElement>) {
 		if (!open || event.button !== 0) return;
+		const grab =
+			event.target instanceof Element && event.target.closest("[data-grab]");
+		if (event.pointerType !== "mouse" && !grab) return;
 		if (playing) pause();
 		event.currentTarget.setPointerCapture(event.pointerId);
 		const visible = new DOMMatrixReadOnly(
@@ -352,9 +355,10 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 
 	function onPointerUp(event: PointerEvent<HTMLDivElement>) {
 		const g = user.current;
+		if (!g) return;
 		user.current = null;
 		setFinger(0);
-		if (g) settle(view, release(g, curve, event.clientY, event.timeStamp));
+		settle(view, release(g, curve, event.clientY, event.timeStamp));
 	}
 
 	const lift = Math.round(Math.max(0, -y) * PT);
@@ -420,7 +424,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 						onPointerMove={onPointerMove}
 						onPointerUp={onPointerUp}
 						onPointerCancel={onPointerUp}
-						className="absolute inset-x-0 cursor-grab touch-none rounded-t-[1.25rem] border border-b-0 border-border bg-card px-4 pt-2 active:cursor-grabbing"
+						className="absolute inset-x-0 cursor-grab touch-pan-y touch-pinch-zoom rounded-t-[1.25rem] border border-b-0 border-border bg-card px-4 pt-2 active:cursor-grabbing"
 						style={{
 							bottom: -FILL,
 							height: SHEET + FILL,
@@ -428,6 +432,10 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 							transition: settleHow ? ease[settleHow] : "none",
 						}}
 					>
+						<div
+							data-grab
+							className="absolute inset-x-0 top-0 h-12 touch-none"
+						/>
 						<LogSheetBody />
 					</div>
 					{touch != null && (
