@@ -80,7 +80,7 @@ function Header({ className = "", ...props }: ComponentProps<"div">) {
 	);
 }
 
-type TitleProps = ComponentProps<"div"> & { kicker?: string };
+type TitleProps = ComponentProps<"div"> & { kicker?: ReactNode };
 
 // What is happening now. String text morphs into the next step's text.
 function Title({ kicker, children, className = "", ...props }: TitleProps) {

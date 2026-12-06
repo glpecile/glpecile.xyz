@@ -9,11 +9,18 @@ export const STAGE = 440;
 export const targets = ["AniList", "Simkl", "Serializd"];
 
 // A phone at half size, drawn with the site's tokens.
-export function Phone({ children }: { children: ReactNode }) {
+// `className` replaces the outline color, e.g. to tint it per version.
+export function Phone({
+	children,
+	className,
+}: {
+	children: ReactNode;
+	className?: string;
+}) {
 	return (
 		<div
 			aria-hidden="true"
-			className="relative mx-auto w-[13.5rem] overflow-hidden rounded-[2rem] border border-border bg-background select-none"
+			className={`relative mx-auto w-[13.5rem] overflow-hidden rounded-[2rem] border bg-background transition-colors duration-300 select-none ${className ?? "border-border"}`}
 			style={{ height: STAGE }}
 		>
 			{children}

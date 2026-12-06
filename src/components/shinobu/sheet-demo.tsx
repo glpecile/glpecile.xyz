@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type PointerEvent } from "react";
 
+import { icons } from "@/lib/icons";
 import { curves, type Curve } from "@/lib/rubber-band";
 
 import { Demo, reducedMotion } from "./demo";
@@ -24,6 +25,38 @@ const ease = {
 };
 
 type Settle = keyof typeof ease | null;
+
+// How each version is named and colored: red and amber for the two that
+// failed review, the accent blue for the one that merged.
+const versions: Record<
+	Curve["id"],
+	{ name: string; ok: boolean; tone: string; ring: string }
+> = {
+	clamp: {
+		name: "1.1.0",
+		ok: false,
+		tone: "bg-destructive/12 text-destructive",
+		ring: "border-destructive/50",
+	},
+	linear: {
+		name: "half speed",
+		ok: false,
+		tone: "bg-muted text-tone-mid",
+		ring: "border-border",
+	},
+	room: {
+		name: "first try",
+		ok: false,
+		tone: "bg-warning/12 text-warning",
+		ring: "border-warning/50",
+	},
+	native: {
+		name: "1.2.0-next.1",
+		ok: true,
+		tone: "bg-link/12 text-link",
+		ring: "border-link/50",
+	},
+};
 
 // Each version plays the gesture that shows it best. `dy` is the finger's
 // offset from where it landed, in px; `at` is ms into the scene.
@@ -261,6 +294,7 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 	};
 	const curve = options[scene] ?? options[0];
 	const y = toY(curve, raw);
+	const version = versions[curve.id];
 
 	// The frame clock is the one outside system here: start it when the demo
 	// mounts, stop it when it unmounts.
@@ -348,11 +382,31 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 			}}
 		>
 			<Demo.Header>
-				<Demo.Title kicker={curve.label}>{scripts[curve.id].title}</Demo.Title>
+				<Demo.Title
+					kicker={
+						<span className="inline-flex items-center gap-2">
+							{options.length > 1 && (
+								<span className="tabular-nums">
+									{scene + 1} of {options.length}
+								</span>
+							)}
+							<span
+								className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 transition-colors duration-300 ${version.tone}`}
+							>
+								<svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
+									<path d={icons[version.ok ? "check" : "x"]} />
+								</svg>
+								{version.name}
+							</span>
+						</span>
+					}
+				>
+					{scripts[curve.id].title}
+				</Demo.Title>
 				<Demo.Play step={round} ms={SCENE_MS} />
 			</Demo.Header>
 			<Demo.Body>
-				<Phone>
+				<Phone className={version.ring}>
 					<UpNext />
 					<div
 						className={`absolute inset-0 bg-black/40 transition-opacity duration-300 motion-reduce:transition-none ${open ? "opacity-100" : "opacity-0"}`}
