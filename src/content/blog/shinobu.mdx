@@ -117,7 +117,7 @@ Why does a hard stop feel so wrong? Because your phone trained you. Pull any lis
 
 The fix did not start in the sheet. It started in Shinobu's pull-to-refresh.
 
-Most of Shinobu is written by agents, and I give them skills: files that tell an agent how a thing should behave. On 27 November I ran an interaction pass with `emil-interaction-details`, a skill from [AI for UI](https://aiforui.dev), [Emil Kowalski](https://emilkowal.ski)'s course. If you build interfaces with agents, his [public skills](https://github.com/emilkowalski/skills) are worth a look too: `animate`, `review-animations`, `gestures`, `apple-design` and `break-ui`, among others. This one walks every draggable thing through a list of questions. One section is called "Limits", and it starts like this:
+Most of Shinobu is written by agents, and I give them skills: files that tell an agent how a thing should behave. Every so often I run a few of them over the whole app to see what could be better. One of those passes used `emil-interaction-details`, from [Emil Kowalski](https://emilkowal.ski)'s course [AI for UI](https://aiforui.dev). His [public skills](https://github.com/emilkowalski/skills) are worth a look too, like `animate`, `gestures` and `break-ui`. This one walks every draggable thing through a list of questions. One section is called "Limits", and it starts like this:
 
 > Things in the real world don't stop dead, they slow down first. A hard stop also breaks the one rule of a drag: the element is the pointer.
 
@@ -139,7 +139,7 @@ Here is a finger pulling past the top and letting go, on a loop. Drag the slider
 
 "Stops dead" is the sheet in 1.1.0. "Half speed" is the old pull-to-refresh: it never ends. The two bent lines are both rubber bands. Keep an eye on the gap between them.
 
-The pass merged that evening. The sheet had the same problem, and the skill had just given me the fix. Less than three hours later, [PR #141](https://github.com/software-mansion/react-native-bottom-sheet/pull/141) was open: the same curve, the same 0.55, and the room above the sheet's top detent as the `dimension`. On iOS, Android and the web.
+The sheet had the same problem, and the skill had just given me the fix. Less than three hours after the pass merged, [PR #141](https://github.com/software-mansion/react-native-bottom-sheet/pull/141) was open: the same curve, the same 0.55, and the room above the sheet's top detent as the `dimension`. On iOS, Android and the web.
 
 ## The fix
 
