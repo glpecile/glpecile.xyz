@@ -107,7 +107,7 @@ export function LogSheetBody({
 			<p className="m-0 mt-0.5 text-[0.7rem] text-tone-soft">
 				Mayoi Snail, Part 1
 			</p>
-			<div className="relative mt-3">
+			<div className="relative mt-4">
 				<p className="m-0 mb-1.5 text-[0.7rem] font-[575] text-tone-mid">
 					Write to
 				</p>
@@ -160,7 +160,7 @@ export function LogSheetBody({
 			</div>
 			<Press tapped={tappedButton} block>
 				<div
-					className={`mt-3 rounded-full bg-primary py-2 text-center text-xs font-[575] text-primary-foreground transition-opacity duration-200 ${report ? "opacity-0" : ""}`}
+					className={`mt-4 rounded-full bg-primary py-2 text-center text-xs font-[575] text-primary-foreground transition-opacity duration-200 ${report ? "opacity-0" : ""}`}
 				>
 					<Morph>{logging ? "Logging…" : "Log episode 3"}</Morph>
 				</div>

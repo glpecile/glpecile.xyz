@@ -64,7 +64,9 @@ function Root({
 				{label}
 			</figcaption>
 			<DemoContext value={{ playing: value, setPlaying }}>
-				<div className="grid gap-3 p-4">{children}</div>
+				<div className="grid grid-cols-[minmax(0,1fr)] gap-5 p-4">
+					{children}
+				</div>
 			</DemoContext>
 		</figure>
 	);
@@ -82,23 +84,46 @@ function Header({ className = "", ...props }: ComponentProps<"div">) {
 
 type TitleProps = ComponentProps<"div"> & { kicker?: ReactNode };
 
-// What is happening now. String text morphs into the next step's text.
+// What is happening now. The kicker morphs; the title wraps, so it fades in
+// when it changes instead (torph only lays out a single line).
 function Title({ kicker, children, className = "", ...props }: TitleProps) {
 	return (
-		<div className={`grid gap-0.5 ${className}`} {...props}>
+		<div
+			className={`grid min-w-0 justify-items-start gap-1.5 ${className}`}
+			{...props}
+		>
 			{kicker != null && (
 				<Morph className="font-mono text-xs font-normal text-tone-soft">
 					{kicker}
 				</Morph>
 			)}
-			<Morph className="text-tone-strong">{children}</Morph>
+			<Fade className="text-tone-strong">{children}</Fade>
 		</div>
+	);
+}
+
+// Text that can wrap: it fades in each time it changes.
+export function Fade({
+	className,
+	children,
+}: {
+	className?: string;
+	children: ReactNode;
+}) {
+	return (
+		<span
+			key={typeof children === "string" ? children : undefined}
+			className={`motion-reduce:animate-none! ${className ?? ""}`}
+			style={{ animation: "demo-enter 250ms ease-out both" }}
+		>
+			{children}
+		</span>
 	);
 }
 
 type MorphProps = { className?: string; children: ReactNode };
 
-// TextMorph for a string, the node as it is for anything else.
+// TextMorph for a short, single-line string; the node as it is for anything else.
 export function Morph({ className, children }: MorphProps) {
 	return typeof children === "string" ? (
 		<TextMorph {...textMorphOptions} className={className}>
@@ -157,9 +182,11 @@ function Body({ className = "", ...props }: ComponentProps<"div">) {
 	);
 }
 
-// A note or a readout under the stage.
+// Readouts and notes under the stage, grouped tighter than the demo's parts.
 function Footer({ className = "", ...props }: ComponentProps<"div">) {
-	return <div className={`text-tone-soft ${className}`} {...props} />;
+	return (
+		<div className={`grid gap-2 text-tone-soft ${className}`} {...props} />
+	);
 }
 
 // A small aside with an info icon, like "this is an illustration".

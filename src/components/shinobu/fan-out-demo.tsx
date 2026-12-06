@@ -7,7 +7,7 @@ import perfectBlue from "@/assets/blog/shinobu/covers/perfect-blue.jpg";
 import chainsawMan from "@/assets/blog/shinobu/covers/chainsaw-man.jpg";
 import projectHailMary from "@/assets/blog/shinobu/covers/project-hail-mary.jpg";
 import bakemonogatariNovel from "@/assets/blog/shinobu/covers/bakemonogatari-novel.jpg";
-import { Demo, Morph } from "./demo";
+import { Demo, Fade } from "./demo";
 import { shinobu, trackers } from "./trackers";
 
 // Mirrors src/lib/providers/routing.ts in the shinobu repo.
@@ -250,7 +250,7 @@ export function FanOutDemo() {
 			</Demo.Body>
 			<Demo.Footer>
 				<p className="m-0 min-h-[3em]">
-					<Morph>{current.note}</Morph>
+					<Fade>{current.note}</Fade>
 				</p>
 			</Demo.Footer>
 			<ul className="sr-only">

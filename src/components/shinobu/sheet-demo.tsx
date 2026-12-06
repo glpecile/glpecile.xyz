@@ -445,10 +445,14 @@ export function SheetDemo({ label, modes }: SheetDemoProps) {
 					)}
 				</Phone>
 			</Demo.Body>
-			<Demo.Footer className="text-center font-mono text-xs tabular-nums">
-				finger {finger} pt past the top · sheet up {lift} pt
+			<Demo.Footer>
+				<p className="m-0 text-center font-mono text-xs tabular-nums">
+					finger {finger} pt past the top · sheet up {lift} pt
+				</p>
+				<Demo.Note>
+					An illustration of Shinobu, not its real interface.
+				</Demo.Note>
 			</Demo.Footer>
-			<Demo.Note>An illustration of Shinobu, not its real interface.</Demo.Note>
 		</Demo>
 	);
 }

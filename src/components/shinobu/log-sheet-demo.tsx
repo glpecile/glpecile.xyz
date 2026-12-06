@@ -67,7 +67,11 @@ export function LogSheetDemo() {
 					</div>
 				</Phone>
 			</Demo.Body>
-			<Demo.Note>An illustration of Shinobu, not its real interface.</Demo.Note>
+			<Demo.Footer>
+				<Demo.Note>
+					An illustration of Shinobu, not its real interface.
+				</Demo.Note>
+			</Demo.Footer>
 			<p className="sr-only">
 				Tap Log on an episode, and a sheet lists the trackers that take it. Turn
 				one off, log, and each tracker reports its own result.
