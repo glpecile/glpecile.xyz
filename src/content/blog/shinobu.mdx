@@ -66,14 +66,16 @@ Shinobu's sheet has two: 0, which is closed, and `"content"`, which is as tall a
 
 React Native has a lot of bottom sheets. This is how the main ones compare on what Shinobu needs, from the library's [own comparison](https://docs.swmansion.com/react-native-bottom-sheet/how-it-compares):
 
-|                             | React Native Bottom Sheet | `@gorhom/bottom-sheet` | Expo UI `BottomSheet`  | `formSheet`                | True Sheet              |
-| --------------------------- | ------------------------- | ---------------------- | ---------------------- | -------------------------- | ----------------------- |
-| Drag and snapping run       | in native code            | in Reanimated worklets | in native code         | in native code             | in native code          |
-| A plain `ScrollView` inside | yes                       | no, it needs a wrapper | inside `RNHostView`    | with layout limits         | yes                     |
-| Your own sheet surface      | yes                       | yes                    | color only             | color, radius, elevation   | yes                     |
-| Detents                     | any height or percent     | any height or percent  | half or full (Android) | fractions, 3 max (Android) | no fixed heights, 3 max |
-| Inline sheets               | yes                       | yes                    | no                     | no                         | no                      |
-| Who owns the drag           | the library               | the library            | the platform           | the platform               | the platform            |
+|                    | React Native Bottom Sheet | `@gorhom/bottom-sheet` | Expo UI         | `formSheet`              | True Sheet        |
+| ------------------ | ------------------------- | ---------------------- | --------------- | ------------------------ | ----------------- |
+| Drag and snapping  | native                    | Reanimated worklets    | native          | native                   | native            |
+| Plain `ScrollView` | ✓                         | its own wrapper        | in `RNHostView` | layout limits            | ✓                 |
+| Your own surface   | ✓                         | ✓                      | color only      | color, radius, elevation | ✓                 |
+| Detents            | any                       | any                    | half, full¹     | fractions, 3 max¹        | 3 max, no heights |
+| Inline sheets      | ✓                         | ✓                      | –               | –                        | –                 |
+| Who owns the drag  | the library               | the library            | the platform    | the platform             | the platform      |
+
+¹ On Android.
 
 The last three columns are sheets the platform presents. They feel like the system because they are the system. But the platform decides the behavior, and you get the knobs it exposes. Shinobu's sheets are as tall as their content and drawn with its own surface, which rules out Expo UI on Android. And Shinobu hit a real bug with `formSheet`: in September the episode screen opened as one, and on iOS it mounted blank. React Native Screens placed the content with no height unless an experimental flag was on, so a `flex: 1` screen measured 0 on the first open. The episode screen went back to a plain `presentation: 'modal'`.
 
