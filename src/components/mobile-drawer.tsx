@@ -110,8 +110,11 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 							</Drawer.Title>
 							<Drawer.Close
 								aria-label="Close drawer"
-								className="-mr-2 inline-flex min-h-11 cursor-pointer items-center px-2 text-sm text-tone-soft"
+								className="action -mr-2 min-h-11 px-2 text-sm"
 							>
+								<svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
+									<path d={icons.x} />
+								</svg>
 								close
 							</Drawer.Close>
 						</div>
