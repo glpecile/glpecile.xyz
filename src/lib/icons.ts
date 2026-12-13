@@ -1,5 +1,9 @@
 /** Stroke icons on a 24px grid, one path each. Rendered by `icon.astro`. */
 export const icons = {
+	auto: "M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20h8M12 16v4",
+	light:
+		"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+	dark: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z",
 	check: "M5 12.5l4.5 4.5L19 7.5",
 	code: "m16 18 6-6-6-6M8 6l-6 6 6 6",
 	copy: "M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM5 15V6a2 2 0 0 1 2-2h9",
