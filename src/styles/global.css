@@ -899,15 +899,11 @@
 	}
 }
 
+:root,
+[data-astro-transition-persist="site-footer"] {
+	view-transition-name: none !important;
+}
 @media (prefers-reduced-motion: no-preference) {
-	@view-transition {
-		navigation: auto;
-	}
-
-	:root {
-		view-transition-name: none;
-	}
-
 	::view-transition {
 		pointer-events: none;
 	}

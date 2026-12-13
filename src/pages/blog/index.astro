@@ -9,9 +9,6 @@ import { formatDate, getBlogPostUrl, getBlogPosts } from "@/lib/blog";
 const posts = await getBlogPosts();
 const latestPostCount = siteConfig.shortcuts.blog.latestPostCount;
 const latestPostRange = `1-${latestPostCount}`;
-const recentPostUrls = posts
-	.slice(0, latestPostCount)
-	.map((post) => getBlogPostUrl(post.id));
 const kbd = (key: string) => `<span class="kbd">${key}</span>`;
 const introExtra = `Press ${kbd(latestPostRange)} for the latest posts, ${kbd("j")} ${kbd("k")} to move, ${kbd("enter")} to open.`;
 ---
@@ -48,6 +45,7 @@ const introExtra = `Press ${kbd(latestPostRange)} for the latest posts, ${kbd("j
 							<a
 								class="min-w-0 font-[575] no-underline"
 								href={getBlogPostUrl(post.id)}
+								data-post-key={index < latestPostCount ? index + 1 : undefined}
 							>
 								{post.data.title}
 							</a>
@@ -74,47 +72,4 @@ const introExtra = `Press ${kbd(latestPostRange)} for the latest posts, ${kbd("j
 			</ol>
 		)}
 	</section>
-
-	<script is:inline define:vars={{ recentPostUrls }}>
-		(() => {
-			const editableTags = new Set(["INPUT", "TEXTAREA", "SELECT"]);
-
-			const onBlogShortcut = (event) => {
-				if (
-					event.defaultPrevented ||
-					event.repeat ||
-					event.metaKey ||
-					event.ctrlKey ||
-					event.altKey
-				) {
-					return;
-				}
-
-				const target = event.target;
-
-				if (
-					target instanceof HTMLElement &&
-					(editableTags.has(target.tagName) || target.isContentEditable)
-				) {
-					return;
-				}
-
-				if (!/^\d$/.test(event.key)) {
-					return;
-				}
-
-				const index = Number(event.key) - 1;
-				const href = recentPostUrls[index];
-
-				if (!href) {
-					return;
-				}
-
-				event.preventDefault();
-				window.location.assign(href);
-			};
-
-			document.addEventListener("keydown", onBlogShortcut);
-		})();
-	</script>
 </SiteLayout>

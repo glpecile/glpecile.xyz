@@ -45,14 +45,21 @@ const navItems = siteConfig.shortcuts.nav.map((item) => ({
 	</nav>
 </div>
 
-<script is:inline>
-	(() => {
-		const skipIfHidden = (event) => {
-			const rect = document.querySelector(".nav-line")?.getBoundingClientRect();
-			if (!(rect?.bottom > 0)) event.viewTransition?.skipTransition();
-		};
+<script>
+	let transition: ViewTransition | undefined;
 
-		addEventListener("pageswap", skipIfHidden);
-		addEventListener("pagereveal", skipIfHidden);
-	})();
+	async function skipIfHidden() {
+		const rect = document.querySelector(".nav-line")?.getBoundingClientRect();
+		if (!transition || (rect && rect.bottom > 0)) return;
+		transition.skipTransition();
+		try {
+			await transition.ready;
+		} catch {}
+	}
+
+	document.addEventListener("astro:before-swap", (event) => {
+		transition = event.viewTransition;
+		skipIfHidden();
+	});
+	document.addEventListener("astro:after-swap", skipIfHidden);
 </script>

@@ -26,11 +26,21 @@ const subscribeTheme = (onChange: () => void) => {
 	return () => observer.disconnect();
 };
 
+const subscribePage = (onChange: () => void) => {
+	document.addEventListener("astro:after-swap", onChange);
+	return () => document.removeEventListener("astro:after-swap", onChange);
+};
+
+const getPage = () => location.pathname;
+
 const getTheme = () =>
 	document.documentElement.dataset.themePreference ?? "auto";
 
 export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
-	const [open, setOpen] = useState(false);
+	const page = useSyncExternalStore(subscribePage, getPage, () => currentPath);
+	const [openPage, setOpenPage] = useState<string>();
+	const open = openPage === page;
+	const setOpen = (next: boolean) => setOpenPage(next ? page : undefined);
 	const [instant, setInstant] = useState(false);
 	const desktop = useSyncExternalStore(
 		subscribeDesktop,

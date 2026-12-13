@@ -108,7 +108,7 @@ const postPath = `/blog/${post.id}`;
 			import { iconSwapHtml } from "@/lib/icons";
 			import { createTextMorph } from "@/lib/text-morph";
 
-			(() => {
+			document.addEventListener("astro:page-load", () => {
 				const codeBlocks = document.querySelectorAll(
 					".blog-prose pre.astro-code",
 				);
@@ -274,7 +274,7 @@ const postPath = `/blog/${post.id}`;
 						getCopyText: () => getHeadingPermalink(heading.id),
 						labels: headingLabels,
 						onBeforeCopy: () => {
-							window.history.replaceState(null, "", `#${heading.id}`);
+							window.history.replaceState(history.state, "", `#${heading.id}`);
 						},
 					});
 				});
@@ -321,7 +321,7 @@ const postPath = `/blog/${post.id}`;
 						},
 					});
 				});
-			})();
+			});
 		</script>
 	</article>
 
