@@ -61,9 +61,10 @@ const headings = Astro.props.headings.filter(
 	document.addEventListener("astro:page-load", () => {
 		const toc = document.querySelector("[data-post-toc]");
 
-		if (!(toc instanceof HTMLElement)) {
+		if (!(toc instanceof HTMLElement) || toc.dataset.ready) {
 			return;
 		}
+		toc.dataset.ready = "1";
 
 		const links = Array.from(toc.querySelectorAll("ol a"));
 		const targets = links.map((link) =>
@@ -122,7 +123,7 @@ const headings = Astro.props.headings.filter(
 		title.addEventListener("click", (event) => {
 			event.preventDefault();
 			window.scrollTo({ top: 0, behavior: scrollBehavior() });
-			window.history.pushState(history.state, "", window.location.pathname);
+			window.history.replaceState(history.state, "", window.location.pathname);
 		});
 
 		// Smooth-scroll to sections on click; stays instant under reduced motion.
@@ -136,7 +137,11 @@ const headings = Astro.props.headings.filter(
 
 				event.preventDefault();
 				target.scrollIntoView({ behavior: scrollBehavior() });
-				window.history.pushState(history.state, "", link.getAttribute("href"));
+				window.history.replaceState(
+					history.state,
+					"",
+					link.getAttribute("href"),
+				);
 			});
 		});
 

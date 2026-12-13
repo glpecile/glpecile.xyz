@@ -58,6 +58,8 @@ const { src, label } = Astro.props;
 		for (const video of document.querySelectorAll<HTMLVideoElement>(
 			"video[data-demo-video]",
 		)) {
+			if (video.dataset.ready) continue;
+			video.dataset.ready = "1";
 			video.addEventListener("pause", () => {
 				if (autoPaused.delete(video)) return;
 				if (!document.hidden) readerPaused.add(video);
