@@ -1,0 +1,304 @@
+---
+import Icon from "@/components/icon.astro";
+---
+
+<div
+	data-tab
+	hidden
+	class="relative mb-6 flex w-28 flex-col text-tone-soft lg:fixed lg:bottom-5 lg:left-5 lg:z-10 lg:mb-0 lg:w-[clamp(144px,calc(50vw-23rem),192px)] lg:data-right:right-5 lg:data-right:left-auto"
+>
+	<button
+		type="button"
+		data-greet
+		class="relative h-12 w-full shrink-0 cursor-pointer rounded-md"
+		aria-label="Say hello to Tab the wizard hat"
+	>
+		<span
+			class="track absolute -bottom-[7px] left-0 size-12"
+			aria-hidden="true"
+		>
+			<span class="sprite block size-full"></span>
+		</span>
+	</button>
+	<div
+		class="floor relative flex gap-[2px]"
+		role="group"
+		aria-label="Tab controls"
+	>
+		<button
+			type="button"
+			data-sound
+			class="grid h-9 flex-1 cursor-pointer place-items-center rounded-sm border border-transparent hover:text-foreground focus-visible:z-10 lg:h-8"
+		>
+			<Icon name="sound" />
+			<Icon name="muted" />
+		</button>
+		<button
+			type="button"
+			data-motion
+			class="grid h-9 flex-1 cursor-pointer place-items-center rounded-sm border border-transparent hover:text-foreground focus-visible:z-10 motion-reduce:hidden lg:h-8"
+		>
+			<Icon name="pause" />
+			<Icon name="play" />
+		</button>
+		<button
+			type="button"
+			data-corner
+			class="hidden h-9 flex-1 cursor-pointer place-items-center rounded-sm border border-transparent hover:text-foreground focus-visible:z-10 lg:grid lg:h-8"
+		>
+			<Icon name="corner" />
+		</button>
+	</div>
+</div>
+
+<style>
+	[data-tab][hidden] {
+		display: none;
+	}
+	button:not([data-off]) :global(svg:nth-child(2)),
+	button[data-off] :global(svg:first-child:not(:only-child)) {
+		display: none;
+	}
+	[data-right] [data-corner] :global(svg) {
+		scale: -1 1;
+	}
+	.floor {
+		--key: oklch(0.956 0.012 265);
+		--hover: oklch(0.995 0.002 265);
+		--lip: oklch(0.99 0.004 265);
+		--base: oklch(0.765 0.035 265);
+		--edge: oklch(0.86 0.02 265);
+	}
+	:global([data-theme="dark"]) .floor {
+		--key: oklch(0.315 0.028 265);
+		--hover: oklch(0.385 0.04 265);
+		--lip: oklch(0.475 0.04 265);
+		--base: oklch(0.23 0.023 265);
+		--edge: oklch(0.365 0.029 265);
+	}
+	.floor button {
+		background-color: var(--key);
+		border-color: var(--edge);
+		color: var(--color-tone-mid);
+		box-shadow:
+			inset 0 1px 0 var(--lip),
+			0 3px 0 var(--base);
+		transition:
+			background-color 140ms,
+			color 140ms,
+			transform 140ms var(--ease-reveal),
+			box-shadow 140ms;
+	}
+	@media (hover: hover) {
+		.floor button:hover {
+			background-color: var(--hover);
+			color: var(--color-foreground);
+		}
+	}
+	.floor button:active {
+		box-shadow: none;
+		transform: translateY(2px);
+		transition-duration: 50ms;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.floor button {
+			transition: none;
+		}
+		.floor button:active {
+			transform: none;
+		}
+	}
+	.sprite {
+		background: url("../assets/tab.png") no-repeat;
+		image-rendering: pixelated;
+		transform-origin: 50% 41px;
+	}
+	:global([data-theme="dark"]) .sprite {
+		filter: drop-shadow(0 1px 0 #7783ac) drop-shadow(0 -1px 0 #7783ac);
+	}
+	[data-face="love"] .sprite {
+		background-position-x: -144px;
+	}
+	[data-face="surprise"] .sprite {
+		background-position-x: -240px;
+	}
+	[data-face="stars"] .sprite {
+		background-position-x: -288px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		[data-tab-running] .track {
+			transition: margin-bottom 120ms var(--ease-reveal);
+		}
+		[data-tab-running]:has(.floor button:active) .track {
+			margin-bottom: -2px;
+			transition-duration: 50ms;
+		}
+		[data-tab-running] [data-walk]:not([data-face], [data-airborne]) .sprite {
+			animation: walk 420ms steps(1) infinite;
+		}
+		[data-tab-running] [data-face="love"] .sprite {
+			animation: wave 240ms steps(1) infinite;
+		}
+		[data-tab-running] [data-greet]:active .sprite {
+			scale: 1.08 0.88;
+			transform-origin: bottom;
+		}
+		[data-tab-running] .track:not([data-face]) .sprite::after {
+			content: "";
+			position: absolute;
+			top: 30px;
+			left: 19px;
+			width: 3px;
+			height: 5px;
+			background: #171731;
+			box-shadow: 9px 0 #171731;
+			transform-origin: top;
+			animation: eyelids 5.8s linear infinite;
+		}
+	}
+	@keyframes eyelids {
+		0%,
+		23%,
+		26%,
+		81%,
+		84%,
+		87%,
+		90%,
+		100% {
+			transform: scaleY(0);
+		}
+		24%,
+		25%,
+		82%,
+		83%,
+		88%,
+		89% {
+			transform: scaleY(0.8);
+		}
+	}
+	@keyframes walk {
+		0%,
+		50% {
+			background-position-x: 0;
+		}
+		25% {
+			background-position-x: -48px;
+		}
+		75% {
+			background-position-x: -96px;
+		}
+	}
+	@keyframes wave {
+		50% {
+			background-position-x: -192px;
+		}
+	}
+</style>
+
+<script>
+	import { createTabMotion } from "@/components/tab-motion";
+	import { play } from "cuelume";
+
+	const tab = document.querySelector<HTMLElement>("[data-tab]");
+	if (tab) setup(tab);
+
+	function setup(root: HTMLElement) {
+		const greet = root.querySelector<HTMLButtonElement>("[data-greet]")!;
+		const track = root.querySelector<HTMLElement>(".track")!;
+		const sprite = root.querySelector<HTMLElement>(".sprite")!;
+		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+		const motion = createTabMotion(greet, track, sprite);
+		const prefs = new Set<string>();
+		try {
+			for (const key of ["muted", "paused", "right"])
+				if (localStorage.getItem("tab-" + key)) prefs.add(key);
+		} catch {
+			/* Private browsing can disable storage. */
+		}
+		let reset: number;
+		let landing: number;
+
+		let lastPress = 0;
+		let count = 0;
+
+		function toggle(
+			selector: string,
+			key: string,
+			labels: [string, string],
+			change: () => void,
+		) {
+			const button = root.querySelector<HTMLButtonElement>(selector)!;
+			function sync() {
+				const off = prefs.has(key);
+				button.toggleAttribute("data-off", off);
+				button.title = off ? labels[1] : labels[0];
+				button.setAttribute("aria-label", button.title);
+			}
+			sync();
+			button.addEventListener("click", () => {
+				if (prefs.has(key)) prefs.delete(key);
+				else prefs.add(key);
+				try {
+					if (prefs.has(key)) localStorage.setItem("tab-" + key, "1");
+					else localStorage.removeItem("tab-" + key);
+				} catch {
+					/* Keep the preference for this page. */
+				}
+				sync();
+				change();
+			});
+		}
+		function sound(cue: "attention" | "ready" | "success" | "tap") {
+			if (!prefs.has("muted") && !document.hidden)
+				play(cue, { theme: "bubble", volume: 1, emphasis: "strong" });
+		}
+		function running() {
+			return !prefs.has("paused") && !reduced.matches;
+		}
+		function syncMotion() {
+			root.toggleAttribute("data-tab-running", running());
+
+			motion.reset(running());
+		}
+		function corner() {
+			root.toggleAttribute("data-right", prefs.has("right"));
+			syncMotion();
+		}
+		toggle(
+			"[data-corner]",
+			"right",
+			["Move Tab to the right", "Move Tab to the left"],
+			corner,
+		);
+		toggle("[data-motion]", "paused", ["Pause Tab", "Resume Tab"], syncMotion);
+		toggle("[data-sound]", "muted", ["Mute Tab", "Unmute Tab"], () =>
+			sound("tap"),
+		);
+		root.hidden = false;
+		corner();
+		reduced.addEventListener("change", syncMotion);
+		greet.addEventListener("pointerdown", () => {
+			lastPress = performance.now();
+		});
+		greet.addEventListener("click", (event) => {
+			clearTimeout(reset);
+			clearTimeout(landing);
+			const pet = event.detail > 0 && performance.now() - lastPress > 420;
+			const face = pet
+				? "love"
+				: (["love", "surprise", "stars"] as const)[count++ % 3];
+			track.dataset.face = face;
+			reset = window.setTimeout(
+				() => delete track.dataset.face,
+				pet ? 1750 : 1100,
+			);
+			motion.wander();
+			motion.jump(face === "surprise" ? 30 : face === "stars" ? 22 : 16);
+			sound(face === "stars" ? "success" : "ready");
+			landing = window.setTimeout(
+				() => sound(face === "love" ? "success" : "attention"),
+				360,
+			);
+		});
+	}
+</script>

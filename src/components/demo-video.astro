@@ -53,14 +53,17 @@ const { src, label } = Astro.props;
 		},
 		{ threshold: 0.5 },
 	);
-	for (const video of document.querySelectorAll<HTMLVideoElement>(
-		"video[data-demo-video]",
-	)) {
-		video.addEventListener("pause", () => {
-			if (autoPaused.delete(video)) return;
-			if (!document.hidden) readerPaused.add(video);
-		});
-		video.addEventListener("play", () => readerPaused.delete(video));
-		observer.observe(video);
-	}
+	document.addEventListener("astro:before-swap", () => observer.disconnect());
+	document.addEventListener("astro:page-load", () => {
+		for (const video of document.querySelectorAll<HTMLVideoElement>(
+			"video[data-demo-video]",
+		)) {
+			video.addEventListener("pause", () => {
+				if (autoPaused.delete(video)) return;
+				if (!document.hidden) readerPaused.add(video);
+			});
+			video.addEventListener("play", () => readerPaused.delete(video));
+			observer.observe(video);
+		}
+	});
 </script>

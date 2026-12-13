@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import interUrl from "@/assets/fonts/inter-var.woff2?url";
 import jetBrainsMonoBoldUrl from "@/assets/fonts/jetbrains-mono-700.woff2?url";
 
@@ -88,6 +89,7 @@ const jsonLd = {
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
+		<ClientRouter fallback="swap" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{pageTitle}</title>
@@ -199,7 +201,7 @@ const jsonLd = {
 				});
 			})();
 		</script>
-		<script is:inline>
+		<script is:inline data-astro-rerun>
 			(() => {
 				try {
 					if (sessionStorage.getItem("glpecile-shortcut-nav") === "true") {
@@ -211,7 +213,7 @@ const jsonLd = {
 				}
 			})();
 		</script>
-		<script is:inline>
+		<script is:inline data-astro-rerun>
 			(() => {
 				const root = document.documentElement;
 				const prefersReducedMotion = window.matchMedia(
@@ -308,6 +310,15 @@ const jsonLd = {
 					}
 				});
 
+				// Restore the live page preferences before the incoming DOM can paint.
+				document.addEventListener("astro:before-swap", (event) => {
+					const next = event.newDocument.documentElement;
+					const current = document.documentElement;
+					for (const name of ["data-theme", "data-theme-preference"]) {
+						const value = current.getAttribute(name);
+						if (value !== null) next.setAttribute(name, value);
+					}
+				});
 				const onShortcut = (event) => {
 					if (
 						event.defaultPrevented ||
@@ -333,6 +344,15 @@ const jsonLd = {
 					);
 
 					if (!shortcut) {
+						if (/^[1-9]$/.test(event.key)) {
+							const post = document.querySelector(
+								'[data-post-key="' + event.key + '"]',
+							);
+							if (post instanceof HTMLAnchorElement) {
+								event.preventDefault();
+								post.click();
+							}
+						}
 						return;
 					}
 
@@ -349,7 +369,11 @@ const jsonLd = {
 						// Ignore browsers that block storage access.
 					}
 
-					window.location.assign(shortcut.href);
+					const link = Array.from(
+						document.querySelectorAll("[data-site-nav] a"),
+					).find((a) => a.getAttribute("href") === shortcut.href);
+					if (link instanceof HTMLAnchorElement) link.click();
+					else window.location.assign(shortcut.href);
 				};
 
 				document.addEventListener("keydown", onShortcut);
@@ -360,6 +384,9 @@ const jsonLd = {
 			(() => {
 				const editableTags = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 				let selectedIndex = -1;
+				document.addEventListener("astro:after-swap", () => {
+					selectedIndex = -1;
+				});
 
 				const getRows = () => {
 					const scope =
@@ -466,7 +493,7 @@ const jsonLd = {
 			})();
 		</script>
 
-		<script is:inline>
+		<script is:inline data-astro-rerun>
 			(() => {
 				// Scramble the site name into place on load, and again on hover.
 				const element = document.querySelector("[data-scramble]");
@@ -524,7 +551,7 @@ const jsonLd = {
 			})();
 		</script>
 
-		<script is:inline>
+		<script is:inline data-astro-rerun>
 			(() => {
 				const root = document.documentElement;
 

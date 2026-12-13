@@ -36,6 +36,7 @@
 		"astro": "7.4.13",
 		"class-variance-authority": "^0.7.1",
 		"cn": "^0.5.2",
+		"cuelume": "^0.2.10",
 		"mapbox-gl": "^3.36.1",
 		"pdf-lib": "^1.17.1",
 		"pele": "^1.13.0",
