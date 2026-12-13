@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { Drawer } from "vaul";
 
+import ThemeSwitch from "@/components/theme-switch";
 import { icons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "#config/site";
@@ -109,8 +110,11 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 							</Drawer.Title>
 							<Drawer.Close
 								aria-label="Close drawer"
-								className="-mr-2 inline-flex min-h-11 cursor-pointer items-center px-2 text-sm text-tone-soft"
+								className="action -mr-2 min-h-11 px-2 text-sm"
 							>
+								<svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
+									<path d={icons.x} />
+								</svg>
 								close
 							</Drawer.Close>
 						</div>
@@ -161,46 +165,36 @@ export default function MobileDrawer({ menu, currentPath = "/" }: Props) {
 									</svg>
 									source code
 								</a>
-								<fieldset className="flex flex-col">
-									<legend className="mb-2 text-sm text-tone-soft">theme</legend>
-									{siteConfig.shortcuts.theme.map((item) => (
-										<button
-											key={item.theme}
-											type="button"
-											aria-pressed={theme === item.theme}
-											aria-keyshortcuts={item.shortcut}
-											onClick={() =>
-												document
-													.querySelector<HTMLButtonElement>(
-														`footer [data-theme-option="${item.theme}"]`,
-													)
-													?.click()
-											}
-											className={cn(
-												"flex min-h-12 cursor-pointer items-center justify-between gap-4 text-left transition-colors duration-150 in-data-[instant=true]:transition-none",
-												theme === item.theme
-													? "text-foreground"
-													: "text-tone-mid",
-											)}
-										>
-											<span className="inline-flex items-center gap-2.5">
+								<div
+									role="group"
+									aria-labelledby="drawer-theme-label"
+									className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2"
+								>
+									<span id="drawer-theme-label" className="text-tone-mid">
+										theme
+									</span>
+									<ThemeSwitch className="max-w-full text-sm">
+										{siteConfig.shortcuts.theme.map((item) => (
+											<ThemeSwitch.Option
+												key={item.theme}
+												theme={item.theme}
+												shortcut={item.shortcut}
+												aria-pressed={theme === item.theme}
+												onClick={() =>
+													document
+														.querySelector<HTMLButtonElement>(
+															`footer [data-theme-option="${item.theme}"]`,
+														)
+														?.click()
+												}
+												className="min-h-9 flex-wrap gap-y-0.5 px-3 py-1.5"
+											>
+												<ThemeSwitch.Icon theme={item.theme} />
 												{item.theme}
-												<span
-													aria-hidden="true"
-													className={cn(
-														"size-1.5 rounded-full bg-link transition-[opacity,scale] duration-200 ease-(--ease-reveal) in-data-[instant=true]:transition-none! motion-reduce:transition-opacity",
-														theme === item.theme
-															? "opacity-100"
-															: "scale-50 opacity-0",
-													)}
-												/>
-											</span>
-											<span className="kbd" aria-hidden="true">
-												{item.shortcut}
-											</span>
-										</button>
-									))}
-								</fieldset>
+											</ThemeSwitch.Option>
+										))}
+									</ThemeSwitch>
+								</div>
 							</div>
 						)}
 					</div>

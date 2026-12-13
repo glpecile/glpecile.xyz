@@ -12,7 +12,8 @@ export function createWizMotion(
 	let hop: Animation | undefined;
 	let frame = 0,
 		previous = 0,
-		idle = 0;
+		idle = 0,
+		release = 0;
 	let active = false,
 		following = false;
 	let direction = 1,
@@ -142,6 +143,7 @@ export function createWizMotion(
 		}, 2500);
 	}
 	function leave() {
+		clearTimeout(release);
 		if (!following) return;
 		following = false;
 		jumped = false;
@@ -149,7 +151,9 @@ export function createWizMotion(
 		wander();
 	}
 	function approach(event: PointerEvent) {
-		if (!active || event.pointerType !== "mouse" || document.hidden) return;
+		if (!active || document.hidden) return;
+		const isTouch = event.pointerType !== "mouse";
+		if (isTouch && event.type !== "pointerdown") return;
 		const key =
 			event.target instanceof Element
 				? event.target.closest<HTMLElement>("[data-wiz] .floor button")
@@ -178,6 +182,11 @@ export function createWizMotion(
 			return leave();
 		following = true;
 		clearTimeout(idle);
+		clearTimeout(release);
+		if (isTouch) {
+			jumped = false;
+			release = window.setTimeout(leave, 1200);
+		}
 		const to =
 			desktop.matches && dx > end + 24
 				? Math.max(end + 48, Math.min(limit, dx))
@@ -198,6 +207,7 @@ export function createWizMotion(
 	function reset(enabled: boolean) {
 		active = enabled;
 		following = false;
+		clearTimeout(release);
 		cancelAnimationFrame(frame);
 		frame = 0;
 		measure();
@@ -217,6 +227,7 @@ export function createWizMotion(
 		wander();
 	}
 	document.addEventListener("pointermove", approach, { passive: true });
+	document.addEventListener("pointerdown", approach, { passive: true });
 	document.documentElement.addEventListener("pointerleave", leave);
 	window.addEventListener("blur", leave);
 	window.addEventListener("resize", () => reset(active));

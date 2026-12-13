@@ -410,10 +410,6 @@
 		transition: translate 250ms var(--ease-reveal);
 	}
 
-	footer[data-instant="true"] .theme-thumb {
-		transition: none;
-	}
-
 	:root[data-theme-preference="light"] .theme-thumb {
 		translate: 100%;
 	}

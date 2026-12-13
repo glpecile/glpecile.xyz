@@ -2,6 +2,7 @@
 import Wiz from "@/components/wiz.astro";
 import Icon from "@/components/icon.astro";
 import MobileDrawer from "@/components/mobile-drawer";
+import ThemeSwitch from "@/components/theme-switch";
 import { siteConfig } from "#config/site";
 
 const themeItems = siteConfig.shortcuts.theme;
@@ -23,48 +24,19 @@ const themeItems = siteConfig.shortcuts.theme;
 			<Icon name="code" />
 			source code
 		</a>
-		<span
-			class="relative hidden rounded-full bg-muted p-0.5 sm:inline-flex"
-			data-theme-picker
-		>
-			<span
-				aria-hidden="true"
-				class="theme-thumb absolute inset-y-0.5 left-0.5 w-9 rounded-full bg-card"
-			></span>
+		<ThemeSwitch className="hidden sm:inline-grid">
 			{themeItems.map((item) => (
-				<button
-					type="button"
-					data-theme-option={item.theme}
-					data-theme-shortcut={item.shortcut}
-					aria-keyshortcuts={item.shortcut}
+				<ThemeSwitch.Option
+					theme={item.theme}
+					shortcut={item.shortcut}
 					aria-label={`${item.theme} theme`}
 					title={`${item.theme} theme (${item.shortcut})`}
-					class="relative grid h-7 w-9 cursor-pointer place-items-center rounded-full text-tone-soft transition-[color,scale] duration-150 ease-(--ease-reveal) before:absolute before:inset-x-0 before:-inset-y-1.5 hover:text-foreground active:scale-[0.97] motion-reduce:transition-colors"
+					className="h-7 w-9 text-base"
 				>
-					<svg
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-						class="h-4 w-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
-					>
-						{item.theme === "auto" && (
-							<Fragment>
-								<rect x="3" y="4" width="18" height="12" rx="2" />
-								<path d="M8 20h8M12 16v4" />
-							</Fragment>
-						)}
-						{item.theme === "light" && (
-							<Fragment>
-								<circle cx="12" cy="12" r="4" />
-								<path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-							</Fragment>
-						)}
-						{item.theme === "dark" && (
-							<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-						)}
-					</svg>
-				</button>
+					<ThemeSwitch.Icon theme={item.theme} />
+				</ThemeSwitch.Option>
 			))}
-		</span>
+		</ThemeSwitch>
 		<MobileDrawer menu="footer" client:load />
 	</div>
 </footer>
@@ -104,17 +76,18 @@ const themeItems = siteConfig.shortcuts.theme;
 					}
 
 					const isActive = button.dataset.themeOption === theme;
-					button.dataset.active = isActive ? "true" : "false";
 					button.setAttribute("aria-pressed", isActive ? "true" : "false");
-					button.classList.toggle("text-foreground", isActive);
-					button.classList.toggle("text-tone-soft", !isActive);
 				});
 			};
 
 			const syncThemeButtons = (theme, animate = false) => {
-				footer.dataset.instant = String(!animate);
+				if (!animate) footer.dataset.instant = "true";
 				window.__glpecileTheme.apply(theme);
 				setThemeButtonState(theme);
+				if (!animate) {
+					void footer.offsetHeight;
+					delete footer.dataset.instant;
+				}
 			};
 
 			const storedTheme =
