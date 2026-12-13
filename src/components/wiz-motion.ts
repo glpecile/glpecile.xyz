@@ -15,12 +15,12 @@ export function createWizMotion(
 		idle = 0;
 	let active = false,
 		following = false;
-	// Positive x always runs from the keys toward the opposite corner.
 	let direction = 1,
 		end = 0,
 		limit = 0,
 		drop = 0;
-	let onFloor = false;
+	let onFloor = false,
+		visible = true;
 	let crossing:
 		| { start: number; from: number; to: number; down: boolean }
 		| undefined;
@@ -41,7 +41,8 @@ export function createWizMotion(
 		drop = innerHeight - bounds.bottom - 5;
 	}
 	function jump(height: number) {
-		if (!active || hop?.playState === "running") return;
+		if (!active) return false;
+		hop?.cancel();
 		track.toggleAttribute("data-airborne", true);
 		hop = sprite.animate(
 			[
@@ -65,6 +66,7 @@ export function createWizMotion(
 		hop.addEventListener("finish", () =>
 			track.removeAttribute("data-airborne"),
 		);
+		return true;
 	}
 	function place(height: number) {
 		track.style.translate =
@@ -76,7 +78,6 @@ export function createWizMotion(
 	function tick(now: number) {
 		const down = !onFloor && targetX > end;
 		const up = onFloor && targetX <= end;
-		// Commit to the short jump across the ledge, even if the mouse changes direction.
 		if (!crossing && ((down && x >= end - 1) || (up && x <= end + 49))) {
 			crossing = { start: now, from: x, to: down ? end + 48 : end, down };
 			track.removeAttribute("data-walk");
@@ -92,6 +93,7 @@ export function createWizMotion(
 			previous = now;
 			if (t === 1) {
 				onFloor = crossing.down;
+				track.toggleAttribute("data-floor", onFloor);
 				crossing = undefined;
 			}
 			frame = requestAnimationFrame(tick);
@@ -99,7 +101,6 @@ export function createWizMotion(
 		}
 		const goal = onFloor ? Math.max(end + 48, targetX) : Math.min(end, targetX);
 
-		// Integrate in small time steps so a dropped frame never launches Wiz past the pointer.
 		const dt = Math.max(0, Math.min((now - previous) / 1000, 0.05));
 		previous = now;
 		const speed = following ? 14 : 6;
@@ -135,7 +136,7 @@ export function createWizMotion(
 	}
 	function wander() {
 		clearTimeout(idle);
-		if (!active || following || document.hidden) return;
+		if (!active || following || frame || !visible || document.hidden) return;
 		idle = window.setTimeout(() => {
 			move(x < limit / 2 ? limit : 0);
 		}, 2500);
@@ -182,7 +183,6 @@ export function createWizMotion(
 				? Math.max(end + 48, Math.min(limit, dx))
 				: Math.max(0, Math.min(end, dx));
 		move(to);
-		// Rearm only once the pointer returns near the brim.
 		if (dy > -24) jumped = false;
 		if (
 			!jumped &&
@@ -203,6 +203,7 @@ export function createWizMotion(
 		measure();
 		crossing = undefined;
 		onFloor = false;
+		track.removeAttribute("data-floor");
 		x = Math.max(0, Math.min(end, x));
 		vx = 0;
 		jumped = false;
@@ -220,5 +221,9 @@ export function createWizMotion(
 	window.addEventListener("blur", leave);
 	window.addEventListener("resize", () => reset(active));
 	document.addEventListener("visibilitychange", wander);
+	new IntersectionObserver(([entry]) => {
+		visible = entry.isIntersecting;
+		wander();
+	}).observe(button);
 	return { reset, wander, jump };
 }

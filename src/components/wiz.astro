@@ -4,13 +4,12 @@ import Icon from "@/components/icon.astro";
 
 <div
 	data-wiz
-	hidden
-	class="relative mb-6 flex w-28 flex-col text-tone-soft lg:fixed lg:bottom-5 lg:left-5 lg:z-10 lg:mb-0 lg:w-[clamp(144px,calc(50vw-23rem),192px)] lg:data-right:right-5 lg:data-right:left-auto"
+	class="invisible relative mb-6 flex w-28 origin-bottom flex-col lg:fixed lg:bottom-5 lg:left-5 lg:z-10 lg:mb-0 lg:w-[clamp(144px,calc(50vw-23rem),192px)] lg:data-right:right-5 lg:data-right:left-auto"
 >
 	<button
 		type="button"
 		data-greet
-		class="relative h-12 w-full shrink-0 cursor-pointer rounded-md"
+		class="relative h-12 w-full shrink-0 cursor-pointer touch-manipulation rounded-md select-none [-webkit-tap-highlight-color:transparent]"
 		aria-label="Say hello to Wiz, the little wizard hat"
 	>
 		<span
@@ -28,7 +27,7 @@ import Icon from "@/components/icon.astro";
 		<button
 			type="button"
 			data-sound
-			class="grid h-9 flex-1 cursor-pointer place-items-center rounded-sm border border-transparent hover:text-foreground focus-visible:z-10 lg:h-8"
+			class="relative grid h-9 flex-1 cursor-pointer touch-manipulation place-items-center rounded-sm border [-webkit-tap-highlight-color:transparent] before:absolute before:inset-x-0 before:top-0 before:-bottom-3 focus-visible:z-10 lg:h-8"
 		>
 			<Icon name="sound" />
 			<Icon name="muted" />
@@ -36,7 +35,7 @@ import Icon from "@/components/icon.astro";
 		<button
 			type="button"
 			data-motion
-			class="grid h-9 flex-1 cursor-pointer place-items-center rounded-sm border border-transparent hover:text-foreground focus-visible:z-10 motion-reduce:hidden lg:h-8"
+			class="relative grid h-9 flex-1 cursor-pointer touch-manipulation place-items-center rounded-sm border [-webkit-tap-highlight-color:transparent] before:absolute before:inset-x-0 before:top-0 before:-bottom-3 focus-visible:z-10 motion-reduce:hidden lg:h-8"
 		>
 			<Icon name="pause" />
 			<Icon name="play" />
@@ -44,7 +43,7 @@ import Icon from "@/components/icon.astro";
 		<button
 			type="button"
 			data-corner
-			class="hidden h-9 flex-1 cursor-pointer place-items-center rounded-sm border border-transparent hover:text-foreground focus-visible:z-10 lg:grid lg:h-8"
+			class="relative hidden flex-1 cursor-pointer touch-manipulation place-items-center rounded-sm border [-webkit-tap-highlight-color:transparent] before:absolute before:inset-x-0 before:top-0 before:-bottom-3 focus-visible:z-10 lg:grid lg:h-8"
 		>
 			<Icon name="corner" />
 		</button>
@@ -52,12 +51,19 @@ import Icon from "@/components/icon.astro";
 </div>
 
 <style>
-	[data-wiz][hidden] {
-		display: none;
+	[data-sound] :global(svg),
+	[data-motion] :global(svg) {
+		grid-area: 1 / 1;
+		transition:
+			opacity 200ms var(--ease-reveal),
+			scale 200ms var(--ease-reveal),
+			filter 200ms var(--ease-reveal);
 	}
 	button:not([data-off]) :global(svg:nth-child(2)),
 	button[data-off] :global(svg:first-child:not(:only-child)) {
-		display: none;
+		filter: blur(2px);
+		opacity: 0;
+		scale: 0.5;
 	}
 	[data-right] [data-corner] :global(svg) {
 		scale: -1 1;
@@ -102,10 +108,18 @@ import Icon from "@/components/icon.astro";
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.floor button {
-			transition: none;
+			transition:
+				background-color 140ms,
+				color 140ms;
 		}
 		.floor button:active {
 			transform: none;
+		}
+		[data-sound] :global(svg),
+		[data-motion] :global(svg) {
+			filter: none;
+			scale: 1;
+			transition: opacity 200ms ease;
 		}
 	}
 	.sprite {
@@ -127,10 +141,11 @@ import Icon from "@/components/icon.astro";
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		[data-wiz-running] .track {
-			transition: margin-bottom 120ms var(--ease-reveal);
+			transition: transform 120ms var(--ease-reveal);
 		}
-		[data-wiz-running]:has(.floor button:active) .track {
-			margin-bottom: -2px;
+		[data-wiz-running]:has(.floor button:active)
+			.track:not([data-floor], [data-airborne]) {
+			transform: translateY(2px);
 			transition-duration: 50ms;
 		}
 		[data-wiz-running] [data-walk]:not([data-face], [data-airborne]) .sprite {
@@ -139,9 +154,12 @@ import Icon from "@/components/icon.astro";
 		[data-wiz-running] [data-face="love"] .sprite {
 			animation: wave 240ms steps(1) infinite;
 		}
+		[data-wiz-running] .sprite {
+			transition: scale 120ms var(--ease-reveal);
+		}
 		[data-wiz-running] [data-greet]:active .sprite {
 			scale: 1.08 0.88;
-			transform-origin: bottom;
+			transition-duration: 50ms;
 		}
 		[data-wiz-running] .track:not([data-face]) .sprite::after {
 			content: "";
@@ -212,9 +230,7 @@ import Icon from "@/components/icon.astro";
 		try {
 			for (const key of ["muted", "paused", "right"])
 				if (localStorage.getItem("tab-" + key)) prefs.add(key);
-		} catch {
-			/* Private browsing can disable storage. */
-		}
+		} catch {}
 		let reset: number;
 		let landing: number;
 
@@ -241,9 +257,7 @@ import Icon from "@/components/icon.astro";
 				try {
 					if (prefs.has(key)) localStorage.setItem("tab-" + key, "1");
 					else localStorage.removeItem("tab-" + key);
-				} catch {
-					/* Keep the preference for this page. */
-				}
+				} catch {}
 				sync();
 				change();
 			});
@@ -268,13 +282,26 @@ import Icon from "@/components/icon.astro";
 			"[data-corner]",
 			"right",
 			["Move Wiz to the right", "Move Wiz to the left"],
-			corner,
+			() => {
+				corner();
+				if (!reduced.matches)
+					root.animate(
+						[
+							{ opacity: 0, transform: "translateY(6px) scale(0.95)" },
+							{ opacity: 1, transform: "none" },
+						],
+						{
+							duration: 200,
+							easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+						},
+					);
+			},
 		);
 		toggle("[data-motion]", "paused", ["Pause Wiz", "Resume Wiz"], syncMotion);
 		toggle("[data-sound]", "muted", ["Mute Wiz", "Unmute Wiz"], () =>
 			sound("tap"),
 		);
-		root.hidden = false;
+		root.classList.remove("invisible");
 		corner();
 		reduced.addEventListener("change", syncMotion);
 		greet.addEventListener("pointerdown", () => {
@@ -293,12 +320,15 @@ import Icon from "@/components/icon.astro";
 				pet ? 1750 : 1100,
 			);
 			motion.wander();
-			motion.jump(face === "surprise" ? 30 : face === "stars" ? 22 : 16);
-			sound(face === "stars" ? "success" : "ready");
-			landing = window.setTimeout(
-				() => sound(face === "love" ? "success" : "attention"),
-				360,
+			const jumped = motion.jump(
+				face === "surprise" ? 30 : face === "stars" ? 22 : 16,
 			);
+			sound(face === "stars" ? "success" : "ready");
+			if (jumped)
+				landing = window.setTimeout(
+					() => sound(face === "love" ? "success" : "attention"),
+					360,
+				);
 		});
 	}
 </script>

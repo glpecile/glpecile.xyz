@@ -899,7 +899,6 @@
 	}
 }
 
-/* Only the navigation underline needs a snapshot. Wiz stays live. */
 :root,
 [data-astro-transition-persist="site-footer"] {
 	view-transition-name: none !important;
