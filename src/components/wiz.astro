@@ -3,7 +3,7 @@ import Icon from "@/components/icon.astro";
 ---
 
 <div
-	data-tab
+	data-wiz
 	hidden
 	class="relative mb-6 flex w-28 flex-col text-tone-soft lg:fixed lg:bottom-5 lg:left-5 lg:z-10 lg:mb-0 lg:w-[clamp(144px,calc(50vw-23rem),192px)] lg:data-right:right-5 lg:data-right:left-auto"
 >
@@ -11,7 +11,7 @@ import Icon from "@/components/icon.astro";
 		type="button"
 		data-greet
 		class="relative h-12 w-full shrink-0 cursor-pointer rounded-md"
-		aria-label="Say hello to Tab the wizard hat"
+		aria-label="Say hello to Wiz, the little wizard hat"
 	>
 		<span
 			class="track absolute -bottom-[7px] left-0 size-12"
@@ -23,7 +23,7 @@ import Icon from "@/components/icon.astro";
 	<div
 		class="floor relative flex gap-[2px]"
 		role="group"
-		aria-label="Tab controls"
+		aria-label="Wiz controls"
 	>
 		<button
 			type="button"
@@ -52,7 +52,7 @@ import Icon from "@/components/icon.astro";
 </div>
 
 <style>
-	[data-tab][hidden] {
+	[data-wiz][hidden] {
 		display: none;
 	}
 	button:not([data-off]) :global(svg:nth-child(2)),
@@ -109,7 +109,7 @@ import Icon from "@/components/icon.astro";
 		}
 	}
 	.sprite {
-		background: url("../assets/tab.png") no-repeat;
+		background: url("../assets/wiz.png") no-repeat;
 		image-rendering: pixelated;
 		transform-origin: 50% 41px;
 	}
@@ -126,24 +126,24 @@ import Icon from "@/components/icon.astro";
 		background-position-x: -288px;
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		[data-tab-running] .track {
+		[data-wiz-running] .track {
 			transition: margin-bottom 120ms var(--ease-reveal);
 		}
-		[data-tab-running]:has(.floor button:active) .track {
+		[data-wiz-running]:has(.floor button:active) .track {
 			margin-bottom: -2px;
 			transition-duration: 50ms;
 		}
-		[data-tab-running] [data-walk]:not([data-face], [data-airborne]) .sprite {
+		[data-wiz-running] [data-walk]:not([data-face], [data-airborne]) .sprite {
 			animation: walk 420ms steps(1) infinite;
 		}
-		[data-tab-running] [data-face="love"] .sprite {
+		[data-wiz-running] [data-face="love"] .sprite {
 			animation: wave 240ms steps(1) infinite;
 		}
-		[data-tab-running] [data-greet]:active .sprite {
+		[data-wiz-running] [data-greet]:active .sprite {
 			scale: 1.08 0.88;
 			transform-origin: bottom;
 		}
-		[data-tab-running] .track:not([data-face]) .sprite::after {
+		[data-wiz-running] .track:not([data-face]) .sprite::after {
 			content: "";
 			position: absolute;
 			top: 30px;
@@ -196,18 +196,18 @@ import Icon from "@/components/icon.astro";
 </style>
 
 <script>
-	import { createTabMotion } from "@/components/tab-motion";
+	import { createWizMotion } from "@/components/wiz-motion";
 	import { play } from "cuelume";
 
-	const tab = document.querySelector<HTMLElement>("[data-tab]");
-	if (tab) setup(tab);
+	const wiz = document.querySelector<HTMLElement>("[data-wiz]");
+	if (wiz) setup(wiz);
 
 	function setup(root: HTMLElement) {
 		const greet = root.querySelector<HTMLButtonElement>("[data-greet]")!;
 		const track = root.querySelector<HTMLElement>(".track")!;
 		const sprite = root.querySelector<HTMLElement>(".sprite")!;
 		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-		const motion = createTabMotion(greet, track, sprite);
+		const motion = createWizMotion(greet, track, sprite);
 		const prefs = new Set<string>();
 		try {
 			for (const key of ["muted", "paused", "right"])
@@ -256,7 +256,7 @@ import Icon from "@/components/icon.astro";
 			return !prefs.has("paused") && !reduced.matches;
 		}
 		function syncMotion() {
-			root.toggleAttribute("data-tab-running", running());
+			root.toggleAttribute("data-wiz-running", running());
 
 			motion.reset(running());
 		}
@@ -267,11 +267,11 @@ import Icon from "@/components/icon.astro";
 		toggle(
 			"[data-corner]",
 			"right",
-			["Move Tab to the right", "Move Tab to the left"],
+			["Move Wiz to the right", "Move Wiz to the left"],
 			corner,
 		);
-		toggle("[data-motion]", "paused", ["Pause Tab", "Resume Tab"], syncMotion);
-		toggle("[data-sound]", "muted", ["Mute Tab", "Unmute Tab"], () =>
+		toggle("[data-motion]", "paused", ["Pause Wiz", "Resume Wiz"], syncMotion);
+		toggle("[data-sound]", "muted", ["Mute Wiz", "Unmute Wiz"], () =>
 			sound("tap"),
 		);
 		root.hidden = false;

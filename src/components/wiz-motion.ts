@@ -1,5 +1,5 @@
 // The sprite occupies a 48px square. Coordinates start at the left of the greeting button.
-export function createTabMotion(
+export function createWizMotion(
 	button: HTMLButtonElement,
 	track: HTMLElement,
 	sprite: HTMLElement,
@@ -99,7 +99,7 @@ export function createTabMotion(
 		}
 		const goal = onFloor ? Math.max(end + 48, targetX) : Math.min(end, targetX);
 
-		// Integrate in small time steps so a dropped frame never launches Tab past the pointer.
+		// Integrate in small time steps so a dropped frame never launches Wiz past the pointer.
 		const dt = Math.max(0, Math.min((now - previous) / 1000, 0.05));
 		previous = now;
 		const speed = following ? 14 : 6;
@@ -151,7 +151,7 @@ export function createTabMotion(
 		if (!active || event.pointerType !== "mouse" || document.hidden) return;
 		const key =
 			event.target instanceof Element
-				? event.target.closest<HTMLElement>("[data-tab] .floor button")
+				? event.target.closest<HTMLElement>("[data-wiz] .floor button")
 				: null;
 		if (!desktop.matches) {
 			if (

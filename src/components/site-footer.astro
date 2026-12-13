@@ -1,5 +1,5 @@
 ---
-import Tab from "@/components/tab.astro";
+import Wiz from "@/components/wiz.astro";
 import Icon from "@/components/icon.astro";
 import MobileDrawer from "@/components/mobile-drawer";
 import { siteConfig } from "#config/site";
@@ -8,7 +8,7 @@ const themeItems = siteConfig.shortcuts.theme;
 ---
 
 <footer transition:persist="site-footer" class="mt-20 text-sm text-tone-soft">
-	<Tab />
+	<Wiz />
 	<div
 		aria-hidden="true"
 		class="mb-6 hidden h-px w-12 bg-border lg:block"
