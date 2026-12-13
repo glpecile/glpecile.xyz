@@ -291,11 +291,11 @@ export const siteConfig = {
 			],
 		},
 		{
-			name: "srt-cli",
-			stack: "TypeScript / Bun",
-			url: "https://github.com/glpecile/srt-cli",
+			name: "apocrypha",
+			stack: "Void / React / Cloudflare Workers",
+			url: "https://apocrypha.glpecile.xyz",
 			highlights: [
-				"Authored and published an open-source CLI that converts plain text into .srt subtitle files.",
+				"Built and shipped a site of film essays written by machines, prompted by a human — MDX essays with TMDB film data. Full-stack on Void (Vite for Cloudflare Workers): prerendered pages with no React until search opens, a D1 view counter, and satori OG images.",
 			],
 		},
 		{
@@ -367,7 +367,7 @@ export const siteConfig = {
 		},
 		{
 			category: "Cloud & Tooling",
-			items: ["Cloudflare Workers", "Vercel", "Git", "CI/CD"],
+			items: ["AWS", "Cloudflare Workers", "Vercel", "Git", "CI/CD"],
 		},
 	] satisfies SkillGroup[],
 	languages: [
