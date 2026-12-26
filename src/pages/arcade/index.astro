@@ -563,27 +563,24 @@ const description =
 	}
 
 	.slot {
-		display: flex;
-		align-items: center;
+		padding-top: 2px;
+		margin-top: -2px;
 		overflow: clip;
-		width: 28px;
-		border-right: 4px solid var(--night);
-		box-shadow:
-			inset -2px 0 #ff893d,
-			2px 0 #ff893d;
+		--coin-edge: #72340d;
+		--coin-face: #ffcd43;
 	}
 	.coin {
+		display: block;
 		width: 20px;
-		flex: none;
 		transition: translate 160ms var(--ease-reveal);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.press:hover .coin {
-			translate: 4px;
+			translate: 0 -2px;
 		}
 	}
 	.arcade[data-state="entering"] .coin {
-		translate: 26px;
+		translate: 0 100%;
 	}
 	.press {
 		align-items: center;
