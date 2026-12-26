@@ -41,7 +41,7 @@ Project-specific guidance for working in this repo.
 
 ## Arcade
 
-- `/arcade` is a second aesthetic on purpose: a low-resolution three.js room (a 90s Buenos Aires arcade, "fichines"). The rules in Style below do not apply inside it. Its look lives in `src/pages/arcade/index.astro` and `src/arcade/`.
+- `/arcade` is a second aesthetic on purpose: a low-resolution three.js room with a dark cabinet picker. The rules in Style below do not apply inside it. Its look lives in `src/pages/arcade/index.astro` and `src/arcade/`.
 - The site runs on the first cabinet: a live iframe of the page the visitor came from. `src/arcade/door.ts` runs on every page and handles both directions. It freezes the old page with a view transition (`data-door` on `<html>`) until the 3D camera is over the same pixels.
 - `siteConfig.arcade` lists the games. To add one: put a static build in `public/arcade/play/<slug>/`, add `side-`, `marquee-` and `cover-<slug>.webp` to `src/assets/arcade/`, and add its colors and topper in `src/arcade/cabinet.ts`.
 - The Godot games share one engine build in `public/arcade/play/godot/` (Godot 4.7, single thread). Each `index.html` points `executable` there and fetches `index.wasm.gz`. A game made with another Godot version needs its own engine folder.
