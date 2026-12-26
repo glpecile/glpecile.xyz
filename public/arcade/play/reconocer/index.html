@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<!--
+	Señores pasajeros: este documento se encuentra fuera de servicio por tareas de mantenimiento.
+	Disculpe las molestias. Mientras tanto la fuente es toda suya, pero por favor
+	no se apoye en las puertas ni hable con el conductor.
+	Si el tren demora, tome asiento. Si no hay asiento, ya va a haber.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Reconocer</title>
+<meta name="description" content="Dos trenes se rompen cada noche en el mismo lugar, ventana contra ventana. Un juego narrativo sobre dos personas que se ven a través de un vidrio empañado.">
+<meta name="theme-color" content="#14102A">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+// Cap the ratio the engine sees: 2 on touch screens, and never more than 2560 device pixels across (the game must hold 120 fps).
+(function () {
+	const real = Object.getOwnPropertyDescriptor(Window.prototype, 'devicePixelRatio') || Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+	const get = real && real.get ? () => real.get.call(window) : () => 1;
+	const coarse = matchMedia('(pointer:coarse)').matches;
+	try {
+		Object.defineProperty(window, 'devicePixelRatio', {
+			configurable: true,
+			get: () => {
+				let d = get();
+				if (coarse) { d = Math.min(2, d); }
+				return Math.min(d, 2560 / Math.max(1, window.innerWidth));
+			},
+		});
+	} catch (e) { /* keep the real value */ }
+}());
+</script>
+<style>
+html,body,#canvas{margin:0;padding:0;border:0}
+html,body{height:100%;background:#14102A;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{position:fixed;inset:0;width:100%;font-family:ui-monospace,Menlo,Consolas,monospace}
+@supports (height:100dvh){html,body{height:100dvh}}
+#canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;-webkit-touch-callout:none}
+#canvas:focus{outline:none}
+#shell{position:fixed;inset:0;z-index:5;overflow:hidden;background:#14102A;transition:opacity .28s cubic-bezier(.23,1,.32,1)}
+#shell.open{background:transparent}
+#shell.leaving{opacity:0;pointer-events:none}
+#sign{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#sc{display:block;flex:none;image-rendering:crisp-edges;image-rendering:pixelated}
+#notice{display:none;position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;text-align:center;color:#C8D4F0;font:clamp(14px,2.1vmin,22px)/1.5 ui-monospace,Menlo,Consolas,monospace;
+	padding:0 max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#notice-text{max-width:30rem;margin:0 auto}
+.error #notice{display:block}
+#retry{margin:14px 4px 4px 0;min-height:44px;padding:0 22px;border:3px solid #14102A;border-radius:0;background:#FFC93C;color:#14102A;box-shadow:4px 4px 0 #FF4F7B;
+	font:700 1em ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;cursor:pointer}
+#retry:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #FF4F7B}
+#retry:focus-visible{outline:3px solid #3FD0E8;outline-offset:3px}
+noscript{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#14102A;color:#C8D4F0;font:15px ui-monospace,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="shell">
+<div id="sign" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas id="sc"></canvas></div>
+<div id="notice" role="alert"><div id="notice-text"></div><button type="button" id="retry">Reintentar</button></div>
+</div>
+<noscript>Este juego necesita JavaScript.</noscript>
+
+<script src="../godot/index.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":7774176,"../godot/index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const LOAD_EXE = GODOT_CONFIG.executable;
+const LOAD_PACK = GODOT_CONFIG.mainPack || LOAD_EXE + '.pck';
+// Bytes seen so far per file. wasm counts compressed bytes when Content-Length is known, else decoded bytes against the config size.
+const LOAD = {
+	wasm: { l: 0, t: (GODOT_CONFIG.fileSizes || {})[LOAD_EXE + '.wasm'] || 0 },
+	pck: { l: 0, t: (GODOT_CONFIG.fileSizes || {})[LOAD_PACK] || 0 },
+	seen: false,
+};
+// Serve index.wasm from index.wasm.gz (about a quarter of the size) and count the bytes of both files. Falls back to the plain file.
+(function () {
+	const realFetch = window.fetch.bind(window);
+	const packName = String(LOAD_PACK).split('/').pop();
+	const wasmName = LOAD_EXE.split('/').pop() + '.wasm';
+	const tap = (f, stream) => stream.pipeThrough(new TransformStream({
+		transform(c, k) { f.l = f.t ? Math.min(f.t, f.l + c.length) : f.l + c.length; LOAD.seen = true; k.enqueue(c); },
+	}));
+	window.fetch = function (input, init) {
+		const url = typeof input === 'string' ? input : (input && input.url) || String(input);
+		let path = url;
+		try { path = new URL(url, location.href).pathname; } catch (e) { /* keep url */ }
+		const base = path.split('/').pop();
+		if (base === packName && typeof TransformStream !== 'undefined') {
+			return realFetch(input, init).then((res) => {
+				if (!res.ok || !res.body) { return res; }
+				const cl = +res.headers.get('Content-Length') || 0;
+				if (cl > 0 && !res.headers.get('Content-Encoding')) { LOAD.pck.t = cl; }
+				return new Response(tap(LOAD.pck, res.body), { status: res.status, statusText: res.statusText, headers: res.headers });
+			});
+		}
+		if (base !== wasmName || typeof DecompressionStream === 'undefined') { return realFetch(input, init); }
+		const plain = () => realFetch(input, init);
+		return realFetch(url.replace(/\.wasm(?=[?#]|$)/, '.wasm.gz'), init).then(async (res) => {
+			if (!res.ok || !res.body) { return plain(); }
+			const reader = res.body.getReader();
+			const first = await reader.read();
+			const v = first.value;
+			const gz = !!v && v.length > 1 && v[0] === 0x1f && v[1] === 0x8b;
+			const wasm = !!v && v.length > 3 && v[0] === 0 && v[1] === 0x61 && v[2] === 0x73 && v[3] === 0x6d;
+			if (!gz && !wasm) { reader.cancel(); return plain(); }
+			const f = LOAD.wasm;
+			// Compressed bytes are only comparable with Content-Length when the browser did not already unpack them.
+			const cl = +res.headers.get('Content-Length') || 0;
+			const rawCounts = gz && cl > 0 && !res.headers.get('Content-Encoding');
+			if (rawCounts) { f.t = cl; }
+			const add = (n) => { f.l = f.t ? Math.min(f.t, f.l + n) : f.l + n; LOAD.seen = true; };
+			// Some servers send .gz with Content-Encoding: gzip, so the browser already unpacked it (wasm magic).
+			let out = new ReadableStream({
+				start(c) { if (v) { if (rawCounts) { add(v.length); } c.enqueue(v); } if (first.done) { c.close(); } },
+				pull(c) { return reader.read().then((r) => { if (r.done) { c.close(); } else { if (rawCounts) { add(r.value.length); } c.enqueue(r.value); } }); },
+				cancel(r) { return reader.cancel(r); },
+			});
+			if (gz) { out = out.pipeThrough(new DecompressionStream('gzip')); }
+			if (!rawCounts) { out = tap(f, out); }
+			return new Response(out, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+		}).catch(plain);
+	};
+}());
+(function () {
+	const $ = (id) => document.getElementById(id);
+	const shell = $('shell'), canvas = $('canvas'), sc = $('sc'), ctx = sc.getContext('2d'), sign = $('sign');
+	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const exe = LOAD_EXE, pack = LOAD_PACK;
+
+	// For whoever reads the page from the other side of the glass.
+	console.log('%c FUERA DE SERVICIO %c\nAh, mirá vos: estás leyendo del otro lado del vidrio.\nDesde acá atrás el código se lee al derecho. Desde allá, al revés, y igual alguien te entiende.\nSi algo no anda, tranqui: es una línea fuera de servicio. Sentate, no te apoyes en las puertas.',
+		'background:#14102A;color:#FFC93C;font:700 12px/2 ui-monospace,Menlo,monospace;padding:2px 8px', 'color:#5A6C9C;font:13px/1.6 ui-monospace,Menlo,monospace');
+
+	// ---- The screen is a small canvas of art pixels, scaled up by a whole number. Only the game's palette.
+	const NIGHT = '#14102A', NAVY = '#24305E', SLATE = '#5A6C9C', FOG = '#C8D4F0', SNOW = '#F6F2FF';
+	const HIS = '#FFC93C', HIS_D = '#C98A1E', HERS = '#FF4F7B', HERS_D = '#B8284E', CYAN = '#3FD0E8', LIME = '#9BE564';
+
+	// ---- 5x7 pixel font. Rows are separated by "/". Accented letters add two rows on top.
+	const G = {
+		A: '.###./#...#/#...#/#####/#...#/#...#/#...#',
+		B: '####./#...#/#...#/####./#...#/#...#/####.',
+		C: '.###./#...#/#..../#..../#..../#...#/.###.',
+		D: '####./#...#/#...#/#...#/#...#/#...#/####.',
+		E: '#####/#..../#..../####./#..../#..../#####',
+		F: '#####/#..../#..../####./#..../#..../#....',
+		G: '.###./#...#/#..../#.###/#...#/#...#/.###.',
+		I: '.###./..#../..#../..#../..#../..#../.###.',
+		L: '#..../#..../#..../#..../#..../#..../#####',
+		M: '#...#/##.##/#.#.#/#.#.#/#...#/#...#/#...#',
+		N: '#...#/##..#/#.#.#/#..##/#...#/#...#/#...#',
+		O: '.###./#...#/#...#/#...#/#...#/#...#/.###.',
+		P: '####./#...#/#...#/####./#..../#..../#....',
+		R: '####./#...#/#...#/####./#.#../#..#./#...#',
+		S: '.####/#..../#..../.###./....#/....#/####.',
+		T: '#####/..#../..#../..#../..#../..#../..#..',
+		U: '#...#/#...#/#...#/#...#/#...#/#...#/.###.',
+		V: '#...#/#...#/#...#/#...#/#...#/.#.#./..#..',
+		Y: '#...#/#...#/.#.#./..#../..#../..#../..#..',
+		0: '.###./#...#/#..##/#.#.#/##..#/#...#/.###.',
+		1: '..#../.##../..#../..#../..#../..#../.###.',
+		2: '.###./#...#/....#/...#./..#../.#.../#####',
+		3: '.###./#...#/....#/..##./....#/#...#/.###.',
+		4: '...#./..##./.#.#./#..#./#####/...#./...#.',
+		5: '#####/#..../####./....#/....#/#...#/.###.',
+		6: '..##./.#.../#..../####./#...#/#...#/.###.',
+		7: '#####/....#/...#./..#../.#.../.#.../.#...',
+		8: '.###./#...#/#...#/.###./#...#/#...#/.###.',
+		9: '.###./#...#/#...#/.####/....#/...#./.##..',
+		'%': '##..#/##..#/...#./..#../.#.../#..##/#..##',
+		',': '...../...../...../...../..##./..#../.#...',
+		'.': '...../...../...../...../...../.##../.##..',
+		'!': '..#../..#../..#../..#../..#../...../..#..',
+	};
+	const ACC = { 'Á': 'A' };
+	// One letter as a tiny canvas, made once per colour and size.
+	const letters = new Map();
+	function letter(ch, color, s) {
+		const id = ch + color + s;
+		let c = letters.get(id);
+		if (!c) {
+			const rows = (G[ACC[ch] || ch] || '').split('/');
+			c = document.createElement('canvas'); c.width = 5 * s; c.height = 9 * s;
+			const g = c.getContext('2d');
+			g.fillStyle = color;
+			if (ACC[ch]) { g.fillRect(3 * s, 0, s, s); g.fillRect(2 * s, s, s, s); }
+			rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { if (r[x] === '#') { g.fillRect(x * s, (y + 2) * s, s, s); } } });
+			letters.set(id, c);
+		}
+		return c;
+	}
+	const widthOf = (str, s) => (str.length * 6 - 1) * s;
+	// `y` is the top of the capitals; accents sit above it.
+	function write(g, str, x, y, color, s) {
+		for (let i = 0; i < str.length; i++) { if (str[i] !== ' ') { g.drawImage(letter(str[i], color, s), x + i * 6 * s, y - 2 * s); } }
+	}
+
+	// ---- The two trains: a car from the side, nose to the right. A and B are the halves of a wheel, they swap as it rolls.
+	const CAR = [
+		'.######################..',
+		'#bbbbbbbbbbbbbbbbbbbbbb#.',
+		'#bwwwbwwwbwwwbwwwbbwwwb#.',
+		'#bwwwbwwwbwwwbwwwbbwpwbb#',
+		'#bwwwbwwwbwwwbwwwbbwpwbb#',
+		'#bbbbbbbbbbbbbbbbbbbbbbb#',
+		'#bbbbbbbbbbbbbbbbbbbbbLL#',
+		'#ddddddddddddddddddddddd#',
+		'.#######################.',
+		'..AB.AB.........AB.AB....',
+		'..BA.BA.........BA.BA....',
+	];
+	const CAR_W = 25, CAR_H = 11;
+	function bake(rows, pal, flip) {
+		const c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length;
+		const g = c.getContext('2d');
+		rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { if (pal[r[x]]) { g.fillStyle = pal[r[x]]; g.fillRect(flip ? r.length - 1 - x : x, y, 1, 1); } } });
+		return c;
+	}
+	// cars[side][wheel frame][0 dark, 1 headlight on, 2 windows lit and somebody at the front one]
+	const cars = [0, 1].map((side) => [0, 1].map((f) => [0, 1, 2].map((st) => bake(CAR, {
+		'#': NIGHT, b: side ? HERS : HIS, d: side ? HERS_D : HIS_D, w: st === 2 ? SNOW : NAVY, p: st === 2 ? NIGHT : NAVY,
+		L: st === 1 ? SNOW : (side ? HERS_D : HIS_D), A: f ? FOG : NIGHT, B: f ? NIGHT : FOG,
+	}, side === 1))));
+
+	// ---- Layout. Wide screens get one line of text; phones in portrait get up to three.
+	const TEXT = {
+		wide: [['FUERA DE SERVICIO'], ['EL TIEMPO ESTÁ FUERA DE SERVICIO'], ['YA VA, YA VA'], ['SERVICIO RESTABLECIDO']],
+		tall: [['FUERA DE', 'SERVICIO'], ['EL TIEMPO ESTÁ', 'FUERA DE', 'SERVICIO'], ['YA VA,', 'YA VA'], ['SERVICIO', 'RESTABLECIDO']],
+	};
+	const BIG = 4; // the number's pixels are four art pixels wide
+	const LEAVE_AT = 700, SWEEP = 220; // ms after 100%: the doors start to open, and how long they take
+	const buf = document.createElement('canvas'), bx = buf.getContext('2d'); // the scene, before the doors cut it in two
+	const back = document.createElement('canvas'), bk = back.getContext('2d'); // what never changes: the tunnel and the rail
+	let W = 0, H = 0, K = 1, cx = 0, wide = true, yLabel = 0, yNum = 0, yMsg = 0, yRail = 0;
+
+	let target = 0, shown = 0, bytes = 0, fallback = 0, game = 0;
+	let loaded = false, started = false, ready = false, failed = false, done = false;
+	let final = false, finalAt = 0, needLayout = false;
+	let lastN = 0, last = 0, t0 = 0, loadedAt = 0, stage = 0, look = -1;
+	let numAt = -1e9, hopAt = -1e9, msgAt = -1e9, door = 0;
+	const knocks = [];
+	let knockN = 0;
+
+	function layout() {
+		const dpr = window.devicePixelRatio || 1, vw = shell.clientWidth, vh = shell.clientHeight;
+		const room = vh - (failed ? Math.min(190, vh * 0.42) : 0);
+		wide = vw >= room * 1.05;
+		const need = wide ? [236, 118] : [108, 150]; // the smallest scene, in art pixels
+		// A whole number of device pixels per art pixel where the ratio is whole, else a whole number of CSS pixels.
+		const step = dpr % 1 === 0 ? dpr : 1;
+		K = Math.max(1, Math.floor(Math.min(vw / need[0], room / need[1]) * step)) / step;
+		W = Math.ceil(vw / K / 2) * 2; H = Math.ceil(vh / K);
+		[sc, buf, back].forEach((c) => { c.width = W; c.height = H; });
+		sc.style.width = W * K + 'px'; sc.style.height = H * K + 'px';
+		cx = W / 2;
+		const msgH = wide ? 7 : 27, block = 7 + 8 + 7 * BIG + 10 + msgH + 14 + 20;
+		yLabel = Math.max(3, Math.round((room / K - block) / 2));
+		yNum = yLabel + 15; yMsg = yNum + 7 * BIG + 10; yRail = yMsg + msgH + 14 + 16;
+		// The tunnel: a band of wall behind the trains, a lamp every so often, the rail and its sleepers.
+		bk.fillStyle = NIGHT; bk.fillRect(0, 0, W, H);
+		bk.fillStyle = NAVY; bk.fillRect(0, yRail - 16, W, 20);
+		bk.fillStyle = SLATE; bk.fillRect(0, yRail - 17, W, 1); bk.fillRect(0, yRail, W, 1);
+		for (let x = cx % 4; x < W; x += 4) { bk.fillStyle = NIGHT; bk.fillRect(x, yRail + 1, 1, 1); }
+		for (let x = cx % 32 - 16; x < W; x += 32) { bk.fillStyle = SLATE; bk.fillRect(x, yRail - 14, 2, 1); }
+		look = -1;
+		draw(performance.now());
+	}
+
+	// ---- One frame of the scene. Everything is whole art pixels; nothing is drawn unless something moved.
+	function draw(now) {
+		const g = bx, e = now - finalAt;
+		g.drawImage(back, 0, 0);
+		// the trains close the gap as the game loads: at 100% they stop nose to nose
+		const ax = 3 + Math.round((cx - CAR_W - 3) * shown), tx = W - ax - CAR_W, ty = yRail - CAR_H;
+		const near = tx - ax - CAR_W < 0.3 * W, st = final ? 2 : near && !failed ? 1 : 0;
+		g.fillStyle = HIS_D; g.fillRect(0, yRail, ax + 2, 1);
+		g.fillStyle = HERS_D; g.fillRect(tx + CAR_W - 2, yRail, W - tx - CAR_W + 2, 1);
+		g.drawImage(cars[0][(ax >> 1) & 1][st], ax, ty);
+		g.drawImage(cars[1][(ax >> 1) & 1][st], tx, ty);
+		if (st === 1 && tx - ax - CAR_W > 6) {
+			g.fillStyle = SNOW;
+			g.fillRect(ax + CAR_W + 1, ty + 6, 1, 1); g.fillRect(ax + CAR_W + 3, ty + 6, 1, 1);
+			g.fillRect(tx - 2, ty + 6, 1, 1); g.fillRect(tx - 4, ty + 6, 1, 1);
+		}
+		if (final && (reduce || e >= 80)) { write(g, '!', cx - 6, ty - 10, HIS, 1); write(g, '!', cx + 1, ty - 10, HERS, 1); }
+		// "cargando" and its three dots
+		if (!final && !failed) {
+			const x = cx - Math.ceil(widthOf('CARGANDO...', 1) / 2);
+			write(g, 'CARGANDO' + '...'.slice(0, reduce ? 3 : Math.floor((now - t0) / 350) % 4), x, yLabel, FOG, 1);
+		}
+		// the number: his yellow, printed a little off over her pink
+		const num = lastN + '%', nx = cx - Math.ceil(widthOf(num, BIG) / 2), ny = yNum - (now - hopAt < 70 ? 1 : 0);
+		write(g, num, nx + 2, ny + 2, HERS, BIG);
+		write(g, num, nx, ny, HIS, BIG);
+		// the line under it. A new one comes after one dark frame; the last one blinks three times.
+		const on = final ? reduce || e >= 400 || Math.floor(e / 80) % 2 === 0 : reduce || now - msgAt >= 90;
+		if (on) {
+			const lines = TEXT[wide ? 'wide' : 'tall'][final ? 3 : failed ? 0 : stage];
+			lines.forEach((t, i) => write(g, t, cx - Math.ceil(widthOf(t, 1) / 2), yMsg + i * 10, final ? LIME : failed ? HERS : SNOW, 1));
+		}
+		// a knock on the glass
+		let shake = 0;
+		for (let i = knocks.length - 1; i >= 0; i--) {
+			const q = knocks[i], f = Math.floor((now - q.t) / 80);
+			if (f > 3) { knocks.splice(i, 1); continue; }
+			if (f === 0 && !reduce) { shake = 1; }
+			const x = Math.max(1, Math.min(W - 18, q.x - 8)), y = Math.max(3, Math.min(H - 8, q.y - 12 - f));
+			write(g, 'TOC', x + 1, y + 1, NIGHT, 1);
+			write(g, 'TOC', x, y, q.c, 1);
+			g.fillStyle = CYAN;
+			if (f < 3) { g.fillRect(x - 2 - f, y - 1 - f, 1, 1); g.fillRect(x + 18 + f, y - 2 - f, 1, 1); g.fillRect(x + 19 + f, y + 6 + f, 1, 1); }
+		}
+		// the doors: the two halves slide apart and the game is behind them
+		ctx.clearRect(0, 0, W, H);
+		if (door > 0) {
+			ctx.drawImage(buf, 0, 0, cx, H, -door, 0, cx, H);
+			ctx.drawImage(buf, cx, 0, cx, H, cx + door, 0, cx, H);
+			ctx.fillStyle = FOG;
+			ctx.fillRect(cx - door - 1, 0, 1, H); ctx.fillRect(cx + door, 0, 1, H);
+		} else {
+			ctx.drawImage(buf, 0, shake);
+		}
+	}
+
+	function knock(e) {
+		if (done || e.target === $('retry')) { return; }
+		const r = sc.getBoundingClientRect();
+		if (knocks.length > 3) { knocks.shift(); }
+		knocks.push({ x: Math.round((e.clientX - r.left) / K), y: Math.round((e.clientY - r.top) / K), t: performance.now(), c: (knockN++) % 2 ? HERS : HIS });
+		look = -1;
+		if (failed) { requestAnimationFrame(fade); }
+	}
+	// After an error nothing else moves: a knock still has to fade out.
+	function fade(t) { if (done) { return; } draw(t); if (knocks.length) { requestAnimationFrame(fade); } }
+
+	// ---- The tab. Title and favicon tell the truth about the load, then step aside for the game.
+	const iconSvg = document.querySelector('link[rel=icon][type="image/svg+xml"]'), iconPng = document.querySelector('link[rel=icon][sizes]');
+	const theme = document.querySelector('meta[name=theme-color]');
+	const fav = document.createElement('canvas'); fav.width = fav.height = 64;
+	const fx = fav.getContext('2d');
+	fx.imageSmoothingEnabled = false;
+	const favImg = new Image(); favImg.src = iconSvg.getAttribute('href');
+	let side = 0, favN = -1, favAt = -1e9, gameTitle = document.title, expected = document.title, hidden = false;
+	function setIcon(href, type) {
+		const l = document.createElement('link');
+		l.rel = 'icon'; l.type = type; l.href = href;
+		iconRef.replaceWith(l);
+		iconRef = l;
+		if (iconPng.isConnected) { iconPng.remove(); }
+	}
+	let iconRef = iconSvg;
+	function restoreIcon() {
+		if (iconRef !== iconSvg) { iconRef.replaceWith(iconSvg); iconRef = iconSvg; }
+		if (!iconPng.isConnected) { iconSvg.after(iconPng); }
+	}
+	// The favicon's window, 16 by 16: his half fills from the left and hers from the right until they meet.
+	function loadIcon(p) {
+		const px = (x, y, w, h, c) => { fx.fillStyle = c; fx.fillRect(x * 4, y * 4, w * 4, h * 4); };
+		fx.clearRect(0, 0, 64, 64);
+		px(2, 0, 12, 16, NIGHT); px(0, 2, 16, 12, NIGHT); px(1, 1, 14, 14, NIGHT);
+		px(3, 2, 10, 12, NAVY); px(2, 3, 12, 10, NAVY);
+		const n = Math.round(Math.min(1, p) * 6);
+		if (n) { px(2, 3, n, 10, HIS); px(14 - n, 3, n, 10, HERS); }
+		px(3, 6, 10, 4, NIGHT); px(4, 7, 8, 2, SNOW);
+		try { setIcon(fav.toDataURL('image/png'), 'image/png'); } catch (e) { /* tainted canvas */ }
+	}
+	// The real favicon, her way round when she is the one speaking, or gray when the tab is out of sight.
+	function sideIcon(flip, gray) {
+		if (!favImg.complete || !favImg.naturalWidth) { return false; }
+		fx.clearRect(0, 0, 64, 64);
+		fx.save(); if (flip) { fx.translate(64, 0); fx.scale(-1, 1); }
+		fx.drawImage(favImg, 0, 0, 64, 64); fx.restore();
+		if (gray) {
+			const d = fx.getImageData(0, 0, 64, 64), p = d.data;
+			for (let i = 0; i < p.length; i += 4) { const y = (p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11) * 0.8; p[i] = p[i + 1] = p[i + 2] = y; }
+			fx.putImageData(d, 0, 0);
+		}
+		try { setIcon(fav.toDataURL('image/png'), 'image/png'); return true; } catch (e) { return false; }
+	}
+	function showIcon() {
+		if (!done) { return; }
+		if (!(hidden && sideIcon(side === 1, true)) && !(side === 1 && !hidden && sideIcon(true, false))) { restoreIcon(); }
+	}
+	function setTitle(t) { expected = t; if (document.title !== t) { document.title = t; } }
+	function showTitle() { setTitle(!done ? (lastN < 100 ? lastN + '% · Reconocer' : 'Reconocer') : hidden ? 'Fuera de servicio' : gameTitle); }
+	// The game sets its own title; while loading or hidden we keep ours and remember theirs.
+	new MutationObserver(() => {
+		const t = document.title;
+		if (t === expected) { return; }
+		gameTitle = t;
+		if (!done || hidden) { document.title = expected; } else { expected = t; }
+	}).observe(document.querySelector('title'), { childList: true, characterData: true, subtree: true });
+	document.addEventListener('visibilitychange', () => { hidden = document.hidden; showTitle(); showIcon(); });
+	window.reconocerSide = (n) => {
+		side = +n === 1 ? 1 : 0;
+		theme.setAttribute('content', '#14102A');
+		showIcon();
+	};
+
+	// ---- Progress. Bytes drive 0..92%, the game drives 92..99%, reconocerReady drives the last step.
+	window.reconocerProgress = (p) => { p = +p; if (p > game) { game = Math.min(1, p); } };
+	window.reconocerReady = () => { ready = true; };
+	function goal() {
+		const t = LOAD.wasm.t + LOAD.pck.t;
+		if (LOAD.seen && t > 0) { bytes = Math.max(bytes, Math.min(1, (LOAD.wasm.l + LOAD.pck.l) / t)); }
+		else { bytes = Math.max(bytes, fallback); }
+		if (!loaded) { return 0.92 * Math.min(bytes, 1); }
+		if (ready && started) { return 1; }
+		// Never look frozen while the engine boots: creep towards 98%, and let the game's own report pass it.
+		const creep = 0.06 * (1 - Math.exp(-(performance.now() - loadedAt) / 5000));
+		return Math.min(0.92 + Math.max(0.08 * game, creep), 0.99);
+	}
+	function leave() {
+		done = true;
+		ac.abort(); // drop every listener this page added
+		clearInterval(bgTimer);
+		shell.classList.add('leaving');
+		canvas.focus();
+		hidden = document.hidden;
+		showTitle(); showIcon();
+		setTimeout(() => shell.remove(), reduce ? 200 : 320);
+	}
+	function step(now) {
+		if (done || failed) { return; }
+		if (!last) { last = now; t0 = now; }
+		const ms = Math.min(100, now - last); last = now;
+		if (needLayout) { needLayout = false; layout(); }
+		target = Math.max(target, goal());
+		shown = target - shown < 4e-4 ? target : shown + (target - shown) * (1 - Math.exp(-ms / 55));
+		const complete = target >= 1 && shown >= 1;
+		const n = Math.max(lastN, complete ? 100 : Math.min(99, Math.floor(shown * 100 + 1e-6)));
+		if (n !== lastN) {
+			lastN = n; sign.setAttribute('aria-valuenow', n); showTitle();
+			// A number that changes faster than it can be read just changes; a slow one hops a pixel.
+			if (!reduce && now - numAt >= 150) { hopAt = now; }
+			numAt = now;
+		}
+		if (n !== favN && now - favAt >= 250) { favN = n; favAt = now; loadIcon(n / 100); }
+		// It jokes if it is slow.
+		const el = now - t0, want = el >= 25000 ? 2 : el >= 12000 && !reduce ? 1 : 0;
+		if (want !== stage && !final) { stage = want; msgAt = now; }
+		if (complete && !final) { final = true; finalAt = now; }
+		let f = 0;
+		if (final) {
+			const e = now - finalAt;
+			f = 1 + Math.min(6, Math.floor(e / 80));
+			if (!reduce && e >= LEAVE_AT) {
+				if (!door) { shell.classList.add('open'); }
+				const t = Math.min(1, (e - LEAVE_AT) / SWEEP);
+				door = Math.max(1, Math.round((1 - (1 - t) * (1 - t) * (1 - t)) * (cx + 1)));
+			}
+			if (e >= (reduce ? LEAVE_AT : LEAVE_AT + SWEEP + 40)) { draw(now); leave(); return; }
+		}
+		// Everything on screen, folded into one number: draw only when it changes.
+		let k = lastN;
+		[Math.round((cx - CAR_W - 3) * shown), reduce ? 0 : Math.floor(el / 350) % 4, now - hopAt < 70 ? 1 : 0, stage, now - msgAt >= 90 ? 1 : 0, f, door].forEach((v) => { k = (k * 31 + v) | 0; });
+		if (k !== look || knocks.length) { look = k; draw(now); }
+	}
+	let bgTimer = 0;
+
+	function fail(err) {
+		console.error(err);
+		failed = true;
+		clearInterval(bgTimer);
+		const msgText = err && err.missing
+			? 'Este navegador no puede ejecutar el juego. Falta: ' + err.missing.join(', ') + '. Probá con una versión actualizada de Chrome, Firefox, Safari o Edge, con WebGL 2 activado.'
+			: 'No se pudo cargar el juego. Revisá tu conexión y volvé a intentar.';
+		$('notice-text').textContent = msgText;
+		shell.classList.remove('leaving');
+		shell.classList.add('error');
+		shell.style.display = '';
+		setTitle('Reconocer'); restoreIcon();
+		layout();
+	}
+
+	const ac = new AbortController(), on = { signal: ac.signal };
+	addEventListener('contextmenu', (e) => e.preventDefault(), on);
+	['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => addEventListener(t, (e) => e.preventDefault(), on));
+	addEventListener('dblclick', (e) => e.preventDefault(), on);
+	// After a turn the browser reports the new size late: tell the engine now and again shortly after.
+	addEventListener('orientationchange', () => {
+		dispatchEvent(new Event('resize'));
+		setTimeout(() => { if (!done) { dispatchEvent(new Event('resize')); } }, 300);
+	}, on);
+	addEventListener('resize', () => { needLayout = true; if (failed && !done) { layout(); } }, on);
+	shell.addEventListener('pointerdown', knock, on);
+	$('retry').addEventListener('click', (e) => { e.stopPropagation(); location.reload(); });
+
+	showTitle();
+	layout();
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length) { fail({ missing }); return; }
+
+	const qa = new URLSearchParams(location.search).get('qa');
+	const engine = new Engine(Object.assign({}, GODOT_CONFIG, {
+		canvas,
+		// ?qa=--auto,--from=3 plays the game by itself, for testing.
+		args: ['--main-pack', pack].concat(GODOT_CONFIG.args || [], qa ? ['--'].concat(qa.split(',')) : []),
+		// Only used when the fetch wrapper saw no bytes (it counts both files itself).
+		onProgress: function (cur, total) { if (total > 0) { fallback = Math.max(fallback, Math.min(1, cur / total)); } },
+	}));
+	const frame = (t) => { if (done || failed) { return; } step(t); requestAnimationFrame(frame); };
+	requestAnimationFrame(frame);
+	// Hidden tabs get no animation frames; the title and the favicon still keep counting.
+	bgTimer = setInterval(() => { if (document.hidden) { step(performance.now()); } }, 250);
+
+	// The game starts by itself. The page keeps covering the canvas until the game reports ready.
+	Promise.all([engine.init(exe), engine.preloadFile(pack, pack)]).then(() => {
+		bytes = 1;
+		loaded = true;
+		loadedAt = performance.now();
+		return engine.start();
+	}).then(() => {
+		started = true;
+		setTimeout(() => { ready = true; }, 12000);
+	}).catch(fail);
+}());
+</script>
+</body>
+</html>
+

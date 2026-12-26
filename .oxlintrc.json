@@ -12,5 +12,11 @@
 		"eslint/no-underscore-dangle": ["warn", { "allow": ["__glpecileTheme"] }],
 		"unicorn/consistent-function-scoping": "off"
 	},
-	"ignorePatterns": ["dist", ".astro", ".wrangler", "node_modules"]
+	"ignorePatterns": [
+		"dist",
+		".astro",
+		".wrangler",
+		"node_modules",
+		"public/arcade/play"
+	]
 }

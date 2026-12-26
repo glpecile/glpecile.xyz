@@ -61,6 +61,21 @@ export type CvFile = {
 	heading: string;
 };
 
+export type ArcadeGame = {
+	/** Folder in public/arcade/play and suffix of the art in src/assets/arcade. */
+	slug: string;
+	title: string;
+	pitch: string;
+	made: string;
+	engine: string;
+	language: string;
+	controls: string;
+	/** Runs only in 16:9, so a tall screen shows it as a wide strip. */
+	wide?: true;
+	/** Needs keys: touch screens get the control panel. */
+	pad?: true;
+};
+
 type NavItem = {
 	title: string;
 	href: string;
@@ -87,6 +102,11 @@ const nav = [
 		title: "Work",
 		href: "/work",
 		shortcut: "w",
+	},
+	{
+		title: "Arcade",
+		href: "/arcade",
+		shortcut: "g",
 	},
 ] satisfies NavItem[];
 
@@ -310,6 +330,61 @@ export const siteConfig = {
 			],
 		},
 	] satisfies ProjectEntry[],
+	arcade: [
+		{
+			slug: "piopio",
+			title: "Piopio vs. las citas",
+			pitch:
+				"Seven dates in one week, and he would prefer not to. Shoot the word NO, or sit down, do nothing and win.",
+			made: "Dec 2026",
+			engine: "Phaser",
+			language: "Spanish",
+			controls: "keyboard, gamepad or touch",
+		},
+		{
+			slug: "reconocer",
+			title: "Reconocer",
+			pitch:
+				"Two broken-down trains, window to window. Time runs backwards for one of you. Talk through the fogged glass.",
+			made: "Dec 2026",
+			engine: "Godot",
+			language: "Spanish",
+			controls: "mouse or touch",
+		},
+		{
+			slug: "toast",
+			title: "Toast to the Past",
+			pitch:
+				"Send toast twenty minutes into the past, crash into strangers and reach Jon Hamm before Friday at nine.",
+			made: "Dec 2026",
+			engine: "Godot",
+			language: "English",
+			controls: "mouse, keyboard or touch",
+			wide: true,
+		},
+		{
+			slug: "seis",
+			title: "6°",
+			pitch:
+				"A book of six games, from 1952 to 2021. The last page goes down to a basement where Kevin Bacon waits.",
+			made: "Nov 2026",
+			engine: "Godot",
+			language: "Spanish",
+			controls: "keyboard and mouse, or touch",
+			wide: true,
+			pad: true,
+		},
+		{
+			slug: "escalera",
+			title: "Escalera",
+			pitch:
+				"Rock, paper, scissors on a staircase that remembers your life better than you do.",
+			made: "Oct 2026",
+			engine: "three.js",
+			language: "Spanish",
+			controls: "mouse, keyboard or touch",
+		},
+	] satisfies ArcadeGame[],
 	skills: [
 		{
 			category: "Frontend & UI",

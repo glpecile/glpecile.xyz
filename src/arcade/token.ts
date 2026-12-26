@@ -1,0 +1,2 @@
+/** The arcade token: a coin with Wiz's hat on it. */
+export const token = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="hsl(var(--card))" stroke="hsl(var(--foreground) / 0.35)"/><circle cx="12" cy="12" r="8.7" fill="none" stroke="hsl(var(--foreground) / 0.25)" stroke-width=".8" stroke-dasharray="1 1.28"/><path fill="hsl(var(--link))" d="M5.6 15.6q1.9-1 3.6-1.2l1.9-5.5q.6-1.7 2.3-1.3l2.9.8-2 .8 1.2 5.2q1.7.3 2.9 1.2-2.6 1.6-6.4 1.6t-6.4-1.6z"/></svg>`;

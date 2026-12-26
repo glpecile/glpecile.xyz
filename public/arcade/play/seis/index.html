@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<title>6°</title>
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: #f3e7cc; background: #080605; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+
+/* Loading page: a sheet of the book on the desk of the game, by candle light. The six chapter
+   watercolors paint themselves in as the download advances, a brush stroke is the bar, and
+   the count goes from 6 degrees to 0. */
+#status {
+	position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+	background:
+		radial-gradient(130% 110% at 24% 16%, transparent 0%, #0a0504cc 55%, #050302f2 100%),
+		linear-gradient(#1a0c0680, #1a0c0680),
+		#1c0d07 url(carga/wood.jpg) center / 760px;
+	font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+	transition: opacity .7s ease-out;
+}
+#status.done { opacity: 0; pointer-events: none; }
+#sheet {
+	width: min(700px, 90vw); padding: 38px 44px 30px; box-sizing: border-box; position: relative;
+	background: linear-gradient(#f3ebd8b0, #efe4cab0), #efe6d0 url(carga/paper.jpg) center / cover;
+	color: #2b1f14; border-radius: 3px; rotate: -1.2deg;
+	box-shadow: 0 1px 0 #fff8 inset, 0 0 70px #7a522a38 inset, 0 40px 70px -22px #000d, 0 3px 8px #0009;
+	text-align: center;
+}
+/* the fillet of a title page: one firm line and a faint one inside it */
+#sheet::before, #sheet::after { content: ""; position: absolute; pointer-events: none; }
+#sheet::before { inset: 12px; border: 1.5px solid #2b1f1466; }
+#sheet::after { inset: 17px; border: 1px solid #2b1f1430; }
+#row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+#row img {
+	width: 100%; aspect-ratio: 1; object-fit: cover;
+	opacity: 0; filter: blur(10px) saturate(.2); scale: .8; rotate: var(--r);
+	transition: opacity .9s ease-out, filter 1.4s ease-out, scale .9s cubic-bezier(.2, .9, .3, 1.2);
+}
+#row img.on { opacity: 1; filter: none; scale: 1; }
+/* always moving, whatever the download does: the pictures sway like wet paper on a line,
+   the brush keeps dabbing and the candle light breathes */
+#row span { display: block; mix-blend-mode: multiply; animation: sway 3.2s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.55s); transform-origin: 50% -30%; }
+@keyframes sway { from { rotate: -2.5deg; translate: 0 -1px; } to { rotate: 2.5deg; translate: 0 2px; } }
+#status::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+	background: radial-gradient(55% 55% at 20% 14%, #ffa2504d, #ff8a3a14 45%, transparent 72%); animation: candle 2.3s ease-in-out infinite alternate; }
+@keyframes candle { 0% { opacity: .55; } 35% { opacity: .9; } 60% { opacity: .65; } 100% { opacity: 1; } }
+#brush path { animation: dab .9s ease-in-out infinite alternate; transform-origin: 0 17px; }
+#count { font-size: 72px; font-weight: 700; line-height: 1; margin: 20px 0 2px; color: #174d23; font-variant-numeric: lining-nums; }
+#count small { display: block; font-size: 17px; font-weight: 400; font-style: italic; color: #6b5540; margin-top: 6px; }
+#bar { display: block; width: 100%; height: 34px; margin-top: 14px; overflow: visible; }
+#stroke { transition: width .5s ease-out; }
+#brush { transition: transform .5s ease-out; }
+#quip { min-height: 1.4em; margin: 8px 0 0; font-style: italic; font-size: 16px; color: #6b5540; transition: opacity .3s; }
+/* on a phone: the book needs a keyboard, and the page waits for a tap before it opens */
+#phone { display: none; margin: 14px 0 0; font-size: 16px; line-height: 1.35; color: #7a1f1f; }
+#phone b { display: block; font-size: 19px; margin-bottom: 2px; }
+.phone #phone { display: block; }
+/* a phone on its side is not tall enough for the sheet */
+@media (max-height: 480px) { #sheet { scale: .8; } }
+@media (max-height: 380px) { #sheet { scale: .66; } }
+#status-notice { display: none; margin-top: 12px; padding: 10px; border: 1px solid #9b3943; border-radius: 4px; color: #7a1f1f; font-size: 15px; }
+@keyframes dab { from { rotate: -5deg; translate: 0 1px; } to { rotate: 4deg; translate: 0 -3px; } }
+@media (prefers-reduced-motion: reduce) {
+	#row img, #stroke, #brush, #status { transition-duration: .01s; }
+	#row span, #brush path, #status::before { animation: none; }
+}
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<style>body{background:#080605}</style>
+</head>
+<body>
+<canvas id="canvas">Tu navegador no soporta canvas.</canvas>
+<noscript>Este juego necesita JavaScript.</noscript>
+
+<div id="status">
+	<div id="sheet">
+		<div id="row">
+			<span style="--i:0"><img src="carga/wc_oxo.jpg" alt="" style="--r:-3deg"></span><span style="--i:1"><img src="carga/wc_blocks.jpg" alt="" style="--r:2deg"></span>
+			<span style="--i:2"><img src="carga/wc_cards.jpg" alt="" style="--r:-1deg"></span><span style="--i:3"><img src="carga/wc_rhythm.jpg" alt="" style="--r:3deg"></span>
+			<span style="--i:4"><img src="carga/wc_pong.jpg" alt="" style="--r:-2deg"></span><span style="--i:5"><img src="carga/wc_words.jpg" alt="" style="--r:1deg"></span>
+		</div>
+		<div id="count" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span id="deg">6°</span><small id="sub">a seis grados de separación</small></div>
+		<svg id="bar" viewBox="0 0 600 34" preserveAspectRatio="none" aria-hidden="true">
+			<defs>
+				<filter id="wet" x="-5%" y="-60%" width="110%" height="220%">
+					<feTurbulence type="fractalNoise" baseFrequency=".02 .35" numOctaves="3" seed="6"/>
+					<feDisplacementMap in="SourceGraphic" scale="12"/>
+				</filter>
+				<linearGradient id="wash" x1="0" x2="1">
+					<stop offset="0" stop-color="#1f6a34"/><stop offset=".45" stop-color="#c9a24a"/>
+					<stop offset=".75" stop-color="#b8563a"/><stop offset="1" stop-color="#6b4a8c"/>
+				</linearGradient>
+				<clipPath id="clip"><rect id="stroke" x="0" y="-10" width="0" height="54"/></clipPath>
+			</defs>
+			<rect x="6" y="15" width="588" height="3" rx="1.5" fill="#2b1f14" opacity=".12"/>
+			<g clip-path="url(#clip)"><rect x="6" y="9" width="588" height="15" rx="7" fill="url(#wash)" opacity=".85" filter="url(#wet)"/></g>
+			<g id="brush"><path d="M0 17 l14 -5 l60 -9 l2 8 l-58 13 z" fill="#5a3b22"/><path d="M-8 17 q6 -8 22 -5 l4 9 q-14 6 -26 -4z" fill="#2b1f14"/></g>
+		</svg>
+		<p id="quip">mezclando acuarelas…</p>
+		<p id="phone"><b>Este libro se juega con teclado y mouse.</b>Abrilo en una computadora: en el teléfono hay capítulos que no se pueden jugar.</p>
+		<div id="status-notice"></div>
+	</div>
+</div>
+
+<script src="../godot/index.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":25965584,"../godot/index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+// Serve index.wasm from index.wasm.gz (about a quarter of the size). Falls back to the plain file.
+(function () {
+	const realFetch = window.fetch.bind(window);
+	window.fetch = function (input, init) {
+		const url = typeof input === 'string' ? input : (input && input.url) || String(input);
+		let path = url;
+		try { path = new URL(url, location.href).pathname; } catch (e) { /* keep url */ }
+		if (!/index\.wasm$/.test(path) || typeof DecompressionStream === 'undefined') { return realFetch(input, init); }
+		const plain = () => realFetch(input, init);
+		return realFetch(url.replace(/index\.wasm(?=[?#]|$)/, 'index.wasm.gz'), init).then(async (res) => {
+			if (!res.ok || !res.body) { return plain(); }
+			const reader = res.body.getReader();
+			const first = await reader.read();
+			const v = first.value;
+			const gz = !!v && v.length > 1 && v[0] === 0x1f && v[1] === 0x8b;
+			const wasm = !!v && v.length > 3 && v[0] === 0 && v[1] === 0x61 && v[2] === 0x73 && v[3] === 0x6d;
+			if (!gz && !wasm) { reader.cancel(); return plain(); }
+			// Some servers send .gz with Content-Encoding: gzip, so the browser already unpacked it (wasm magic).
+			const raw = new ReadableStream({
+				start(c) { if (v) { c.enqueue(v); } if (first.done) { c.close(); } },
+				pull(c) { return reader.read().then((r) => (r.done ? c.close() : c.enqueue(r.value))); },
+				cancel(r) { return reader.cancel(r); },
+			});
+			return new Response(gz ? raw.pipeThrough(new DecompressionStream('gzip')) : raw, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+		}).catch(plain);
+	};
+}());
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const $ = (id) => document.getElementById(id);
+	const status = $('status'), notice = $('status-notice');
+	const imgs = [...document.querySelectorAll('#row img')];
+	const NAMES = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis'];
+	const QUIPS = ['mezclando acuarelas…', 'calentando las válvulas del EDSAC…', 'soplando el cartucho…',
+		'barajando la carta ℵ…', 'afinando el ritmo…', 'inflando la pelotita…', 'eligiendo la palabra del día…',
+		'cosiendo el lomo…', 'encendiendo la vela…', 'despertando a Kevin…'];
+	let quip = 0;
+	const quips = setInterval(() => {
+		$('quip').style.opacity = 0;
+		setTimeout(() => { $('quip').textContent = QUIPS[++quip % QUIPS.length]; $('quip').style.opacity = 1; }, 300);
+	}, 2600);
+
+	// p: 0..1. One watercolor per sixth; the count is how many are still missing.
+	function paint(p) {
+		const left = 6 - Math.min(6, Math.floor(p * 6 + 0.001));
+		imgs.forEach((im, i) => im.classList.toggle('on', p * 6 > i + 0.15 || p >= 1));
+		$('deg').textContent = left + '°';
+		$('sub').textContent = left === 0 ? 'abriendo el libro…' : 'a ' + NAMES[left] + (left === 1 ? ' grado' : ' grados') + ' de separación';
+		$('stroke').setAttribute('width', 600 * p);
+		$('brush').style.transform = 'translateX(' + (6 + 588 * p) + 'px)';
+		$('count').setAttribute('aria-valuenow', Math.round(p * 100));
+	}
+	// The page never fills faster than one picture every 0.4 s, even when the files are
+	// already there: `shown` runs after `real`, and the game appears when it arrives.
+	let real = 0, shown = 0, ready = false, last = performance.now();
+	// a touch screen with no mouse: say so, and open only after a tap
+	const phone = false;
+	status.classList.toggle('phone', phone);
+	let go = !phone;
+	status.addEventListener('pointerdown', () => { go = go || (ready && shown >= 1); });
+	(function tick(now) {
+		// one long frame (the engine starting up blocks the page) must not jump the painting ahead
+		shown = Math.min(real, shown + Math.min(now - last, 50) / 2400);
+		last = now;
+		paint(shown);
+		if (ready && shown >= 1) {
+			clearInterval(quips);
+			if (go) {
+				status.classList.add('done');
+				setTimeout(() => status.remove(), 800);
+				return;
+			}
+			$('quip').textContent = 'tocá para abrirlo igual, con el teléfono de costado';
+			$('quip').style.opacity = 1;
+		}
+		requestAnimationFrame(tick);
+	}(last));
+
+	function fail(err) {
+		console.error(err);
+		clearInterval(quips);
+		$('quip').textContent = 'se corrió la tinta.';
+		notice.textContent = err instanceof Error ? err.message : (typeof err === 'string' ? err : 'Error desconocido.');
+		notice.style.display = 'block';
+	}
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length !== 0) {
+		fail('A este navegador le falta: ' + missing.join(', '));
+		return;
+	}
+	// when the server sends no sizes, creep forward so the page still fills
+	let fake = 0;
+	engine.startGame({
+		onProgress: function (current, total) {
+			if (current > 0 && total > 0) {
+				real = Math.min(1, current / total);
+			} else {
+				fake += (0.9 - fake) * 0.02;
+				real = fake;
+			}
+		},
+	}).then(() => { real = 1; ready = true; }, fail);
+}());
+</script>
+</body>
+</html>
+

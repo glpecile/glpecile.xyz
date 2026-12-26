@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Toast to the Past</title>
+<meta name="description" content="A time-travel visual novel set in Los Angeles. A dented toaster sends toast twenty minutes into the past. It is Tuesday, 08:12.">
+<meta name="theme-color" content="#0b0f14">
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<style>body{background:#08090a}</style>
+<script>
+// A 3x phone would render 2532x1170. Cap the ratio the engine sees at 2 on touch screens.
+if (matchMedia('(pointer:coarse)').matches) {
+	const real = Object.getOwnPropertyDescriptor(Window.prototype, 'devicePixelRatio') || Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+	const get = real && real.get ? () => real.get.call(window) : () => 1;
+	try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.min(2, get()) }); } catch (e) { /* keep the real value */ }
+}
+</script>
+<style>
+@font-face{font-family:"Clock";src:url(data:font/woff2;base64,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) format("woff2");font-weight:600;font-display:block}
+html,body,#canvas{margin:0;padding:0;border:0}
+html,body{height:100%;background:#0b0f14;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{position:fixed;inset:0;width:100%}
+@supports (height:100dvh){html,body{height:100dvh}}
+/* The engine sizes the canvas to the window (innerWidth/innerHeight follow the visible area) and keeps 16:9 inside it,
+   so the black bars centre the picture and cover the notch. */
+#canvas{display:block;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#canvas:focus{outline:none}
+#shell{--u:min(1vw,1.78vh);position:fixed;inset:0;height:100vh;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:#0b0f14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2.6);z-index:10;opacity:1;transition:opacity .6s ease;cursor:default}
+#shell.leaving{opacity:0;pointer-events:none}
+#logo{width:calc(var(--u)*44);height:auto;display:block}
+#toaster{width:calc(var(--u)*36);height:auto;display:block;overflow:visible}
+#meter{margin-top:calc(var(--u)*-1.6);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.6);font-family:"Clock","Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-variant-numeric:tabular-nums;color:#ece6da}
+#pct{font-size:calc(var(--u)*8);line-height:1;height:calc(var(--u)*8);min-width:4.2ch;text-align:center;transition:color .4s}
+#when{font-size:calc(var(--u)*2.8);line-height:1;height:calc(var(--u)*2.8);letter-spacing:.06em;color:#8e9aa6;opacity:0;transform:translateY(calc(var(--u)*.8));transition:opacity .4s .25s,transform .4s .25s}
+#shell.ready #pct{color:#f0a646}
+#shell.ready #when{opacity:1;transform:none}
+#shell.compiling #pct{animation:throb 1.1s ease-in-out infinite}
+@keyframes throb{50%{opacity:.45}}
+#notice{position:absolute;left:50%;bottom:calc(var(--u)*5);transform:translateX(-50%);width:min(calc(var(--u)*56),88vw);box-sizing:border-box;padding:calc(var(--u)*1.4) calc(var(--u)*2);border-radius:calc(var(--u)*1.2);background:#1a1216;color:#e8d8d4;font:400 max(14px,calc(var(--u)*1.5))/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;visibility:hidden;opacity:0;transition:opacity .3s}
+#notice button{margin-top:.8em;font:inherit;color:#0b0f14;background:#f0a646;border:0;border-radius:999px;padding:.5em 1.4em;cursor:pointer}
+#shell.error #notice{visibility:visible;opacity:1}
+#shell.error #meter{opacity:.25}
+#shell.error .glow{animation:none;opacity:.15}
+
+/* toaster parts */
+.glow{opacity:.3;animation:glow 3.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.85}}
+.shine{animation:shine 2.6s ease-in-out infinite}
+@keyframes shine{0%{transform:translateY(300px)}55%,100%{transform:translateY(60px)}}
+#shell.ready .shine{animation:none;opacity:0}
+#shell.ready .glow{animation:none;opacity:.9;transition:opacity .5s}
+.halo{opacity:0}
+#shell.compiling .halo{animation:halo 1.1s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.15}50%{opacity:.8}}
+#shell.stall #hop{animation:nudge 1.5s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(-2px)}}
+#lever{transition:transform .18s cubic-bezier(.3,1.5,.5,1);transform:translateY(34px)}
+#shell.ready #lever{transform:translateY(0)}
+#pop{transition:transform .42s cubic-bezier(.2,1.7,.4,1);transform:translateY(0)}
+#shell.ready #pop{transform:translateY(-20px)}
+#bob{animation:none}
+#shell.ready #bob{animation:bob 2.6s ease-in-out .5s infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+
+#rotate{position:fixed;inset:0;height:100vh;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:20;background:#0b0f14;display:none;align-items:center;justify-content:center}
+#rotate svg{width:96px;height:96px;animation:turn 2.4s ease-in-out infinite}
+@supports (height:100dvh){#shell,#rotate{height:100dvh}}
+@keyframes turn{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:900px){#rotate{display:flex}}
+
+@media (prefers-reduced-motion:reduce){
+.glow,.shine,#shell.ready #bob,#rotate svg,#shell.compiling #pct,#shell.stall #hop{animation:none}
+.shine{opacity:0}
+#shell.compiling .halo{animation:none;opacity:.6}
+#lever,#pop,#react,#shell,#pct,#when{transition-duration:.01s;transition-delay:0s}
+#shell{transition:opacity .2s}
+#shell.ready #pop{transform:translateY(-20px)}
+}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<noscript>This game needs JavaScript.</noscript>
+
+<div id="shell" role="img" aria-label="Toast to the Past">
+<svg id="logo" viewBox="0 0 1200 208" role="img" aria-label="Toast to the Past"><path fill="#ece6da" d="M932.4 197.8 927.3 169.7Q927.3 168.3 925.7 168.3H886.6Q885 168.3 885 169.7L879.9 197.8Q879.7 200.7 876.5 200.7H852.1Q850.2 200.7 849.4 199.8Q848.8 198.9 849.2 197.2L888.8 16.3Q889.3 13.4 892.3 13.4H920.6Q923.6 13.4 924.1 16.3L963.7 197.2V198.3Q963.7 200.7 960.8 200.7H935.9Q932.7 200.7 932.4 197.8ZM354 197.8 349 169.7Q349 168.3 347.4 168.3H308.3Q306.7 168.3 306.7 169.7L301.6 197.8Q301.3 200.7 298.1 200.7H273.8Q271.8 200.7 271.1 199.8Q270.4 198.9 270.8 197.2L310.4 16.3Q311 13.4 313.9 13.4H342.3Q345.2 13.4 345.7 16.3L385.4 197.2V198.3Q385.4 200.7 382.4 200.7H357.5Q354.3 200.7 354 197.8ZM848.9 68.2Q848.9 92.3 836.2 107Q823.5 121.8 802.6 121.8H779.9Q778.5 121.8 778.5 123.1V197.5Q778.5 198.8 777.6 199.8Q776.6 200.7 775.3 200.7H750.7Q749.4 200.7 748.4 199.8Q747.5 198.8 747.5 197.5V16.3Q747.5 15 748.4 14Q749.4 13.1 750.7 13.1H801Q815.2 13.1 826 20.1Q836.9 27 842.9 39.6Q848.9 52.2 848.9 68.2ZM396.6 154.4V147.5Q396.6 146.1 397.5 145.2Q398.5 144.2 399.8 144.2H424.2Q425.5 144.2 426.4 145.2Q427.4 146.1 427.4 147.5V152.8Q427.4 163.2 432.6 169.7Q437.8 176.1 446.1 176.1Q454.4 176.1 459.7 170.1Q465.1 164 465.1 154.1Q465.1 147.2 462.2 142.1Q459.2 137 453.9 132.5Q448.5 127.9 436.7 119.4Q423.4 109.7 415.2 102.2Q407 94.7 401.5 84.2Q396.1 73.6 396.1 59.7Q396.1 37.5 409.4 24.4Q422.8 11.2 444.8 11.2Q467 11.2 480.6 25Q494.3 38.8 494.3 61.5V68Q494.3 69.3 493.3 70.2Q492.4 71.2 491.1 71.2H467Q465.6 71.2 464.7 70.2Q463.8 69.3 463.8 68V61Q463.8 50.6 458.5 44.3Q453.3 38 444.8 38Q436.7 38 431.6 43.8Q426.6 49.5 426.6 59.7Q426.6 69.3 432.1 76Q437.5 82.7 453.6 94.5Q469.9 106.5 478.2 114.1Q486.5 121.8 491.1 130.9Q495.6 140 495.6 152.5Q495.6 175.3 482 189.1Q468.3 202.8 446.1 202.8Q423.9 202.8 410.2 189.5Q396.6 176.1 396.6 154.4ZM974.9 154.4V147.5Q974.9 146.1 975.9 145.2Q976.8 144.2 978.2 144.2H1002.5Q1003.8 144.2 1004.8 145.2Q1005.7 146.1 1005.7 147.5V152.8Q1005.7 163.2 1010.9 169.7Q1016.2 176.1 1024.5 176.1Q1032.7 176.1 1038.1 170.1Q1043.5 164 1043.5 154.1Q1043.5 147.2 1040.5 142.1Q1037.6 137 1032.2 132.5Q1026.9 127.9 1015.1 119.4Q1001.7 109.7 993.5 102.2Q985.4 94.7 979.9 84.2Q974.4 73.6 974.4 59.7Q974.4 37.5 987.8 24.4Q1001.2 11.2 1023.1 11.2Q1045.3 11.2 1059 25Q1072.6 38.8 1072.6 61.5V68Q1072.6 69.3 1071.7 70.2Q1070.7 71.2 1069.4 71.2H1045.3Q1044 71.2 1043 70.2Q1042.1 69.3 1042.1 68V61Q1042.1 50.6 1036.9 44.3Q1031.7 38 1023.1 38Q1015.1 38 1010 43.8Q1004.9 49.5 1004.9 59.7Q1004.9 69.3 1010.4 76Q1015.9 82.7 1031.9 94.5Q1048.3 106.5 1056.6 114.1Q1064.9 121.8 1069.4 130.9Q1074 140 1074 152.5Q1074 175.3 1060.3 189.1Q1046.7 202.8 1024.5 202.8Q1002.2 202.8 988.6 189.5Q974.9 176.1 974.9 154.4ZM1194.6 16.6V36.9Q1194.6 38.3 1193.7 39.2Q1192.8 40.1 1191.4 40.1H1157.5Q1156.1 40.1 1156.1 41.5V197.5Q1156.1 198.8 1155.2 199.8Q1154.2 200.7 1152.9 200.7H1128.3Q1126.9 200.7 1126 199.8Q1125.1 198.8 1125.1 197.5V41.5Q1125.1 40.1 1123.7 40.1H1091.6Q1090.3 40.1 1089.3 39.2Q1088.4 38.3 1088.4 36.9V16.6Q1088.4 15.3 1089.3 14.3Q1090.3 13.4 1091.6 13.4H1191.4Q1192.8 13.4 1193.7 14.3Q1194.6 15.3 1194.6 16.6ZM111.6 16.6V36.9Q111.6 38.3 110.7 39.2Q109.7 40.1 108.4 40.1H74.4Q73.1 40.1 73.1 41.5V197.5Q73.1 198.8 72.1 199.8Q71.2 200.7 69.8 200.7H45.2Q43.9 200.7 43 199.8Q42 198.8 42 197.5V41.5Q42 40.1 40.7 40.1H8.6Q7.2 40.1 6.3 39.2Q5.4 38.3 5.4 36.9V16.6Q5.4 15.3 6.3 14.3Q7.2 13.4 8.6 13.4H108.4Q109.7 13.4 110.7 14.3Q111.6 15.3 111.6 16.6ZM616.3 16.6V36.9Q616.3 38.3 615.4 39.2Q614.4 40.1 613.1 40.1H579.1Q577.8 40.1 577.8 41.5V197.5Q577.8 198.8 576.8 199.8Q575.9 200.7 574.6 200.7H549.9Q548.6 200.7 547.7 199.8Q546.7 198.8 546.7 197.5V41.5Q546.7 40.1 545.4 40.1H513.3Q511.9 40.1 511 39.2Q510.1 38.3 510.1 36.9V16.6Q510.1 15.3 511 14.3Q511.9 13.4 513.3 13.4H613.1Q614.4 13.4 615.4 14.3Q616.3 15.3 616.3 16.6ZM817.9 69Q817.9 55.7 811.8 47.8Q805.8 39.9 795.9 39.9H779.9Q778.5 39.9 778.5 41.2V96.1Q778.5 97.4 779.9 97.4H795.9Q805.8 97.4 811.8 89.8Q817.9 82.2 817.9 69ZM891.2 144H920.9Q921.8 144 922.1 143.5Q922.3 143.2 922.2 142.6L906.7 58.1Q906.4 57.3 905.9 57.3Q905.4 57.3 905.1 58.1L889.8 142.6Q889.7 143.2 890 143.5Q890.3 144 891.2 144ZM312.8 144H342.5Q343.4 144 343.8 143.5Q344 143.2 343.9 142.6L328.4 58.1Q328.1 57.3 327.6 57.3Q327 57.3 326.7 58.1L311.5 142.6Q311.4 143.2 311.6 143.5Q311.9 144 312.8 144ZM647.9 192.8Q647.2 193 646.2 192.4Q645.2 191.9 644.4 191.5Q643.2 190.3 642.6 189.4Q642.1 188.5 641.9 187.4Q641.7 186.2 641.7 184.6Q642 182.8 642.3 179.9Q642.7 176.9 643.3 173.5Q643.3 172.2 643.7 170.3Q644 168.5 644.4 166.8Q644.8 165 645 164.1Q645.4 161.4 645.8 158.8Q646.3 156.3 647 152.9Q647.7 149.6 648.7 144.5L650.9 134.4Q651.6 131.1 651.9 129.7Q652.3 128.2 652.4 127.3Q652.2 126.5 653.4 125.5Q654.5 124.5 655.4 124.4Q656.9 124.3 658.5 125.8Q660.1 127.2 661 129.4Q661.8 131.6 660.9 133.9Q659.7 138 658.7 142.9Q657.7 147.9 656.8 152.7Q655.9 157.6 654.8 161.8Q654.8 162.3 654.4 163.7Q654 165 653.7 165.9L653.1 167.6L652.8 168.4Q652.8 169.1 652.7 170.3Q652.5 171.5 652.3 172.4Q652.3 172.9 652.2 173.8Q652.1 174.7 652.1 175.6Q652.6 174.9 653.4 173.8Q654.2 172.8 655.5 171.2Q657 169.5 658.1 168.2Q659.2 167 660.4 166Q661.4 165 662.3 164.1L663.2 163.2Q663.4 162.8 663.6 162.4Q663.8 161.9 664.1 161.8Q664.3 161.5 664.8 161.1Q665.3 160.6 665.7 160.1Q666.6 159.4 667.6 158.8Q668.6 158.2 669.7 157.8Q670.9 157.5 671.9 157.3Q673.2 157.1 674.7 158Q676.2 158.8 677.7 160.4Q678.9 161.6 679.4 163.5Q680 165.3 680.2 168.4Q680.3 169.2 680.2 171.6Q680 174 680 175.2L679.5 179L680.4 178.8Q681.5 178.3 682.6 178.4L683.8 178.6Q684.4 178.8 684.9 179.2Q685.4 179.5 685.9 179.7Q686.6 180.4 686 182.2Q685.4 183.9 684.4 184.6Q682.1 186.7 680.2 187.4Q678.3 188.1 676 187.2Q673.8 186.1 672.9 184.3Q671.9 182.5 671.5 179.2Q671.3 174.5 671.1 172.4Q671 170.9 670.3 170.5Q670.1 170.4 669.8 170.5Q668.5 170.7 666.5 172.2Q664.5 173.7 662.1 176.2Q659.8 178.6 657.5 181.5Q655.3 184.3 653.6 187.1Q652.6 188.9 651.3 190.6Q650.1 192.4 647.9 192.8ZM667 117.4Q665.7 117.6 664.8 117.2Q663.9 116.8 662.6 116Q660.3 114.1 658.7 111.9Q657.2 109.6 657.3 107.8Q657.5 106.9 657.3 106.1L657.1 105.3Q656.6 104.9 656.7 104.7Q656.7 104.7 656.7 104.6Q656.9 104.5 657 104Q657.2 104 657.3 103.9Q657.6 103.6 657.3 102.8Q657 102 657.5 99Q658 96.1 659.2 93.3Q659.7 92.2 660.7 90.2Q661.8 88.3 663.1 86.4Q664.3 84.4 665.5 83.1Q667.8 80.5 669.9 78.9Q672 77.2 674.2 76.3Q676.5 75.4 679 75.1Q681.5 74.7 683.3 76.2Q685.9 76.9 687.1 78.6Q688.4 80.2 689.1 83.1Q689.9 86.2 689.6 90.9Q689.3 95.7 685.9 102.3Q683.8 106.5 681.5 109Q679.3 111.5 676.5 113.7Q674.4 115.5 671.9 116.2Q669.4 116.9 667 117.4ZM714.7 185.4Q711.8 187.6 708.2 188.4Q704.7 189.1 701.5 188.4Q698.2 187.6 696 185.4Q694.7 184.2 693.3 181.3Q692 178.4 691.9 173.1Q691.8 168.1 693.5 162.8Q695.2 157.5 698.2 153.2Q701.1 148.9 705.1 146.9Q706.5 146.2 708 145.7Q709.5 145.2 712 145.1Q714.5 145.1 716.6 145.7Q718.6 146.3 719.6 147.3Q721.5 148.7 722.3 150.2Q723 151.8 723.1 153.3Q723.1 156.7 721.1 161Q719.2 165.3 715 167.8Q713.3 168.8 710.9 169.4Q708.5 169.9 704.1 169.7Q701.5 169.5 700.9 170.7Q700.2 171.8 700.8 174.9Q701.3 176.8 702.1 178.1Q703 179.4 705 179.7Q707.5 179.8 708.5 179.3Q709.5 178.7 711 177.8Q711.8 177.1 712.5 176.4L713.9 174.9Q714.6 174.1 715.1 173.7Q715.6 173.2 716.1 173.1Q716.6 172.9 717.1 172.8Q718.3 172.7 719.5 173.8Q720.8 174.8 721.2 175.8Q721.3 176.6 720.5 178.3Q719.7 180 718.1 181.9Q716.6 183.8 714.7 185.4ZM616.8 201.4Q615.6 201.3 614.1 200.3Q612.5 199.3 611.2 197.9Q609.9 196.5 609.4 195.5Q609.4 195.3 609.1 195L608.8 194.7Q608.3 194.5 607.9 192Q607.5 189.5 607.4 186.4Q607.3 183.3 607.4 181.4Q607.7 179.6 608.4 176.6Q609 173.5 609.4 171.1L611.4 164.5L607 164Q606.3 163.9 605.7 163.3Q605.1 162.7 605.1 162.3Q605 161.4 605.7 159.7Q606.4 158 606.8 157.9Q607.4 158 608.8 157.8Q610.2 157.6 611.6 157.3Q613 157 613.3 156.8Q613.7 156.5 614 156.1Q614.4 155.7 614.5 154.9Q614.9 153.7 615.2 153Q615.6 152.3 616.1 150.9Q616.7 149.4 617 148.4Q617.3 147.4 618.2 145.5Q618.6 144.7 619.1 143.6Q619.6 142.4 620.4 141.5Q621.3 140.6 623.4 139.9Q625.5 139.2 627.3 140.4Q628.3 141.3 628.5 142.2Q628.8 143.2 628 144.8Q627.4 146.7 626.5 148.3Q625.6 149.9 624.9 151.8Q623.8 153.9 624.3 154.4Q624.4 154.5 624.6 154.6Q625.7 154.7 630.5 153.3Q633.5 152.3 635 153.3Q636.6 154.3 637.1 156.1Q637.7 158.6 637 159.2Q636.2 159.9 632.2 160.4Q629.7 161.2 627.9 161.5Q626.1 161.8 625.2 161.9Q623.9 162.2 623.4 162.3Q623 162.4 622.2 162.7Q621.4 163 621.1 163.6Q620.8 164.1 620.5 165Q620.1 165.5 619.5 167.4Q618.9 169.3 617.9 171.6Q617.1 176.3 616.7 180.5Q616.2 184.7 616 188.9Q616 190.9 616.6 191.7Q617.2 192.6 619.5 192.5Q620.7 192.4 622.9 191.9Q625.1 191.5 626.5 190.8Q627.6 190.1 628.8 189.4Q630 188.6 630.9 187.8Q631.8 187.2 632.7 186.5L633.6 185.7Q633.7 185.4 633.9 185.3Q634.4 185.2 635.1 185.8Q636.3 186.8 636.9 188Q637.1 189.2 636.8 191.1Q636.5 192.9 633.4 195.3Q629 198.9 624.3 200.2Q619.7 201.5 616.8 201.4ZM632.4 123.1Q631.2 123.1 629.6 122.1Q628.1 121 626.8 119.7Q625.4 118.3 625 117.3Q624.9 117.1 624.6 116.8L624.3 116.5Q623.9 116.2 623.5 113.8Q623 111.3 622.9 108.2Q622.8 105 623 103.2Q623.3 101.4 623.9 98.3Q624.6 95.3 625 92.8L627 86.3L622.6 85.7Q621.8 85.6 621.3 85Q620.7 84.5 620.6 84Q620.5 83.2 621.2 81.5Q622 79.7 622.4 79.7Q622.9 79.7 624.4 79.5Q625.8 79.3 627.2 79Q628.5 78.7 628.8 78.6Q629.2 78.3 629.6 77.9Q630 77.4 630.1 76.7Q630.4 75.4 630.8 74.7Q631.1 74 631.7 72.7Q632.2 71.2 632.6 70.2Q632.9 69.1 633.7 67.3Q634.2 66.5 634.6 65.3Q635.1 64.2 636 63.3Q636.8 62.3 638.9 61.6Q641.1 61 642.8 62.1Q643.8 63.1 644.1 64Q644.3 64.9 643.6 66.6Q643 68.5 642.1 70.1Q641.2 71.6 640.5 73.6Q639.4 75.7 639.8 76.2Q640 76.3 640.2 76.3Q641.3 76.5 646.1 75.1Q649.1 74.1 650.6 75.1Q652.1 76 652.6 77.8Q653.3 80.3 652.5 81Q651.7 81.6 647.7 82.2Q645.2 83 643.4 83.3Q641.6 83.6 640.8 83.7Q639.4 84 639 84.1Q638.6 84.1 637.8 84.4Q636.9 84.8 636.6 85.3Q636.3 85.8 636 86.7Q635.7 87.2 635.1 89.1Q634.5 91.1 633.5 93.4Q632.6 98 632.2 102.3Q631.8 106.5 631.6 110.6Q631.6 112.7 632.2 113.5Q632.8 114.3 635 114.2Q636.2 114.2 638.4 113.7Q640.6 113.2 642 112.6Q643.1 111.9 644.3 111.1Q645.5 110.4 646.5 109.6Q647.4 108.9 648.2 108.2L649.1 107.5Q649.3 107.2 649.5 107.1Q649.9 106.9 650.7 107.5Q651.8 108.5 652.4 109.7Q652.6 111 652.3 112.8Q652.1 114.7 648.9 117Q644.6 120.7 639.9 122Q635.2 123.3 632.4 123.1ZM676 103Q678.1 100.6 678.7 98Q679.4 95.5 680.1 92Q680.5 91.3 680.4 89.8Q680.4 88.3 680 86.9Q679.7 85.5 679.1 85.3Q678 84.7 677.1 85.2Q676.2 85.7 674.9 87Q672.1 90.1 669.8 93.9Q667.6 97.8 667.3 102.9Q667.3 105.6 668.4 106.8Q669.5 108 671.5 107.1Q673.5 106.2 676 103ZM710 161.9Q710.7 161.5 711.9 160.1Q713.2 158.8 714.2 157.3Q715.2 155.8 715.1 155Q714.9 153.9 713.2 153.2Q711.6 152.6 709.2 153.5Q708.4 153.8 707.4 154.9Q706.3 156.1 705.3 157.4Q704.4 158.8 703.7 160.1Q703 161.3 702.7 162Q703.2 162.4 704.6 162.6Q705.9 162.7 707.4 162.5Q708.9 162.3 710 161.9Z"/><path fill="#8a5a2b" d="M155.4 200.7Q133.2 200.7 133.2 175.3V103C120.6 93.3 119.2 52.2 131.8 28.8C142.9 9.3 170.7 5.4 191.6 5.4C202.7 5.4 215.8 6.5 227.2 10.4C228.3 11 229.5 11.5 230.7 11.7C231.6 12.1 232.5 12.5 233.4 12.9C234.3 22.1 242 29.3 251.4 29.3C251.5 29.3 251.6 29.3 251.7 29.3C252.3 30.4 252.8 31.5 253.3 32.6C251.3 35.4 250.1 38.8 250.1 42.5C250.1 49.1 253.9 54.9 259.6 57.6C261.7 77 258.2 96.7 250.1 103V175.3Q250.1 200.7 227.8 200.7Z"/><path fill="#f0a646" d="M161.6 188.9Q143.1 188.9 143.1 166.6V103C132.7 94.4 131.5 58.4 141.9 37.8C151.2 20.6 174.3 17.2 191.6 17.2C208.9 17.2 232 20.6 241.3 37.8C251.7 58.4 250.5 94.4 240.1 103V166.6Q240.1 188.9 221.6 188.9Z"/></svg>
+
+<svg id="toaster" viewBox="0 0 360 280" aria-hidden="true">
+<defs>
+<radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#62d2cf" stop-opacity=".9"/><stop offset="1" stop-color="#62d2cf" stop-opacity="0"/></radialGradient>
+<path id="sp" d="M183.2 416Q138.4 416 138.4 374.4V256C113.2 240 110.4 172.8 135.6 134.4C158 102.4 214 96 256 96C276.1 96 299.3 97.5 320.6 102.5C325.2 108 332.2 111.6 340 111.6C340.2 111.6 340.3 111.6 340.5 111.6C343.3 128.8 358.3 142 376.4 142C376.6 142 376.8 142 377 142C374.8 146.5 373.6 151.5 373.6 156.8C373.6 170.4 381.7 182.2 393.4 187.5C396.1 217.3 389 246.2 373.6 256V374.4Q373.6 416 328.8 416Z"/><path id="sc" d="M195.6 392.2Q158.4 392.2 158.4 356.8V256C137.5 242.4 135.2 185.2 156.1 152.5C174.7 125.2 221.1 119.8 256 119.8C290.9 119.8 337.3 125.2 355.9 152.5C376.8 185.2 374.5 242.4 353.6 256V356.8Q353.6 392.2 316.4 392.2Z"/>
+<clipPath id="bc"><use href="#sp"/></clipPath>
+<clipPath id="fl"><rect id="flr" x="0" y="300" width="600" height="400"/></clipPath>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="above"><rect x="0" y="-40" width="360" height="140"/></clipPath>
+</defs>
+<ellipse class="glow" cx="180" cy="116" rx="150" ry="46" fill="url(#gl)"/>
+<g clip-path="url(#above)"><g id="pop"><g id="bob"><g id="hop"><g id="react"><g id="rise" transform="translate(0 38)">
+<g transform="translate(180 62) scale(.42) translate(-254 -96)">
+<use class="halo" href="#sp" fill="none" stroke="#f0a646" stroke-width="44" stroke-linejoin="round" opacity="0"/>
+<use class="halo" href="#sp" fill="none" stroke="#ffd78a" stroke-width="18" stroke-linejoin="round" opacity="0"/>
+<use href="#sp" fill="#e2d0a8"/><use href="#sc" fill="#f8f0dc"/>
+<g clip-path="url(#fl)"><use href="#sp" fill="#8a5a2b"/><use href="#sc" fill="#f0a646"/></g>
+<g clip-path="url(#bc)"><rect id="line" x="100" y="300" width="320" height="16" fill="#6b3f14" opacity=".4"/><rect class="shine" x="100" y="0" width="310" height="70" fill="url(#sh)"/></g>
+</g></g></g></g></g></g></g>
+<rect x="40" y="248" width="34" height="14" rx="6" fill="#1b232d"/><rect x="286" y="248" width="34" height="14" rx="6" fill="#1b232d"/>
+<rect x="20" y="112" width="320" height="140" rx="38" fill="#8c98a4"/>
+<path d="M58 112H302Q340 112 340 150V170Q340 120 302 120H58Q20 120 20 170V150Q20 112 58 112Z" fill="#c9d3dc"/>
+<rect x="20" y="150" width="320" height="102" rx="0" fill="#a9b4bf"/>
+<rect x="20" y="210" width="320" height="42" rx="0" fill="#8c98a4"/>
+<path d="M20 210V214Q20 252 58 252H302Q340 252 340 214V210Z" fill="#8c98a4"/>
+<path d="M20 150V210H340V150Z" fill="#a9b4bf"/>
+<rect x="44" y="154" width="150" height="9" rx="4.5" fill="#d8e0e7" opacity=".7"/>
+<path d="M256 168Q276 176 286 196Q268 194 250 186Z" fill="#7b8793"/>
+<rect x="64" y="100" width="232" height="20" rx="10" fill="#10151b"/>
+<rect x="64" y="100" width="232" height="20" rx="10" class="glow" fill="#62d2cf" opacity=".5"/>
+<rect x="294" y="130" width="14" height="94" rx="7" fill="#7b8793"/>
+<g id="lever"><rect x="306" y="136" width="30" height="16" rx="8" fill="#10151b"/><rect x="310" y="139" width="22" height="5" rx="2.5" fill="#62d2cf" opacity=".6"/></g>
+</svg>
+
+<div id="meter" aria-hidden="true"><div id="pct">0%</div><div id="when">TUE 08:12</div></div>
+
+<div id="notice" role="alert"><div id="notice-text"></div><button type="button" id="retry">Reload</button></div>
+</div>
+
+<div id="rotate" role="img" aria-label="Rotate your phone to landscape"><svg viewBox="0 0 96 96" fill="none" stroke="#ece6da" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="10" width="40" height="76" rx="8"/><path d="M44 74H52" stroke="#62d2cf"/></svg></div>
+
+<script src="../godot/index.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":22903116,"../godot/index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+// Serve index.wasm from index.wasm.gz (about a quarter of the size). Falls back to the plain file.
+(function () {
+	const realFetch = window.fetch.bind(window);
+	window.fetch = function (input, init) {
+		const url = typeof input === 'string' ? input : (input && input.url) || String(input);
+		let path = url;
+		try { path = new URL(url, location.href).pathname; } catch (e) { /* keep url */ }
+		if (!/index\.wasm$/.test(path) || typeof DecompressionStream === 'undefined') { return realFetch(input, init); }
+		const plain = () => realFetch(input, init);
+		return realFetch(url.replace(/index\.wasm(?=[?#]|$)/, 'index.wasm.gz'), init).then(async (res) => {
+			if (!res.ok || !res.body) { return plain(); }
+			const reader = res.body.getReader();
+			const first = await reader.read();
+			const v = first.value;
+			const gz = !!v && v.length > 1 && v[0] === 0x1f && v[1] === 0x8b;
+			const wasm = !!v && v.length > 3 && v[0] === 0 && v[1] === 0x61 && v[2] === 0x73 && v[3] === 0x6d;
+			if (!gz && !wasm) { reader.cancel(); return plain(); }
+			// Some servers send .gz with Content-Encoding: gzip, so the browser already unpacked it (wasm magic).
+			const raw = new ReadableStream({
+				start(c) { if (v) { c.enqueue(v); } if (first.done) { c.close(); } },
+				pull(c) { return reader.read().then((r) => (r.done ? c.close() : c.enqueue(r.value))); },
+				cancel(r) { return reader.cancel(r); },
+			});
+			return new Response(gz ? raw.pipeThrough(new DecompressionStream('gzip')) : raw, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+		}).catch(plain);
+	};
+}());
+(function () {
+	const $ = (id) => document.getElementById(id);
+	const shell = $('shell');
+	const canvas = $('canvas');
+	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const exe = GODOT_CONFIG.executable;
+	const pack = GODOT_CONFIG.mainPack || exe + '.pck';
+
+	// The bread slice is the progress: it rises out of the slot and browns from the bottom up.
+	const rise = $('rise'), flr = $('flr'), line = $('line'), pctEl = $('pct');
+	let target = 0, shown = 0, loaded = false, ready = false, started = false, failed = false, lastMove = performance.now(), lastPct = -1;
+	function draw(p) {
+		// Slice top starts at the slot (y 100) and ends 84 units above it. Slice units are 1/.42 of scene units.
+		rise.setAttribute('transform', 'translate(0 ' + (38 - 84 * p).toFixed(2) + ')');
+		const y = (96 + (84 * p / 0.42) * (1 - p)).toFixed(1);
+		flr.setAttribute('y', y);
+		line.setAttribute('y', y);
+		const n = Math.min(target >= 1 && p >= 0.999 ? 100 : 99, Math.floor(p * 100 + 1e-6));
+		if (n !== lastPct) { lastPct = n; pctEl.textContent = n + '%'; }
+	}
+	draw(0);
+
+	function tick() {
+		if (failed || ready) { return; }
+		const before = shown;
+		shown += (target - shown) * 0.1;
+		if (target - shown < 0.002) { shown = target; }
+		if (shown !== before) { lastMove = performance.now(); }
+		draw(shown);
+		// Bytes are all here but the engine is still compiling: glow and pulse so it never looks stuck.
+		shell.classList.toggle('compiling', target >= 1 && shown >= 1 && !loaded);
+		shell.classList.toggle('stall', !loaded && target < 1 && performance.now() - lastMove > 1200);
+		if (loaded && shown >= 1) {
+			ready = true;
+			shell.classList.remove('compiling', 'stall');
+			shell.classList.add('ready');
+			setTimeout(start, 800);
+			return;
+		}
+		requestAnimationFrame(tick);
+	}
+
+	function fail(err) {
+		console.error(err);
+		failed = true;
+		const msg = err instanceof Error ? err.message : (typeof err === 'string' ? err : 'An unknown error occurred.');
+		$('notice-text').textContent = msg;
+		shell.classList.remove('ready', 'leaving');
+		shell.classList.add('error');
+		shell.style.display = '';
+	}
+	// Phones: no context menu, no gesture zoom, and fullscreen plus landscape lock on the first touch after the start.
+	addEventListener('contextmenu', (e) => e.preventDefault());
+	['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => addEventListener(t, (e) => e.preventDefault()));
+	addEventListener('dblclick', (e) => e.preventDefault());
+	const coarse = matchMedia('(pointer:coarse)').matches;
+	let fsTried = false;
+	addEventListener('pointerdown', () => {
+		if (!coarse || !started || fsTried) { return; }
+		fsTried = true;
+		try {
+			const el = document.documentElement;
+			const done = () => { try { const p = screen.orientation && screen.orientation.lock('landscape'); if (p && p.catch) { p.catch(() => {}); } } catch (e) { /* ignore */ } };
+			const r = el.requestFullscreen && el.requestFullscreen();
+			if (r && r.then) { r.then(done, () => {}); } else { done(); }
+		} catch (e) { /* iPhone or iframe: no fullscreen */ }
+	});
+	// After a turn the browser reports the new size late: tell the engine now and again shortly after.
+	addEventListener('orientationchange', () => {
+		dispatchEvent(new Event('resize'));
+		setTimeout(() => dispatchEvent(new Event('resize')), 300);
+	});
+	$('retry').addEventListener('click', (e) => { e.stopPropagation(); location.reload(); });
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length) {
+		fail('This browser cannot run the game. Missing: ' + missing.join(', ') + '. Try an up-to-date Chrome, Firefox, Safari or Edge with WebGL 2 turned on.');
+		return;
+	}
+
+	// The page knows best whether this is a phone: tell the game, so it can use bigger text and touch targets.
+	// ?compact=1 and ?touch=1 force it for testing.
+	function phoneArgs() {
+		const q = new URLSearchParams(location.search);
+		const coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+		const touch = coarse || q.has('touch');
+		const small = Math.min(window.innerWidth, window.innerHeight) < 560;
+		const flags = [];
+		if (touch) flags.push('--touch');
+		if ((touch && small) || q.has('compact')) flags.push('--compact');
+		return flags.length ? ['--'].concat(flags) : [];
+	}
+	const engine = new Engine(Object.assign({}, GODOT_CONFIG, {
+		args: ['--main-pack', pack].concat(GODOT_CONFIG.args || []).concat(phoneArgs()),
+		onProgress: function (cur, total) {
+			if (total > 0) { target = Math.max(target, Math.min(1, cur / total) * 0.97); }
+			else if (target < 0.9) { target += 0.002; }
+		},
+	}));
+	requestAnimationFrame(tick);
+
+	Promise.all([engine.init(exe), engine.preloadFile(pack, pack)]).then(() => {
+		loaded = true;
+		target = 1;
+	}, fail);
+
+	function start() {
+		if (!ready || started || failed) { return; }
+		started = true;
+		engine.start().then(() => {
+			canvas.focus();
+			shell.classList.add('leaving');
+			setTimeout(() => shell.remove(), 700);
+		}, fail);
+	}
+	// Any input during loading only unlocks audio in the browser. An input during the pop starts at once.
+	['pointerdown', 'keydown'].forEach((t) => addEventListener(t, (e) => {
+		if (t === 'keydown' && (e.repeat || e.ctrlKey || e.metaKey || e.altKey)) { return; }
+		start();
+	}));
+}());
+</script>
+</body>
+</html>
+

@@ -20,6 +20,8 @@ export interface Props {
 	previewPath?: string;
 	type?: MetaType;
 	publishedTime?: string;
+	/** Only the slot: no header, column or visible footer. */
+	bare?: boolean;
 }
 
 const {
@@ -29,6 +31,7 @@ const {
 	previewPath = "/preview",
 	type = "website",
 	publishedTime,
+	bare = false,
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
@@ -90,7 +93,10 @@ const jsonLd = {
 	<head>
 		<meta charset="UTF-8" />
 		<ClientRouter fallback="swap" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta
+			name="viewport"
+			content={`width=device-width, initial-scale=1${bare ? ", viewport-fit=cover" : ""}`}
+		/>
 		<meta name="generator" content={Astro.generator} />
 		<title>{pageTitle}</title>
 		<meta name="author" content={siteConfig.author} />
@@ -221,7 +227,9 @@ const jsonLd = {
 					"(prefers-reduced-motion: reduce)",
 				).matches;
 				const skipReveal =
-					prefersReducedMotion || root.dataset.shortcutNav === "true";
+					prefersReducedMotion ||
+					root.dataset.shortcutNav === "true" ||
+					window.frameElement !== null;
 
 				// Hide reveal targets before they paint. Skipping this leaves
 				// them fully visible for no-JS, reduced-motion, and shortcut nav.
@@ -232,40 +240,49 @@ const jsonLd = {
 		</script>
 	</head>
 	<body class="min-h-screen bg-background text-foreground antialiased">
-		<div class="mx-auto flex min-h-screen w-full max-w-[42rem] flex-col px-6 pt-6 pb-12 sm:pt-20">
-			<main class="flex flex-1 flex-col gap-14">
-				<header class="flex items-center justify-between gap-5">
-					<a
-						href="/"
-						class="group inline-flex w-fit items-center gap-3 no-underline"
-					>
-						<img
-							src={meAvatar}
-							alt="Portrait of Gian Luca Pecile"
-							width={28}
-							height={28}
-							loading="eager"
-							decoding="sync"
-							fetchpriority="high"
-							class="h-7 w-7 shrink-0 rounded-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-(--ease-reveal) motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-6"
-						/>
-						<span
-							class="font-mono text-lg font-bold tracking-tight"
-							data-scramble
-							data-text={siteConfig.shortName}
-						>
-							{siteConfig.shortName}
-						</span>
-					</a>
-
-					<SiteNav currentPath={currentPath} />
-				</header>
-
+		{bare ? (
+			<Fragment>
 				<slot />
-			</main>
+				<div hidden>
+					<SiteFooter />
+				</div>
+			</Fragment>
+		) : (
+			<div class="mx-auto flex min-h-screen w-full max-w-[42rem] flex-col px-6 pt-6 pb-12 sm:pt-20">
+				<main class="flex flex-1 flex-col gap-14">
+					<header class="flex items-center justify-between gap-5">
+						<a
+							href="/"
+							class="group inline-flex w-fit items-center gap-3 no-underline"
+						>
+							<img
+								src={meAvatar}
+								alt="Portrait of Gian Luca Pecile"
+								width={28}
+								height={28}
+								loading="eager"
+								decoding="sync"
+								fetchpriority="high"
+								class="h-7 w-7 shrink-0 rounded-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-(--ease-reveal) motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-6"
+							/>
+							<span
+								class="font-mono text-lg font-bold tracking-tight"
+								data-scramble
+								data-text={siteConfig.shortName}
+							>
+								{siteConfig.shortName}
+							</span>
+						</a>
 
-			<SiteFooter />
-		</div>
+						<SiteNav currentPath={currentPath} />
+					</header>
+
+					<slot />
+				</main>
+
+				<SiteFooter />
+			</div>
+		)}
 
 		<script is:inline data-shortcuts={JSON.stringify(shortcuts)}>
 			(() => {
@@ -542,7 +559,10 @@ const jsonLd = {
 					}, 16);
 				};
 
-				if (document.documentElement.dataset.shortcutNav !== "true") {
+				if (
+					document.documentElement.dataset.shortcutNav !== "true" &&
+					window.frameElement === null
+				) {
 					scramble();
 				}
 
@@ -572,6 +592,9 @@ const jsonLd = {
 				// Indices are set — release the animation.
 				root.dataset.revealGo = "";
 			})();
+		</script>
+		<script>
+			import "@/arcade/door";
 		</script>
 	</body>
 </html>
