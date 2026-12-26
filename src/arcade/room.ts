@@ -23,25 +23,24 @@ import {
 	ShaderMaterial,
 	SRGBColorSpace,
 	Texture,
+	UnsignedByteType,
 	Vector2,
 	Vector3,
 	WebGLRenderer,
 	WebGLRenderTarget,
 } from "three";
 
+import pixelifyUrl from "@/assets/fonts/pixelify-sans.woff2?url";
 import wizUrl from "@/assets/wiz.png?url";
 
 import { buildCabinet, type Cabinet, TOP } from "./cabinet";
 import { type Point, type Quad, quadMatrix } from "./quad";
 
-const urls = import.meta.glob<string>(
-	["../assets/arcade/*.{webp,png}", "!../assets/arcade/sign.webp"],
-	{
-		eager: true,
-		query: "?url",
-		import: "default",
-	},
-);
+const urls = import.meta.glob<string>("../assets/arcade/*.{webp,png}", {
+	eager: true,
+	query: "?url",
+	import: "default",
+});
 
 const images = new Map<string, HTMLImageElement>();
 let ready: Promise<void> | undefined;
@@ -57,19 +56,25 @@ async function loadImage(name: string, src: string) {
 	}
 }
 
+async function loadPixelify() {
+	try {
+		const face = new FontFace("Pixelify Sans", `url(${pixelifyUrl})`, {
+			weight: "400 700",
+		});
+		const loaded = await face.load();
+		document.fonts.add(loaded);
+	} catch {}
+}
+
 /** Fetches and decodes every picture in the room. Safe to call many times. */
 export function preload(): Promise<void> {
 	ready ??= (async () => {
 		await Promise.all([
 			loadImage("wiz", wizUrl),
-			...Object.entries(urls)
-
-				.map(([path, src]) =>
-					loadImage(path.replace(/^.*\/|\.\w+$/g, ""), src),
-				),
-			document.fonts
-				.load('700 48px "Pixelify Sans"', "INSERTE FICHA")
-				.catch(() => []),
+			...Object.entries(urls).map(([path, src]) =>
+				loadImage(path.replace(/^.*\/|\.\w+$/g, ""), src),
+			),
+			loadPixelify(),
 		]);
 	})();
 	return ready;
@@ -86,7 +91,7 @@ export type Room = ReturnType<typeof createRoom>;
 
 const SPACING = 1.62;
 const FOV = 46;
-/** Longest time in ms that the camera takes to reach a screen, on any device. */
+/** Max camera enter duration in ms. */
 const LIMIT = 1500;
 const HALF = Math.tan(((FOV / 2) * Math.PI) / 180);
 
@@ -105,7 +110,6 @@ function paintedTexture(
 	return texture;
 }
 
-// Bake the small metalwork once for all six cabinets and their reflections.
 const coinDoor = () =>
 	paintedTexture(256, 320, (ctx) => {
 		ctx.fillStyle = "#101218";
@@ -325,9 +329,11 @@ export function createRoom(
 		back + 0.02,
 	).rotation.z = -0.04;
 
+	const seasideMap = seaside();
+	textures.set("seaside", seasideMap);
 	const window = new Mesh(
 		new PlaneGeometry(1.9, 1.3),
-		new MeshBasicMaterial({ map: seaside(), fog: false }),
+		new MeshBasicMaterial({ map: seasideMap, fog: false }),
 	);
 	window.rotation.y = -Math.PI / 2;
 	add(window, last + 3.07, 1.95, 0.75);
@@ -438,8 +444,13 @@ export function createRoom(
 		done: () => void;
 	} | null = null;
 
+	const targetType =
+		renderer.extensions.has("EXT_color_buffer_half_float") ||
+		renderer.extensions.has("EXT_color_buffer_float")
+			? HalfFloatType
+			: UnsignedByteType;
 	const target = new WebGLRenderTarget(1, 1, {
-		type: HalfFloatType,
+		type: targetType,
 		minFilter: NearestFilter,
 		magFilter: NearestFilter,
 	});
@@ -528,18 +539,19 @@ export function createRoom(
 			? aim(new Vector3(-1.75, 1.62, 3.35), new Vector3(1.5, 1.28, 0))
 			: aim(new Vector3(x - 1.25, 1.56, 2.6), new Vector3(x + 0.12, 1.2, 0));
 	}
-	/** Fits a cabinet, from its buttons to its topper, in the clear part of a phone. */
 	function squeezed(x: number): Pose {
 		const { top, bottom } = clear();
 		const [low, high] = [0.8, 2.28];
-		const unit = Math.max((high - low) / (bottom - top), 1.12 / width);
+		const unit = Math.max(
+			(high - low) / Math.max(1, bottom - top),
+			1.12 / Math.max(1, width),
+		);
 		const distance = (height * unit) / (2 * HALF);
 		const from = new Vector3(x - distance * 0.3, 1.75, 0.3 + distance * 0.95);
 		const view = aim(from, new Vector3(x + 0.04, (low + high) / 2, 0.3));
 		view[4] -= Math.atan(((height / 2 - (top + bottom) / 2) * unit) / distance);
 		return view;
 	}
-	/** The camera pose that puts a screen exactly over its rectangle. */
 	function facing(index: number): Pose {
 		const { screen, group } = cabinets[index];
 		const rect = rects[index];
@@ -598,7 +610,7 @@ export function createRoom(
 			error = Math.max(error, Math.abs(pose[i] - goal[i]));
 		}
 		const free = inside === undefined ? 1 : 0;
-		const follow = 1 - Math.exp(-(inside ? 12 : 6) * dt);
+		const follow = 1 - Math.exp(-(inside !== undefined ? 12 : 6) * dt);
 		sway.x += (look.x * free - sway.x) * follow;
 		sway.y += (look.y * free - sway.y) * follow;
 		const settled =
@@ -677,7 +689,7 @@ export function createRoom(
 
 	function frame(now: number) {
 		raf = requestAnimationFrame(frame);
-		const dt = Math.min(0.12, (now - previous) / 1000);
+		const dt = Math.max(0, Math.min(0.12, (now - previous) / 1000));
 		previous = now;
 		clock += dt;
 		moveCamera(dt);
@@ -712,7 +724,6 @@ export function createRoom(
 		width = canvas.clientWidth;
 		height = canvas.clientHeight;
 		rects = slugs.map((_, index) => rectOf(index));
-		// Preserve a CSS pixel per sample on smaller screens and cap GPU work on large displays.
 		const pixel = Math.max(1, Math.sqrt((width * height) / 560000));
 		const [w, h] = [Math.ceil(width / pixel), Math.ceil(height / pixel)];
 		renderer.setSize(w, h, false);
@@ -761,9 +772,11 @@ export function createRoom(
 		return part ? Number(part.userData.index) : undefined;
 	}
 	let grip = 0;
+	let gripping = false;
 	const point = (event: PointerEvent) => {
 		if (still) return;
 		if (event.pointerType !== "mouse") {
+			if (!gripping) return;
 			look = { x: ((grip - event.clientX) / width) * 5, y: 0 };
 			return;
 		}
@@ -776,9 +789,13 @@ export function createRoom(
 	};
 	const hold = (event: PointerEvent) => {
 		grip = event.clientX;
+		if (event.pointerType !== "mouse") gripping = true;
 	};
 	const drop = (event: PointerEvent) => {
-		if (event.pointerType !== "mouse") look = { x: 0, y: 0 };
+		if (event.pointerType !== "mouse") {
+			gripping = false;
+			look = { x: 0, y: 0 };
+		}
 	};
 	const click = (event: MouseEvent) => {
 		const index = pick(event.clientX, event.clientY);
@@ -811,22 +828,33 @@ export function createRoom(
 			uniforms.power.value = still ? 1 : 0;
 		},
 		/** Walks to a cabinet. */
-		stand(index: number, slow = false) {
+		stand(index: number, slow = false, cut = false) {
 			if (index !== at) {
-				hop = still
-					? undefined
-					: {
-							from: wiz.position.x,
-							to: index * SPACING - 0.27,
-							at: clock,
-						};
-				if (still) wiz.position.x = index * SPACING - 0.27;
+				hop =
+					still || cut
+						? undefined
+						: {
+								from: wiz.position.x,
+								to: index * SPACING - 0.27,
+								at: clock,
+							};
+				if (still || cut) wiz.position.x = index * SPACING - 0.27;
 				onStep();
 			}
 			at = index;
 			inside = undefined;
 			landed = undefined;
-			go(standing(index), slow ? 3.6 : 10);
+			const next = standing(index);
+			go(next, slow ? 3.6 : 10);
+			if (cut) {
+				next.forEach((value, i) => {
+					pose[i] = value;
+					speed[i] = 0;
+				});
+				moveCamera(0);
+				animate(0);
+				draw();
+			}
 		},
 		/** Moves in until the screen covers its rectangle. */
 		enter(index: number, cut = false): Promise<void> {

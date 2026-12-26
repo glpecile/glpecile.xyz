@@ -19,6 +19,7 @@ export function wirePad(
 ) {
 	const active = new Set<number>();
 	const held = new Map<number, HTMLElement>();
+	let keyHeld: HTMLElement | undefined;
 
 	function send(type: "keydown" | "keyup", button: HTMLElement) {
 		const code = button.dataset.key;
@@ -40,6 +41,14 @@ export function wirePad(
 		const button = held.get(id);
 		if (!button) return;
 		held.delete(id);
+		if (keyHeld === button || [...held.values()].includes(button)) return;
+		delete button.dataset.down;
+		send("keyup", button);
+	}
+	function liftKey() {
+		const button = keyHeld;
+		if (!button) return;
+		keyHeld = undefined;
 		if ([...held.values()].includes(button)) return;
 		delete button.dataset.down;
 		send("keyup", button);
@@ -54,7 +63,7 @@ export function wirePad(
 		}
 		if (held.get(event.pointerId) === button) return;
 		lift(event.pointerId);
-		const fresh = ![...held.values()].includes(button);
+		const fresh = keyHeld !== button && ![...held.values()].includes(button);
 		held.set(event.pointerId, button);
 		if (!fresh) return;
 		button.dataset.down = "";
@@ -96,9 +105,38 @@ export function wirePad(
 			on,
 		);
 	pad.addEventListener("contextmenu", (event) => event.preventDefault(), on);
+	pad.addEventListener(
+		"keydown",
+		(event) => {
+			if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return;
+			const button =
+				event.target instanceof HTMLElement
+					? event.target.closest<HTMLElement>("[data-key]")
+					: null;
+			if (!button || !pad.contains(button)) return;
+			event.preventDefault();
+			if (keyHeld === button) return;
+			liftKey();
+			const fresh = ![...held.values()].includes(button);
+			keyHeld = button;
+			if (!fresh) return;
+			button.dataset.down = "";
+			send("keydown", button);
+		},
+		on,
+	);
+	pad.addEventListener(
+		"keyup",
+		(event) => {
+			if (event.key === "Enter" || event.key === " ") liftKey();
+		},
+		on,
+	);
+	pad.addEventListener("focusout", liftKey, on);
 
 	return () => {
 		active.clear();
+		liftKey();
 		[...held.keys()].forEach(lift);
 	};
 }

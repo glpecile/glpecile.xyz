@@ -6,7 +6,7 @@ import { createRoom, preload, type Rect, type Room } from "./room";
 import * as sound from "./sound";
 
 const HOLD = 700;
-/** Room for the leave button next to a game on a phone in landscape. */
+/** Landscape leave button gutter in px. */
 const GUTTER = 52;
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -42,6 +42,14 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const on = { signal };
 
+	let released = false;
+	const releaseDoor = () => {
+		if (released) return;
+		released = true;
+		door.release();
+	};
+	signal.addEventListener("abort", releaseDoor);
+
 	await preload();
 	if (signal.aborted) return;
 
@@ -49,15 +57,30 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	door.pull = false;
 	let at = Math.max(0, slugs.indexOf(location.hash.slice(1)));
 	let playing: { index: number; frame: HTMLIFrameElement } | undefined;
-	let pushed = false;
 	let swiped = false;
+	let holdTimer = 0;
+	let ignoreEsc = false;
+
+	const stopHold = () => {
+		clearTimeout(holdTimer);
+		holdTimer = 0;
+		delete leave.dataset.holding;
+	};
+	const startHold = () => {
+		if (root.dataset.state !== "playing" || holdTimer) return;
+		leave.dataset.holding = "";
+		holdTimer = window.setTimeout(() => {
+			stopHold();
+			ignoreEsc = true;
+			exitGame();
+		}, HOLD);
+	};
 
 	function rectOf(index: number): Rect {
 		const [w, h] = [stage.clientWidth, stage.clientHeight];
 		if (!index) return { x: 0, y: 0, w, h };
 		const { wide, keyed } = cards[index].dataset;
 		const side = touch && keyed !== undefined;
-		deck.toggleAttribute("data-keys", side);
 		if (h < 500) {
 			const left = bar.offsetLeft;
 			const right = w - left - bar.offsetWidth;
@@ -66,8 +89,12 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 			const edge = Math.max(inset, (w - (h * 16) / 9) / 2);
 			return { x: edge, y: 0, w: w - edge * 2, h };
 		}
+		const hadKeys = deck.hasAttribute("data-keys");
+		deck.toggleAttribute("data-keys", side);
+		const deckTop = deck.offsetTop;
+		deck.toggleAttribute("data-keys", hadKeys);
 		const edge = w < 640 ? 0 : 14;
-		const [fw, fh] = [w - edge * 2, deck.offsetTop - edge];
+		const [fw, fh] = [w - edge * 2, deckTop - edge];
 		const strip = (fw * 9) / 16;
 		if (wide === undefined || strip > fh * 0.8)
 			return { x: edge, y: edge, w: fw, h: fh };
@@ -94,10 +121,11 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		});
 	} catch {
 		root.dataset.state = "flat";
-		door.release();
+		releaseDoor();
 		return;
 	}
 	signal.addEventListener("abort", () => {
+		stopHold();
 		sound.hush();
 		room.dispose();
 		door.exit = undefined;
@@ -122,7 +150,6 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		if (!signal.aborted && homePath === door.from)
 			home.contentWindow?.scrollTo({ top: door.scroll, behavior: "instant" });
 	};
-	// The time limit bounds the transition, not the restoration of a late iframe.
 	async function prepareHome() {
 		await loaded(home);
 		if (signal.aborted) return;
@@ -132,7 +159,6 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	}
 	const homeReady = prepareHome();
 
-	// Keep the action and picker visible when text grows or safe areas shrink the room.
 	function fitTicket() {
 		delete block.dataset.compact;
 		delete block.dataset.short;
@@ -159,7 +185,6 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	}
 	function go(index: number, focus = true) {
 		const next = (index + slugs.length) % slugs.length;
-		// A new stand() would cancel the camera move that navigation is awaiting.
 		if (next === at || root.dataset.state !== "walking") return;
 		show(next);
 		if (focus) focusAction();
@@ -172,8 +197,7 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		else void start(at);
 	}
 	async function start(index: number) {
-		pushed = true;
-		await navigate(`#${slugs[index]}`);
+		await navigate(`#${slugs[index]}`, { state: { arcadeFromRoom: true } });
 		route();
 	}
 
@@ -188,32 +212,25 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	function watchEscape(frame: HTMLIFrameElement) {
 		const inner = frame.contentWindow;
 		if (!inner) return;
-		let timer = 0;
-		const stop = () => {
-			clearTimeout(timer);
-			timer = 0;
-			delete leave.dataset.holding;
-		};
 		inner.addEventListener(
 			"keydown",
 			(event) => {
-				if (!event.isTrusted || event.key !== "Escape" || timer) return;
-				leave.dataset.holding = "";
-				timer = window.setTimeout(() => {
-					stop();
-					exitGame();
-				}, HOLD);
+				if (!event.isTrusted || event.key !== "Escape") return;
+				startHold();
 			},
 			true,
 		);
 		inner.addEventListener(
 			"keyup",
 			(event) => {
-				if (event.key === "Escape") stop();
+				if (event.key === "Escape") {
+					ignoreEsc = false;
+					stopHold();
+				}
 			},
 			true,
 		);
-		inner.addEventListener("blur", stop);
+		inner.addEventListener("blur", stopHold);
 	}
 
 	function aimDeck(index: number) {
@@ -252,9 +269,11 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	function quit() {
 		if (!playing) return;
 		const { index, frame } = playing;
+		stopHold();
 		letGo();
 		playing = undefined;
 		delete frame.dataset.landed;
+		delete home.dataset.landed;
 		home.hidden = false;
 		root.dataset.state = "walking";
 		room.stand(index);
@@ -271,15 +290,28 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	}
 	function exitGame() {
 		if (root.dataset.state !== "playing") return;
-		if (pushed) history.back();
+		const state = history.state as { arcadeFromRoom?: boolean } | null;
+		if (state?.arcadeFromRoom) history.back();
 		else {
 			history.replaceState(history.state, "", "/arcade");
 			route();
 		}
-		pushed = false;
 	}
 
-	door.exit = async (path) => {
+	door.exit = async (path, navSignal) => {
+		const aborted = () => signal.aborted || navSignal.aborted;
+		const rollback = () => {
+			if (signal.aborted) return;
+			leaving = false;
+			delete home.dataset.landed;
+			if (!playing && root.dataset.state === "home") {
+				root.dataset.state = "walking";
+				room.stand(at);
+				sound.murmur();
+			}
+		};
+		if (aborted()) return;
+		navSignal.addEventListener("abort", rollback, { once: true });
 		leaving = true;
 		if (playing) quit();
 		sound.hush();
@@ -290,11 +322,13 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 			home.src = path;
 			await Promise.race([ready, wait(1500)]);
 		} else restoreHome();
-		if (signal.aborted) return;
+		if (aborted()) return;
 		show(0);
 		await room.enter(0);
+		if (aborted()) return;
 		home.dataset.landed = "";
 		await paints();
+		if (aborted()) delete home.dataset.landed;
 	};
 
 	addEventListener("popstate", route, on);
@@ -303,17 +337,37 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		letGo();
 		fitTicket();
 		room.resize();
-		if (playing) aimDeck(playing.index);
 	};
 	addEventListener("resize", fit, on);
-	addEventListener("blur", letGo, on);
+	addEventListener(
+		"blur",
+		() => {
+			ignoreEsc = false;
+			stopHold();
+			letGo();
+		},
+		on,
+	);
 	full.hidden = !document.fullscreenEnabled;
+	const syncFull = () => {
+		const active = Boolean(document.fullscreenElement);
+		full.setAttribute("aria-pressed", active ? "true" : "false");
+		full.setAttribute(
+			"aria-label",
+			active ? "Exit full screen" : "Full screen",
+		);
+	};
+	syncFull();
+	document.addEventListener("fullscreenchange", syncFull, on);
 	leave.addEventListener("click", exitGame, on);
 	full.addEventListener(
 		"click",
 		async () => {
-			if (document.fullscreenElement) await document.exitFullscreen();
-			else await document.documentElement.requestFullscreen?.();
+			try {
+				if (document.fullscreenElement) await document.exitFullscreen();
+				else await document.documentElement.requestFullscreen?.();
+			} catch {}
+			syncFull();
 			playing?.frame.focus({ preventScroll: true });
 		},
 		on,
@@ -327,7 +381,10 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	mute.addEventListener(
 		"click",
 		() => {
-			if (!sound.toggleMuted()) sound.murmur();
+			const off = sound.toggleMuted();
+			const wizMute = document.querySelector<HTMLButtonElement>("[data-sound]");
+			if (wizMute && wizMute.hasAttribute("data-off") !== off) wizMute.click();
+			if (!off) sound.murmur();
 			syncMute();
 		},
 		on,
@@ -349,11 +406,17 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		"keydown",
 		(event) => {
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
+			if (root.dataset.state === "playing") {
+				if (event.isTrusted && event.key === "Escape") startHold();
+				return;
+			}
 			if (root.dataset.state !== "walking") return;
 			if (event.key === "ArrowRight") go(at + 1);
 			else if (event.key === "ArrowLeft") go(at - 1);
-			else if (event.key === "Escape") go(0);
-			else if (event.key === "Enter" || event.key === " ") {
+			else if (event.key === "Escape") {
+				if (event.repeat || ignoreEsc) return;
+				go(0);
+			} else if (event.key === "Enter" || event.key === " ") {
 				if (event.repeat) {
 					event.preventDefault();
 					return;
@@ -370,13 +433,25 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		},
 		on,
 	);
+	document.addEventListener(
+		"keyup",
+		(event) => {
+			if (event.key === "Escape") {
+				ignoreEsc = false;
+				stopHold();
+			}
+		},
+		on,
+	);
 
 	let startX = 0;
+	let pressing = false;
 	const canvas = find("canvas");
 	canvas.addEventListener(
 		"pointerdown",
 		(event) => {
 			startX = event.clientX;
+			pressing = true;
 			swiped = false;
 		},
 		on,
@@ -384,10 +459,20 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	canvas.addEventListener(
 		"pointerup",
 		(event) => {
+			if (!pressing) return;
+			pressing = false;
 			const moved = event.clientX - startX;
 			swiped = Math.abs(moved) > 36;
 			if (swiped)
 				go(Math.min(slugs.length - 1, Math.max(0, at - Math.sign(moved))));
+		},
+		on,
+	);
+	canvas.addEventListener(
+		"pointercancel",
+		() => {
+			pressing = false;
+			swiped = false;
 		},
 		on,
 	);
@@ -419,14 +504,12 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		const ready = await Promise.race([homeReady, wait(1500)]);
 		if (signal.aborted || leaving) return;
 		if (!ready) {
-			// Skip the pullback rather than showing a blank page at full size.
 			delete home.dataset.landed;
-			room.stand(0);
-			room.resize();
+			room.stand(0, false, true);
 		}
 		await paints();
 		if (signal.aborted || leaving) return;
-		door.release();
+		releaseDoor();
 		if (ready) {
 			await paints();
 			if (signal.aborted || leaving) return;
@@ -438,7 +521,7 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		if (signal.aborted || leaving) return;
 		sound.murmur();
 	} else {
-		door.release();
+		releaseDoor();
 		room.stand(at);
 	}
 	if (root.dataset.state === "home" || !root.dataset.state)

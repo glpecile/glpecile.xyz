@@ -1,26 +1,42 @@
 const key = "tab-muted";
 
-const read = () => {
+const readStored = (): boolean | null => {
 	try {
 		return localStorage.getItem(key) !== null;
 	} catch {
-		return false;
+		return null;
 	}
 };
 
 let context: AudioContext | undefined;
-let muted = false;
+let muted = readStored() ?? false;
 let room: { gain: GainNode; timer: number } | undefined;
 
+export function isMuted() {
+	const stored = readStored();
+	if (stored !== null) muted = stored;
+	return muted;
+}
+
+async function resume(ctx: AudioContext) {
+	try {
+		await ctx.resume();
+	} catch {}
+}
+
 function audio() {
-	muted = read();
-	if (muted) return;
-	context ??= new AudioContext();
-	if (context.state === "suspended") void context.resume();
+	if (isMuted()) return;
+	if (!context) {
+		try {
+			context = new AudioContext();
+		} catch {
+			return;
+		}
+	}
+	if (context.state === "suspended") void resume(context);
 	return context;
 }
 
-// Effect levels target the loudest 100 ms of Wiz’s strong bubble cues (about -24 dBFS RMS).
 type Note = {
 	from: number;
 	to?: number;
@@ -49,15 +65,13 @@ function notes(list: Note[], out?: AudioNode) {
 	}
 }
 
-export const isMuted = read;
-
 export function toggleMuted() {
-	const next = !read();
+	const next = !isMuted();
+	muted = next;
 	try {
 		if (next) localStorage.setItem(key, "1");
 		else localStorage.removeItem(key);
 	} catch {}
-	muted = next;
 	if (next) hush();
 	return next;
 }
@@ -105,14 +119,15 @@ export function murmur() {
 	filter.connect(gain).connect(ctx.destination);
 	const phrase = () => {
 		if (!room) return;
-		if (!document.hidden) {
+		if (!document.hidden && ctx.state === "running") {
 			const pan = ctx.createStereoPanner();
 			pan.pan.value = Math.random() * 1.8 - 0.9;
 			pan.connect(filter);
 			const beat = 0.07 + Math.random() * 0.06;
+			const count = 3 + Math.floor(Math.random() * 5);
 			const root = Math.floor(Math.random() * 4);
 			notes(
-				Array.from({ length: 3 + Math.floor(Math.random() * 5) }, (_, i) => ({
+				Array.from({ length: count }, (_, i) => ({
 					from: scale[root + Math.floor(Math.random() * 5)],
 					at: i * beat,
 					length: beat * 1.2,
@@ -121,6 +136,10 @@ export function murmur() {
 				})),
 				pan,
 			);
+			const totalMs = Math.ceil(
+				((count - 1) * beat + beat * 1.2 + 0.08) * 1000,
+			);
+			window.setTimeout(() => pan.disconnect(), totalMs);
 		}
 		room.timer = window.setTimeout(phrase, 700 + Math.random() * 2400);
 	};

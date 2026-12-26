@@ -22,6 +22,7 @@ export interface Props {
 	publishedTime?: string;
 	/** Only the slot: no header, column or visible footer. */
 	bare?: boolean;
+	themeColor?: string;
 }
 
 const {
@@ -32,6 +33,7 @@ const {
 	type = "website",
 	publishedTime,
 	bare = false,
+	themeColor = siteConfig.themeColor,
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
@@ -51,6 +53,9 @@ const shortcuts = siteConfig.shortcuts.nav.map(({ href, shortcut }) => ({
 	href,
 	shortcut,
 }));
+const themeShortcuts = siteConfig.shortcuts.theme.map(({ shortcut }) =>
+	shortcut.toLowerCase(),
+);
 const personId = `${siteConfig.siteUrl}/#person`;
 const jsonLd = {
 	"@context": "https://schema.org",
@@ -104,7 +109,7 @@ const jsonLd = {
 		<meta name="keywords" content={siteConfig.keywords.join(", ")} />
 		<meta name="robots" content="index,follow" />
 		<meta name="category" content={siteConfig.category} />
-		<meta name="theme-color" content={siteConfig.themeColor} />
+		<meta name="theme-color" content={themeColor} />
 		<meta property="og:locale" content="en_US" />
 		<meta property="og:site_name" content={siteConfig.shortName} />
 		<meta property="og:type" content={type} />
@@ -284,13 +289,24 @@ const jsonLd = {
 			</div>
 		)}
 
-		<script is:inline data-shortcuts={JSON.stringify(shortcuts)}>
+		<script
+			is:inline
+			data-shortcuts={JSON.stringify(shortcuts)}
+			data-theme-shortcuts={JSON.stringify(themeShortcuts)}
+		>
 			(() => {
 				const currentScript = document.currentScript;
 				const shortcuts = JSON.parse(
 					currentScript instanceof HTMLScriptElement
 						? (currentScript.dataset.shortcuts ?? "[]")
 						: "[]",
+				);
+				const themeShortcuts = new Set(
+					JSON.parse(
+						currentScript instanceof HTMLScriptElement
+							? (currentScript.dataset.themeShortcuts ?? "[]")
+							: "[]",
+					),
 				);
 				const editableTags = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 				const normalize = (path) => path.replace(/\/+$/, "") || "/";
@@ -336,8 +352,26 @@ const jsonLd = {
 						if (value !== null) next.setAttribute(name, value);
 					}
 				});
+				window.addEventListener(
+					"keydown",
+					(event) => {
+						if (
+							!document.querySelector("[data-arcade]") ||
+							event.metaKey ||
+							event.ctrlKey ||
+							event.altKey
+						) {
+							return;
+						}
+						if (themeShortcuts.has(event.key.toLowerCase())) {
+							event.preventDefault();
+						}
+					},
+					true,
+				);
 				const onShortcut = (event) => {
 					if (
+						document.querySelector("[data-arcade]") ||
 						event.defaultPrevented ||
 						event.repeat ||
 						event.metaKey ||

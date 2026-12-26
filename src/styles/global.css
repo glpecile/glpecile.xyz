@@ -900,10 +900,6 @@
 	view-transition-name: none !important;
 }
 
-/*
-	Going in or out of /arcade (src/arcade/door.ts): the old page stays as a
-	still picture until door.release() skips the transition.
-*/
 :root[data-door] {
 	view-transition-name: root !important;
 }

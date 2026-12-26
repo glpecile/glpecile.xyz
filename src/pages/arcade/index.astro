@@ -39,6 +39,7 @@ const description =
 	description={description}
 	path="/arcade"
 	previewPath="/images/arcade.png"
+	themeColor="#101321"
 	bare
 >
 	<div data-arcade class="arcade fixed inset-0 overflow-clip select-none">
@@ -53,215 +54,224 @@ const description =
 			role="status"
 			class="loading pointer-events-none absolute inset-0 grid place-content-center"
 		>
-			loading the arcade…
+			<span>loading the arcade…</span>
 		</p>
 
-		<main class="hud pointer-events-none absolute inset-0">
-			<h1 class="sr-only">Arcade</h1>
+		<main class="contents">
+			<div class="hud pointer-events-none absolute inset-0">
+				<h1 class="sr-only">Arcade</h1>
 
-			<div data-bar class="bar absolute flex items-start justify-between">
-				<a data-back href="/" class="key pointer-events-auto">
-					<svg viewBox="0 0 9 9" aria-hidden="true" class="pixel">
-						<path d="M4 1h1v2h3v3H5v2H4V7H3V6H2V5H1V4h1V3h1V2h1z"></path>
-					</svg>
-					back to site
-				</a>
-				<button
-					data-mute
-					type="button"
-					class="key square pointer-events-auto"
-					aria-label="Turn sound off"
+				<div data-bar class="bar absolute flex items-start justify-between">
+					<a data-back href="/" class="key pointer-events-auto">
+						<svg viewBox="0 0 9 9" aria-hidden="true" class="pixel">
+							<path d="M4 1h1v2h3v3H5v2H4V7H3V6H2V5H1V4h1V3h1V2h1z"></path>
+						</svg>
+						back to site
+					</a>
+					<button
+						data-mute
+						type="button"
+						class="key square pointer-events-auto"
+						aria-label="Turn sound off"
+					>
+						<Icon name="sound" />
+						<Icon name="muted" />
+					</button>
+				</div>
+
+				<div
+					data-block
+					class="block-end pointer-events-auto absolute flex flex-col"
 				>
-					<Icon name="sound" />
-					<Icon name="muted" />
-				</button>
+					<div
+						aria-live="polite"
+						data-details
+						class="overflow-y-auto overscroll-contain"
+					>
+						<div data-card="site" data-name="glpecile" class="ticket">
+							<p>
+								The blue machine runs this site. The other five run games I made
+								for IATON, a hackathon with friends.
+							</p>
+							<div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+								<button
+									type="button"
+									class="press pointer-events-auto"
+									data-browse
+								>
+									browse games →
+								</button>
+								<span class="facts hidden pointer-fine:inline">
+									<kbd>←</kbd> <kbd>→</kbd> to walk
+								</span>
+								<span class="facts pointer-fine:hidden">swipe to walk</span>
+							</div>
+						</div>
+						{games.map((game) => (
+							<article
+								data-card={game.slug}
+								data-name={game.title}
+								data-wide={game.wide && ""}
+								data-keyed={game.pad && ""}
+								class="ticket"
+								hidden
+							>
+								<h2>{game.title}</h2>
+								<p>{game.pitch}</p>
+								<p class="facts mt-2">
+									{game.made} · {game.engine} · {game.language}
+								</p>
+								<div class="actions mt-3 flex items-center gap-3">
+									<button
+										type="button"
+										class="press pointer-events-auto shrink-0"
+										data-play
+									>
+										<span class="slot" aria-hidden="true">
+											<span class="coin" set:html={token} />
+										</span>
+										insert token
+										<kbd class="hidden pointer-fine:inline" aria-hidden="true">
+											⏎
+										</kbd>
+									</button>
+									<span class="facts min-w-0 text-balance">
+										{game.controls}
+									</span>
+								</div>
+							</article>
+						))}
+					</div>
+
+					<nav aria-label="Machines" class="shrink-0">
+						<ol class="flex gap-[4px]">
+							{machines.map((machine) => (
+								<li class="min-w-0 flex-1">
+									<button
+										type="button"
+										data-pick
+										class="pick"
+										aria-label={machine.title}
+										title={machine.title}
+									>
+										<Image
+											src={pictureOf(sides, machine.slug)}
+											alt=""
+											width={128}
+											height={192}
+											loading="eager"
+										/>
+									</button>
+								</li>
+							))}
+						</ol>
+					</nav>
+				</div>
 			</div>
 
 			<div
-				data-block
-				class="block-end pointer-events-auto absolute flex flex-col"
+				data-deck
+				class="deck absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-3 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4"
 			>
-				<div
-					aria-live="polite"
-					data-details
-					class="overflow-y-auto overscroll-contain"
-				>
-					<div data-card="site" data-name="glpecile" class="ticket">
-						<p>
-							The blue machine runs this site. The other five run games I made
-							for IATON, a hackathon with friends.
-						</p>
-						<div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-							<button
-								type="button"
-								class="press pointer-events-auto"
-								data-browse
-							>
-								browse games →
+				<div data-pad class="pad">
+					<div class="cross">
+						{(
+							[
+								["ArrowUp", "Up", "0deg"],
+								["ArrowLeft", "Left", "-90deg"],
+								["ArrowRight", "Right", "90deg"],
+								["ArrowDown", "Down", "180deg"],
+							] as const
+						).map(([key, name, turn]) => (
+							<button type="button" data-key={key} aria-label={name}>
+								<svg
+									viewBox="0 0 9 9"
+									aria-hidden="true"
+									class="pixel"
+									style={`rotate: ${turn}`}
+								>
+									<path d="M4 2h1v1h1v1h1v1h1v2H1V5h1V4h1V3h1z" />
+								</svg>
 							</button>
-							<span class="facts hidden pointer-fine:inline">
-								<kbd>←</kbd> <kbd>→</kbd> to walk
-							</span>
-							<span class="facts pointer-fine:hidden">swipe to walk</span>
-						</div>
-					</div>
-					{games.map((game) => (
-						<article
-							data-card={game.slug}
-							data-name={game.title}
-							data-wide={game.wide && ""}
-							data-keyed={game.pad && ""}
-							class="ticket"
-							hidden
-						>
-							<h2>{game.title}</h2>
-							<p>{game.pitch}</p>
-							<p class="facts mt-2">
-								{game.made} · {game.engine} · {game.language}
-							</p>
-							<div class="actions mt-3 flex items-center gap-3">
-								<button
-									type="button"
-									class="press pointer-events-auto shrink-0"
-									data-play
-								>
-									<span class="slot" aria-hidden="true">
-										<span class="coin" set:html={token} />
-									</span>
-									insert token
-									<kbd class="hidden pointer-fine:inline" aria-hidden="true">
-										⏎
-									</kbd>
-								</button>
-								<span class="facts text-balance">{game.controls}</span>
-							</div>
-						</article>
-					))}
-				</div>
-
-				<nav aria-label="Machines" class="shrink-0">
-					<ol class="flex gap-[4px]">
-						{machines.map((machine) => (
-							<li class="min-w-0 flex-1">
-								<button
-									type="button"
-									data-pick
-									class="pick"
-									aria-label={machine.title}
-									title={machine.title}
-								>
-									<Image
-										src={pictureOf(sides, machine.slug)}
-										alt=""
-										width={128}
-										height={192}
-										loading="eager"
-									/>
-								</button>
-							</li>
 						))}
-					</ol>
-				</nav>
+					</div>
+					<button type="button" data-key="Escape" class="small">
+						pause
+					</button>
+					<div class="caps">
+						<button type="button" data-key="KeyX" aria-label="B">
+							B
+						</button>
+						<button type="button" data-key="Space" aria-label="A">
+							A
+						</button>
+					</div>
+				</div>
+				<button
+					data-leave
+					type="button"
+					class="key hold"
+					aria-label="Leave the machine"
+				>
+					<svg viewBox="0 0 9 9" aria-hidden="true" class="pixel">
+						<path d="M4 1h1v2h3v3H5v2H4V7H3V6H2V5H1V4h1V3h1V2h1z"></path>
+					</svg>
+					<span class="label">leave the machine</span>
+				</button>
+				<span class="facts label hidden pointer-fine:inline">
+					or hold <kbd>esc</kbd>
+				</span>
+				<span class="turn facts">turn your phone for a bigger screen</span>
+				<span
+					data-playing
+					class="label min-w-0 flex-1 truncate text-right font-bold"
+				></span>
+				<button
+					data-full
+					type="button"
+					class="key square label"
+					aria-label="Full screen"
+					aria-pressed="false"
+				>
+					<svg viewBox="0 0 9 9" aria-hidden="true" class="pixel">
+						<path d="M1 1h3v1H2v2H1zM5 1h3v3H7V2H5zM1 5h1v2h2v1H1zM7 5h1v3H5V7h2z"></path>
+					</svg>
+					<svg viewBox="0 0 9 9" aria-hidden="true" class="pixel">
+						<path d="M3 1h1v3H1V3h2zM5 1h1v2h2v1H5zM1 5h3v3H3V6H1zM5 5h3v1H6v2H5z"></path>
+					</svg>
+				</button>
+			</div>
+
+			<div class="flat absolute inset-0 overflow-y-auto select-text">
+				<h1 class="mb-1 text-3xl">arcade</h1>
+				<p class="mb-6 max-w-prose">
+					This browser can’t draw the room. Pick a game below to open it
+					directly.{" "}
+					<a href="/" class="underline">
+						Back to the site.
+					</a>
+				</p>
+				<ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+					{games.map((game) => (
+						<li class="min-w-0">
+							<a
+								href={`/arcade/play/${game.slug}/index.html`}
+								data-astro-reload
+								class="block"
+							>
+								<Image
+									src={pictureOf(covers, game.slug)}
+									alt=""
+									class="mb-2 w-full"
+								/>
+								<strong class="block text-xl">{game.title}</strong>
+								<span class="block">{game.pitch}</span>
+							</a>
+						</li>
+					))}
+				</ul>
 			</div>
 		</main>
-
-		<div
-			data-deck
-			class="deck absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-3 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4"
-		>
-			<div data-pad class="pad">
-				<div class="cross">
-					{(
-						[
-							["ArrowUp", "Up", "0deg"],
-							["ArrowLeft", "Left", "-90deg"],
-							["ArrowRight", "Right", "90deg"],
-							["ArrowDown", "Down", "180deg"],
-						] as const
-					).map(([key, name, turn]) => (
-						<button type="button" data-key={key} aria-label={name}>
-							<svg
-								viewBox="0 0 9 9"
-								aria-hidden="true"
-								class="pixel"
-								style={`rotate: ${turn}`}
-							>
-								<path d="M4 2h1v1h1v1h1v1h1v2H1V5h1V4h1V3h1z" />
-							</svg>
-						</button>
-					))}
-				</div>
-				<button type="button" data-key="Escape" class="small">
-					pause
-				</button>
-				<div class="caps">
-					<button type="button" data-key="KeyX" aria-label="B">
-						B
-					</button>
-					<button type="button" data-key="Space" aria-label="A">
-						A
-					</button>
-				</div>
-			</div>
-			<button
-				data-leave
-				type="button"
-				class="key hold"
-				aria-label="Leave the machine"
-			>
-				<svg viewBox="0 0 9 9" aria-hidden="true" class="pixel">
-					<path d="M4 1h1v2h3v3H5v2H4V7H3V6H2V5H1V4h1V3h1V2h1z"></path>
-				</svg>
-				<span class="label">leave the machine</span>
-			</button>
-			<span class="facts label hidden pointer-fine:inline">
-				or hold <kbd>esc</kbd>
-			</span>
-			<span class="turn facts">turn your phone for a bigger screen</span>
-			<span
-				data-playing
-				class="label min-w-0 flex-1 truncate text-right font-bold"
-			></span>
-			<button
-				data-full
-				type="button"
-				class="key square label"
-				aria-label="Full screen"
-			>
-				<svg viewBox="0 0 9 9" aria-hidden="true" class="pixel">
-					<path d="M1 1h3v1H2v2H1zM5 1h3v3H7V2H5zM1 5h1v2h2v1H1zM7 5h1v3H5V7h2z"></path>
-				</svg>
-			</button>
-		</div>
-
-		<div class="flat absolute inset-0 overflow-y-auto p-6">
-			<h2 class="mb-1 text-3xl">arcade</h2>
-			<p class="mb-6 max-w-prose">
-				This browser can’t draw the room. Pick a game below to open it directly.{" "}
-				<a href="/" class="underline">
-					Back to the site.
-				</a>
-			</p>
-			<ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-				{games.map((game) => (
-					<li>
-						<a
-							href={`/arcade/play/${game.slug}/index.html`}
-							data-astro-reload
-							class="block"
-						>
-							<Image
-								src={pictureOf(covers, game.slug)}
-								alt=""
-								class="mb-2 w-full"
-							/>
-							<strong class="text-xl">{game.title}</strong>
-							<span class="block">{game.pitch}</span>
-						</a>
-					</li>
-				))}
-			</ul>
-		</div>
 		<noscript>
 			<style is:inline>
 				.arcade .flat {
@@ -282,13 +292,6 @@ const description =
 </script>
 
 <style>
-	@font-face {
-		font-family: "Pixelify Sans";
-		src: url("../../assets/fonts/pixelify-sans.woff2") format("woff2");
-		font-weight: 400 700;
-		font-display: swap;
-	}
-
 	.arcade {
 		--paper: #f4f6fc;
 		--night: #171b25;
@@ -383,12 +386,23 @@ const description =
 		color: var(--blue);
 		font-size: 1.25rem;
 		font-weight: 700;
-		opacity: 0;
+		opacity: 1;
+		visibility: visible;
 		z-index: 2;
+		transition:
+			opacity 160ms var(--ease-reveal),
+			visibility 0s;
 	}
 
-	.arcade:not([data-state]) .loading {
-		animation: arrive 200ms 400ms forwards;
+	.loading span {
+		opacity: 0;
+		animation: arrive 200ms 400ms var(--ease-reveal) forwards;
+	}
+
+	.arcade[data-state] .loading {
+		opacity: 0;
+		visibility: hidden;
+		transition-delay: 0s, 160ms;
 	}
 
 	@keyframes arrive {
@@ -401,8 +415,8 @@ const description =
 	.deck {
 		z-index: 3;
 		transition:
-			opacity 260ms ease,
-			translate 320ms var(--ease-reveal),
+			opacity 220ms ease,
+			translate 240ms var(--ease-reveal),
 			visibility 0s;
 	}
 
@@ -410,19 +424,34 @@ const description =
 		opacity: 0;
 		translate: 0 12px;
 		visibility: hidden;
-		transition-delay: 0s, 0s, 260ms;
+		transition:
+			opacity 160ms ease,
+			translate 160ms var(--ease-reveal),
+			visibility 0s 160ms;
+	}
+
+	.arcade[data-state="entering"] .hud {
+		transition-delay: 120ms, 120ms, 280ms;
 	}
 
 	.arcade:not([data-state="playing"]) .deck {
 		opacity: 0;
 		translate: 0 100%;
 		visibility: hidden;
-		transition-delay: 0s, 0s, 320ms;
+		transition:
+			opacity 160ms ease,
+			translate 160ms var(--ease-reveal),
+			visibility 0s 160ms;
 	}
 
 	.flat {
 		background: #101321;
 		display: none;
+		overflow-wrap: anywhere;
+		padding: max(1.5rem, env(safe-area-inset-top))
+			max(1.5rem, env(safe-area-inset-right))
+			max(1.5rem, env(safe-area-inset-bottom))
+			max(1.5rem, env(safe-area-inset-left));
 		z-index: 4;
 	}
 
@@ -430,8 +459,23 @@ const description =
 		display: block;
 	}
 
+	.flat a:focus-visible {
+		outline-offset: 2px;
+	}
+
+	.flat li a {
+		-webkit-tap-highlight-color: transparent;
+		transform-origin: center;
+		transition: scale 150ms var(--ease-reveal);
+	}
+
+	.flat li a:active {
+		scale: 0.985;
+	}
+
 	.ticket {
 		color: #d8dfec;
+		overflow-wrap: anywhere;
 		padding: 1rem 1.125rem 1.125rem;
 	}
 
@@ -529,7 +573,14 @@ const description =
 	.pick {
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
-		transition: translate 60ms;
+		transition: translate 60ms var(--ease-reveal);
+	}
+
+	.press,
+	.key {
+		transition:
+			background-color 150ms ease,
+			translate 60ms var(--ease-reveal);
 	}
 
 	.press:active,
@@ -560,9 +611,31 @@ const description =
 		width: 18px;
 	}
 
-	[data-mute]:not([data-off]) :global(svg:last-child),
-	[data-mute][data-off] :global(svg:first-child) {
+	[data-mute],
+	[data-full] {
+		display: inline-grid;
+		place-items: center;
+	}
+
+	[data-full][hidden] {
 		display: none;
+	}
+
+	[data-mute] :global(svg),
+	[data-full] svg {
+		grid-area: 1 / 1;
+		transform-origin: center;
+		transition:
+			opacity 180ms var(--ease-reveal),
+			scale 180ms var(--ease-reveal);
+	}
+
+	[data-mute]:not([data-off]) :global(svg:last-child),
+	[data-mute][data-off] :global(svg:first-child),
+	[data-full][aria-pressed="false"] svg:last-child,
+	[data-full][aria-pressed="true"] svg:first-child {
+		opacity: 0;
+		scale: 0.9;
 	}
 
 	.pick {
@@ -597,16 +670,27 @@ const description =
 		outline-offset: 2px;
 	}
 
-	/* Fills from left to right while esc is down. */
 	.hold {
-		background: linear-gradient(#345a94, #345a94) no-repeat 0 0 / 0 100%
-			var(--night);
-		transition: background-size 120ms ease-out;
+		isolation: isolate;
+		overflow: hidden;
+		position: relative;
 	}
 
-	.hold[data-holding] {
-		background-size: 100% 100%;
-		transition: background-size 700ms linear;
+	.hold::before {
+		background: #345a94;
+		content: "";
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+		transform: scaleX(0);
+		transform-origin: left;
+		transition: transform 120ms ease-out;
+		z-index: -1;
+	}
+
+	.hold[data-holding]::before {
+		transform: scaleX(1);
+		transition: transform 700ms linear;
 	}
 
 	.pad {
@@ -697,6 +781,11 @@ const description =
 		--face: #a8323a;
 	}
 
+	.caps button:last-child[data-down] {
+		--face: #8a262d;
+		color: var(--paper);
+	}
+
 	.pad .small {
 		align-self: flex-end;
 		border-radius: 8px;
@@ -717,6 +806,10 @@ const description =
 	}
 
 	@media (max-width: 639px) and (orientation: portrait) {
+		.block-end {
+			max-height: 60%;
+		}
+
 		.deck[data-wide] .turn {
 			display: block;
 		}
@@ -731,19 +824,47 @@ const description =
 		}
 
 		.cross {
-			--key: 3rem;
+			--key: 2.75rem;
 		}
 
 		.caps {
-			--cap: 4rem;
+			--cap: 3.5rem;
 			gap: 0.5rem;
 		}
 	}
 
-	/* A phone on its side: the game takes the whole screen. */
+	@media (max-width: 639px) and (min-height: 500px) and (orientation: portrait) {
+		.deck[data-keys] .pad {
+			align-items: center;
+			display: grid;
+			grid-template-columns: auto 1fr auto;
+			row-gap: 0.5rem;
+		}
+
+		.pad .small {
+			grid-column: 1 / -1;
+			grid-row: 1;
+			justify-self: center;
+		}
+
+		.pad .cross {
+			grid-column: 1;
+			grid-row: 2;
+		}
+
+		.pad .caps {
+			grid-column: 3;
+			grid-row: 2;
+		}
+	}
+
 	@media (max-height: 499px) {
 		.arcade {
 			--edge: 0.5rem;
+		}
+
+		.arcade:not([data-state="playing"]) .deck {
+			translate: 0 12px;
 		}
 
 		.block-end {
@@ -763,9 +884,11 @@ const description =
 		}
 
 		.deck .key {
-			margin: 0.5rem 0 0 var(--left);
+			justify-content: center;
+			margin: max(0.5rem, env(safe-area-inset-top)) 0 0 var(--left);
+			min-width: var(--tap);
 			opacity: 0.8;
-			padding-inline: 0.75rem;
+			padding-inline: 0;
 			pointer-events: auto;
 		}
 
@@ -864,11 +987,6 @@ const description =
 			display: none;
 		}
 	}
-	@media (max-width: 639px) and (orientation: portrait) {
-		.block-end {
-			max-height: 60%;
-		}
-	}
 	.block-end[data-compact] .facts,
 	.block-end[data-short] .ticket > p {
 		display: none;
@@ -887,13 +1005,37 @@ const description =
 		display: none;
 	}
 	@media (prefers-reduced-motion: reduce) {
+		.loading,
+		.loading span,
+		.arcade[data-state] .loading,
 		.hud,
+		.arcade:not([data-state="walking"]) .hud,
+		.arcade[data-state="entering"] .hud,
 		.deck,
+		.arcade:not([data-state="playing"]) .deck,
 		.coin,
 		.press,
 		.key,
-		.pick {
+		.pick,
+		.flat li a,
+		[data-mute] :global(svg),
+		[data-full] svg {
+			animation: none;
 			transition: none;
+			transition-delay: 0s;
+		}
+
+		.arcade:not([data-state="walking"]) .hud,
+		.arcade:not([data-state="playing"]) .deck {
+			translate: none;
+		}
+
+		.arcade:not([data-state]) .loading span {
+			opacity: 1;
+		}
+
+		.press:hover .coin {
+			translate: none;
 		}
 	}
 </style>

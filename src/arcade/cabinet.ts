@@ -24,7 +24,7 @@ import {
 export const WIDTH = 0.86;
 export const TOP = 1.96;
 
-/** Side silhouette, back to front and up: [z, y] in metres. */
+/** Side profile [z, y] in metres. */
 const profile = [
 	[-0.42, 0],
 	[0.34, 0],
@@ -98,7 +98,6 @@ const box = (
 	return mesh;
 };
 
-/** A panel between two profile points, set back from the side boards. */
 function strip(
 	from: readonly [number, number],
 	to: readonly [number, number],
@@ -344,7 +343,6 @@ export function buildCabinet(slug: string, art: ArtLoader): Cabinet {
 	right.position.x = WIDTH / 2;
 	group.add(left, right);
 
-	// Adjacent faces share their inset corners so the joints stay closed at oblique angles.
 	const faces = [
 		[0.315, 0],
 		[0.315, 0.76],
