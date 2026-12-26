@@ -18,7 +18,12 @@
 			"language": "astro"
 		}
 	],
-	"ignorePatterns": [".agents/", "skills-lock.json", "src/styles/fonts.css"],
+	"ignorePatterns": [
+		".agents/",
+		"skills-lock.json",
+		"src/styles/fonts.css",
+		"public/arcade/play"
+	],
 	"sortTailwindcss": {
 		"stylesheet": "./src/styles/global.css"
 	}

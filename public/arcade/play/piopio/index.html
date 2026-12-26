@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Piopio vs. las citas</title>
+<link rel="icon" type="image/png" sizes="64x64" href="art/favicon.png">
+<link rel="apple-touch-icon" href="art/favicon.png">
+<meta property="og:image" content="cover.png">
+<meta name="description" content="A Piopio lo dejaron. Ahora tiene siete matches en una semana. Preferiría no.">
+<style>
+html,body{margin:0;height:100%;background:#211b39;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#game{position:fixed;inset:0;image-rendering:pixelated}
+#game canvas{display:block}
+.launch{position:absolute;inset:0;z-index:1;display:grid;place-content:center;justify-items:center;gap:12px;background:#211b39;color:#fff7dc;font:700 14px ui-monospace,monospace}
+.launch[hidden],.launch [hidden]{display:none}
+.launch p,.launch h1{margin:0}
+#loading progress{appearance:none;width:min(184px,72vw);height:13px;padding:2px;border:2px solid #fff7dc;border-radius:0;background:#393054;color:#ffe552}
+#loading progress::-webkit-progress-bar{background:#393054}
+#loading progress::-webkit-progress-value{background:#ffe552}
+#loading progress::-moz-progress-bar{background:#ffe552}
+.launch button{border:2px solid #ffe552;border-radius:0;background:#ffe552;color:#211b39;min-height:44px;padding:6px 12px;font:inherit;cursor:pointer}
+.launch :focus-visible{outline:2px solid #fff7dc;outline-offset:3px}
+#game:not(.ready) ~ #pad,#game:not(.ready) ~ #pausa{display:none}
+#pad{display:none;position:fixed;inset:auto 0 0;padding:0 max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));justify-content:space-between;align-items:end;pointer-events:none}
+#pad div{display:flex;gap:10px;align-items:end}
+#pad button{pointer-events:auto;touch-action:none;width:62px;height:62px;font:700 10px ui-monospace,monospace;color:#211b39;background:#fff7dc8c;border:3px solid #211b39;border-radius:14px;padding:0}
+#pad .no{background:#ffe552b3;width:74px;height:74px;font-size:11px}
+#pad canvas{width:33px;height:33px;image-rendering:pixelated;display:block;margin:0 auto 2px;pointer-events:none}
+#pausa{display:none;position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;margin-left:-22px;width:44px;height:38px;background:#fff7dcb3;border:3px solid #211b39;border-radius:10px;padding:0;touch-action:none}
+#pausa canvas{width:26px;height:26px;image-rendering:pixelated;display:block;margin:auto;pointer-events:none}
+#pad .hint{animation:h .7s infinite alternate}@keyframes h{to{background:#ff4c54;translate:0 -6px}}
+#pad button.on{translate:0 3px;background:#ffe552}
+@media(pointer:coarse){#pad{display:flex}#pausa{display:block}}
+@media(pointer:coarse) and (orientation:portrait){#game.ready{bottom:34%}}
+</style>
+<div id="game" aria-busy="true">
+  <div id="loading" class="launch">
+    <img src="art/favicon.png" alt="" width="64" height="64">
+    <p id="load-message" role="status">Cargando…</p>
+    <progress aria-labelledby="load-message" value="0"></progress>
+    <button type="button" hidden>Reintentar</button>
+  </div>
+</div>
+<div id="pad">
+  <div><button data-k="left" data-i="izq" aria-label="Izquierda"></button><button data-k="down" data-i="sentar" aria-label="Sentarse"></button><button data-k="right" data-i="der" aria-label="Derecha"></button></div>
+  <div><button data-k="jump" data-i="salto" aria-label="Saltar">SALTO</button><button data-k="no" data-i="no" class="no" aria-label="Decir no">NO</button></div>
+</div>
+<button id="pausa" data-k="pause" data-i="pausa" aria-label="Pausa y volumen"></button>
+<noscript><style>#loading{display:none}</style><p style="color:#fff7dc;text-align:center">Este juego preferiría tener JavaScript.</p></noscript>
+<script type="module">
+  const game = document.getElementById('game')
+  const loading = document.getElementById('loading')
+  const progress = loading.querySelector('progress')
+
+  {
+    try {
+      await new Promise((resolve, reject) => {
+        const engine = document.createElement('script')
+        engine.src = 'vendor/phaser.min.js'
+        engine.onload = resolve
+        engine.onerror = () => reject(new Error('falta Phaser'))
+        document.head.append(engine)
+      })
+      progress.value = 0.1
+      const { boot } = await import('./game.js')
+      await boot(value => { progress.value = 0.15 + value * 0.85 })
+      game.classList.add('ready')
+      loading.hidden = true
+    } catch (error) {
+      console.error(error)
+      document.getElementById('load-message').textContent = 'Se cortó la carga.'
+      progress.hidden = true
+      const retry = loading.querySelector('button')
+      retry.hidden = false
+      retry.addEventListener('click', () => location.reload())
+    }
+  }
+  game.setAttribute('aria-busy', 'false')
+</script>
+</html>

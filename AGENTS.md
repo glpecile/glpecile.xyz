@@ -39,6 +39,19 @@ Project-specific guidance for working in this repo.
 - Use Astro's `<Image>` component from `astro:assets` instead of native `<img>` tags. Configure remote image domains in `astro.config.mjs` under `image.remotePatterns`.
 - When deploying to Cloudflare, set `imageService: 'compile'` on the Cloudflare adapter so remote `<Image>` assets are optimized at build time. This site is fully prerendered, so runtime services like `passthrough` do not work: no worker route serves `/_image`, and those URLs 404 in production.
 
+## Arcade
+
+- `/arcade` is a second aesthetic on purpose: a low-resolution three.js room with a dark cabinet picker. The rules in Style below do not apply inside it. Its look lives in `src/pages/arcade/index.astro` and `src/arcade/`.
+- The site runs on the first cabinet: a live iframe of the page the visitor came from. `src/arcade/door.ts` runs on every page and handles both directions. It freezes the old page with a view transition (`data-door` on `<html>`) until the 3D camera is over the same pixels.
+- `siteConfig.arcade` lists the games. To add one: put a static build in `public/arcade/play/<slug>/`, add `side-`, `marquee-` and `cover-<slug>.webp` to `src/assets/arcade/`, and add its colors and topper in `src/arcade/cabinet.ts`.
+- The Godot games share one engine build in `public/arcade/play/godot/` (Godot 4.7, single thread). Each `index.html` points `executable` there and fetches `index.wasm.gz`. A game made with another Godot version needs its own engine folder.
+- Touch screens: `pad: true` on a game in `siteConfig.arcade` shows the control panel (`src/arcade/pad.ts`), which sends key events to the game's canvas. `wide: true` shows a 16:9 game as a wide screen when the page is tall. `rectOf` in `src/arcade/page.ts` decides where each screen lands.
+- The copies in `public/arcade/play` differ from the originals: Godot shells point at the shared engine, Piopio has no phone block and its touch buttons follow a sliding thumb, and 6° has no "needs a keyboard" notice. Apply these again after you copy a new build.
+- Check phone landscape at 292 px of height: Safari with its tab bar leaves no more than that. Keep buttons out of the side safe areas there: the Dynamic Island covers them, and simulator screenshots do not draw it.
+- Cloudflare rejects static files over 25 MiB. `seis/index.pck` is 24.8 MiB.
+- `#<slug>` in the URL means that game is on. Leaving a game goes back in history.
+- `public/arcade/play` holds built games. Oxlint and oxfmt skip it.
+
 ## Markdown Mirrors
 
 Every first-class route should have a corresponding `index.html.md.ts` endpoint that renders a plain-text markdown version of the page. This serves agents, RSS readers, and accessibility tools.

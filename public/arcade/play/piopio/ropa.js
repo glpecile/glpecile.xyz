@@ -1,0 +1,23 @@
+// Piopio's wardrobe. `n` is the day whose level hides it, `how` is the way to earn it, `dye` repaints the body.
+export const ROPA = [
+  { id: 'natural', name: 'Al natural', joke: 'Así ya estabas bien.' },
+  { id: 'boina', n: 1, name: 'Boina', joke: 'Ahora opinás del campo.', power: 'Voz de campo', does: 'Un NO se contagia mucho más lejos.' },
+  { id: 'laureles', n: 1, name: 'Laureles', joke: 'Para dormirse encima.', power: 'Siesta', does: 'Sentado, la batería carga volando.' },
+  { id: 'vedette', n: 2, name: 'Plumas de vedette', joke: 'Por si las tuyas no alcanzan.', power: 'Tres aleteos', does: 'En el aire, las alas te suben.' },
+  { id: 'golilla', n: 2, name: 'Golilla', joke: 'Cono de veterinaria, pero caro.', power: 'Rebote', does: 'De frente, las citas vuelven solas.' },
+  { id: 'gaucho', n: 3, name: 'Gaucho', joke: 'Al caballo también le dijiste que no.', power: 'Galope', does: 'Corrés casi el doble.' },
+  { id: 'peluca', n: 3, name: 'Peluca', joke: 'Adentro hay otra duda.', power: 'La otra duda', does: 'Cada NO sale también para atrás.' },
+  { id: 'calzon', n: 4, name: 'Calzón de la soga', joke: 'Era de alguien. Ahora es sombrero.', power: 'Paracaídas', does: 'Mantené el salto y casi no caés.' },
+  { id: 'funyi', n: 4, name: 'Funyi', joke: 'El tango también se baila solo.', power: 'Taquito', does: 'Caeles encima.' },
+  { id: 'snorkel', n: 5, name: 'Luneta', joke: 'Para las charlas profundas.', power: 'Buzo', does: 'Nadás rápido y no te falta el aire.' },
+  { id: 'bigote', n: 5, name: 'Bigote y anteojos', joke: 'Nadie te reconoce. Qué paz.', power: 'Incógnito', does: 'Si no decís nada, nadie te ve.' },
+  { id: 'galera', n: 6, name: 'Galera', joke: 'No sale ningún conejo. Sos pato.', power: 'Truco de magia', does: 'Nunca sale el mismo NO.' },
+  { id: 'granadero', n: 6, name: 'Granadero', joke: 'Custodiás tu tiempo libre.', power: 'Cuarta batería', does: 'Aguantás una charla más.' },
+  { id: 'vincha', n: 7, name: 'Vincha', joke: 'No transpiraste nunca.', power: 'Gran salto', does: 'Saltás mucho más alto.' },
+  { id: 'rulos', n: 7, name: 'Rulos del Diez', joke: 'La pelota no se mancha. El pico, sí.', power: 'Tiro con rosca', does: 'Tus NO buscan el arco.' },
+  { id: 'fantasma', how: 'Dejá plantado a alguien.', name: 'Fantasma', joke: 'El ghosteo, hecho sábana.', power: 'Atravesar', does: 'Nadie te puede chocar.' },
+  { id: 'maceta', how: 'Dejá plantados a los siete.', name: 'Maceta', joke: 'Echaste raíces en tu casa.', power: 'Raíces', does: 'Sentado, nada te lastima.' },
+  { id: 'mate', how: 'Juntá las letras de FERIADO.', name: 'Mate', joke: 'Amargo, pero querido.', power: 'Termo lleno', does: 'La batería vuelve sola, de a poco.' },
+  { id: 'alreves', how: 'Sentate con Oipoip.', name: 'Al revés', joke: 'Del otro lado también sos vos.', dye: 'oip', power: 'Del otro lado', does: 'Una cita te carga y la otra no.' },
+  { id: 'cisne', how: 'Llegá al final.', name: 'Cisne', joke: 'Mentira. Seguís siendo pato.', dye: 'cisne', power: 'Volar', does: 'Aleteá todo lo que quieras.' },
+]

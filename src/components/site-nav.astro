@@ -49,6 +49,7 @@ const navItems = siteConfig.shortcuts.nav.map((item) => ({
 	let transition: ViewTransition | undefined;
 
 	async function skipIfHidden() {
+		if (document.documentElement.dataset.door) return;
 		const rect = document.querySelector(".nav-line")?.getBoundingClientRect();
 		if (!transition || (rect && rect.bottom > 0)) return;
 		transition.skipTransition();

@@ -1,5 +1,6 @@
 import { siteConfig } from "#config/site";
 import type {
+	ArcadeGame,
 	CertificateItem,
 	EducationItem,
 	LanguageItem,
@@ -136,8 +137,8 @@ export function renderLlmsTxt(posts: BlogPost[]) {
 		"",
 		"For agents:",
 		"",
-		"1. Prefer markdown mirrors over HTML: `/index.html.md`, `/work/index.html.md`, `/blog/index.html.md`, `/films/index.html.md`",
-		"2. Use `/work` for experience, `/blog` for writing and build notes, and `/films` for recently watched films",
+		"1. Prefer markdown mirrors over HTML: `/index.html.md`, `/work/index.html.md`, `/blog/index.html.md`, `/films/index.html.md`, `/arcade/index.html.md`",
+		"2. Use `/work` for experience, `/blog` for writing and build notes, `/films` for recently watched films, and `/arcade` for playable games",
 		"3. Follow post-level `index.html.md` links only when you need full article text",
 		"",
 		"## Portfolio",
@@ -145,6 +146,7 @@ export function renderLlmsTxt(posts: BlogPost[]) {
 		`- [Home](${toAbsoluteUrl(getMarkdownPath("/"))}): Short profile, featured work, recent writing, and public links`,
 		`- [Work](${toAbsoluteUrl(getMarkdownPath("/work"))}): Full work history, education, certificates, and the CV download link`,
 		`- [Films](${toAbsoluteUrl(getMarkdownPath("/films"))}): Recently watched films from Letterboxd`,
+		`- [Arcade](${toAbsoluteUrl(getMarkdownPath("/arcade"))}): Browser games made for a hackathon with friends, with play links`,
 		`- [CV PDF](${toAbsoluteUrl(siteConfig.cv.href)}): Downloadable resume PDF generated from the same work page data; prefer the work markdown link for text extraction`,
 		"",
 		"## Writing",
@@ -191,7 +193,7 @@ export function renderHomeMarkdown(
 		"## Agent guide",
 		"",
 		`- Start with [llms.txt](${toAbsoluteUrl("/llms.txt")}) for the curated overview`,
-		`- Prefer [home markdown](${toAbsoluteUrl(getMarkdownPath("/"))}), [work markdown](${toAbsoluteUrl(getMarkdownPath("/work"))}), [blog markdown](${toAbsoluteUrl(getMarkdownPath("/blog"))}), and [films markdown](${toAbsoluteUrl(getMarkdownPath("/films"))}) over the HTML pages`,
+		`- Prefer [home markdown](${toAbsoluteUrl(getMarkdownPath("/"))}), [work markdown](${toAbsoluteUrl(getMarkdownPath("/work"))}), [blog markdown](${toAbsoluteUrl(getMarkdownPath("/blog"))}), [films markdown](${toAbsoluteUrl(getMarkdownPath("/films"))}), and [arcade markdown](${toAbsoluteUrl(getMarkdownPath("/arcade"))}) over the HTML pages`,
 		"- Open per-post markdown links only when you need full article text",
 		"",
 		"## Featured work",
@@ -326,5 +328,31 @@ export function renderFilmsMarkdown(films: LetterboxdFilm[]) {
 			: ["No films logged yet."]),
 		"",
 		`[View all on Letterboxd](${siteConfig.links.letterboxd})`,
+	]);
+}
+
+const renderGame = (game: ArcadeGame) =>
+	joinLines([
+		`## [${game.title}](${toAbsoluteUrl(`/arcade#${game.slug}`)})`,
+		"",
+		game.pitch,
+		"",
+		`- Made: ${game.made}, with ${game.engine}`,
+		`- Language: ${game.language}`,
+		`- Controls: ${game.controls}`,
+		`- Play directly: ${toAbsoluteUrl(`/arcade/play/${game.slug}/`)}`,
+		"",
+	]);
+
+export function renderArcadeMarkdown() {
+	return joinLines([
+		"# Arcade",
+		"",
+		`> ${siteConfig.author} made these browser games for IATON, a hackathon with friends.`,
+		"",
+		`- Canonical HTML: ${toAbsoluteUrl("/arcade")}`,
+		"- Pick a cabinet to play. The blue machine takes you back to the page you came from.",
+		"",
+		...siteConfig.arcade.map(renderGame),
 	]);
 }

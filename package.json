@@ -45,6 +45,7 @@
 		"react-map-gl": "^8.1.3",
 		"satori": "^0.32.0",
 		"sonner": "^2.0.8",
+		"three": "^0.188.0",
 		"torph": "0.2.0",
 		"vaul": "^1.1.2"
 	},
@@ -56,6 +57,7 @@
 		"@types/bun": "^1.5.0",
 		"@types/geojson": "^7946.0.16",
 		"@types/node": "^26.6.12",
+		"@types/three": "^0.188.0",
 		"husky": "^9.1.7",
 		"oxfmt": "^0.83.0",
 		"oxlint": "^1.98.0",

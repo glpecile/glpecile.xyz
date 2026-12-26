@@ -899,6 +899,31 @@
 [data-astro-transition-persist="site-footer"] {
 	view-transition-name: none !important;
 }
+
+:root[data-door] {
+	view-transition-name: root !important;
+}
+:root[data-door] .nav-line {
+	view-transition-name: none;
+}
+:root[data-door]::view-transition-group(root) {
+	animation: none;
+}
+:root[data-door]::view-transition-old(root) {
+	animation: door-hold 4s;
+	mix-blend-mode: normal;
+}
+:root[data-door]::view-transition-new(root) {
+	animation: none;
+	opacity: 0;
+}
+@keyframes door-hold {
+	from,
+	to {
+		opacity: 1;
+	}
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	::view-transition {
 		pointer-events: none;

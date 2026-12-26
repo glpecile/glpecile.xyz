@@ -14,6 +14,7 @@ export async function GET() {
 		{ loc: `${siteConfig.siteUrl}/blog`, lastmod: latestPostDate },
 		{ loc: `${siteConfig.siteUrl}/work`, lastmod: today },
 		{ loc: `${siteConfig.siteUrl}/films`, lastmod: today },
+		{ loc: `${siteConfig.siteUrl}/arcade`, lastmod: today },
 		{ loc: `${siteConfig.siteUrl}${siteConfig.cv.href}`, lastmod: today },
 		...posts.map((post) => ({
 			loc: `${siteConfig.siteUrl}/blog/${post.id}`,

@@ -61,6 +61,21 @@ export type CvFile = {
 	heading: string;
 };
 
+export type ArcadeGame = {
+	/** Folder in public/arcade/play and suffix of the art in src/assets/arcade. */
+	slug: string;
+	title: string;
+	pitch: string;
+	made: string;
+	engine: string;
+	language: string;
+	controls: string;
+	/** Runs only in 16:9, so a tall screen shows it as a wide strip. */
+	wide?: true;
+	/** Needs keys: touch screens get the control panel. */
+	pad?: true;
+};
+
 type NavItem = {
 	title: string;
 	href: string;
@@ -87,6 +102,11 @@ const nav = [
 		title: "Work",
 		href: "/work",
 		shortcut: "w",
+	},
+	{
+		title: "Arcade",
+		href: "/arcade",
+		shortcut: "g",
 	},
 ] satisfies NavItem[];
 
@@ -310,6 +330,61 @@ export const siteConfig = {
 			],
 		},
 	] satisfies ProjectEntry[],
+	arcade: [
+		{
+			slug: "piopio",
+			title: "Piopio vs. las citas",
+			pitch:
+				"Seven dates this week. Piopio would rather stay home. Shoot the word NO, or sit down and wait to win.",
+			made: "Dec 2026",
+			engine: "Phaser",
+			language: "Spanish",
+			controls: "keyboard, gamepad or touch",
+		},
+		{
+			slug: "reconocer",
+			title: "Reconocer",
+			pitch:
+				"Two stalled trains, window to window. Talk through the fogged glass. Time runs backwards for one of you.",
+			made: "Dec 2026",
+			engine: "Godot",
+			language: "Spanish",
+			controls: "mouse or touch",
+		},
+		{
+			slug: "toast",
+			title: "Toast to the Past",
+			pitch:
+				"Send toast 20 minutes into the past. Crash into strangers and reach Jon Hamm before Friday at nine.",
+			made: "Dec 2026",
+			engine: "Godot",
+			language: "English",
+			controls: "mouse, keyboard or touch",
+			wide: true,
+		},
+		{
+			slug: "seis",
+			title: "6°",
+			pitch:
+				"Six games in a book, 1952 to 2021. Kevin Bacon waits in the basement under the last page.",
+			made: "Nov 2026",
+			engine: "Godot",
+			language: "Spanish",
+			controls: "keyboard and mouse, or touch",
+			wide: true,
+			pad: true,
+		},
+		{
+			slug: "escalera",
+			title: "Escalera",
+			pitch:
+				"Rock, paper, scissors on a staircase that remembers your life better than you do.",
+			made: "Oct 2026",
+			engine: "three.js",
+			language: "Spanish",
+			controls: "mouse, keyboard or touch",
+		},
+	] satisfies ArcadeGame[],
 	skills: [
 		{
 			category: "Frontend & UI",
