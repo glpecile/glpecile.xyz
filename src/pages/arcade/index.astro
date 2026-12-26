@@ -81,7 +81,11 @@ const description =
 				data-block
 				class="block-end pointer-events-auto absolute flex flex-col"
 			>
-				<div aria-live="polite">
+				<div
+					aria-live="polite"
+					data-details
+					class="overflow-y-auto overscroll-contain"
+				>
 					<article data-card="site" data-name="glpecile" class="ticket">
 						<h2>arcade</h2>
 						<p>
@@ -144,7 +148,7 @@ const description =
 
 				<nav
 					aria-label="Machines"
-					class="pointer-events-auto flex items-center gap-1.5"
+					class="pointer-events-auto flex shrink-0 items-center gap-1.5"
 				>
 					<button
 						type="button"
@@ -396,7 +400,13 @@ const description =
 		border-top: 1px solid #ffffff1f;
 	}
 	.block-end {
-		bottom: max(var(--edge), env(safe-area-inset-bottom));
+		--bottom: max(var(--edge), env(safe-area-inset-bottom));
+		bottom: var(--bottom);
+		max-width: calc(100% - var(--left) - var(--right));
+		max-height: calc(
+			100% - var(--bottom) - max(var(--edge), env(safe-area-inset-top)) -
+				var(--tap) - 8px
+		);
 		left: var(--left);
 		right: var(--right);
 	}
@@ -404,7 +414,7 @@ const description =
 	@media (min-width: 640px) {
 		.block-end {
 			right: auto;
-			width: min(24rem, 48vw);
+			width: min(24rem, max(320px, 48vw));
 		}
 	}
 
@@ -754,7 +764,7 @@ const description =
 		}
 
 		.block-end {
-			width: min(24rem, max(18.5rem, 48vw));
+			width: min(384px, max(296px, 48vw));
 		}
 
 		.deck {
@@ -841,6 +851,16 @@ const description =
 			font-size: 1rem;
 		}
 	}
+	@media (max-width: 800px), (max-height: 499px) {
+		.block-end nav {
+			--tap: 44px;
+			padding: 6px;
+		}
+		.block-end nav,
+		.block-end ol {
+			gap: 4px;
+		}
+	}
 	@media (max-width: 360px) {
 		.ticket {
 			padding: 0.75rem;
@@ -851,10 +871,6 @@ const description =
 		.counter,
 		.ticket .actions .facts {
 			display: none;
-		}
-		.block-end nav,
-		.block-end ol {
-			gap: 4px;
 		}
 	}
 	@media (max-height: 350px) {
@@ -874,6 +890,29 @@ const description =
 		.ticket .facts {
 			display: none;
 		}
+	}
+	@media (max-width: 639px) and (orientation: portrait) {
+		.block-end {
+			max-height: 60%;
+		}
+	}
+	.block-end[data-compact] .facts,
+	.block-end[data-compact] .counter,
+	.block-end[data-short] .ticket > p {
+		display: none;
+	}
+	.block-end[data-compact] .ticket {
+		padding: 12px;
+	}
+	.block-end[data-compact] h2 {
+		font-size: 1rem;
+	}
+	.block-end[data-compact] .press {
+		gap: 6px;
+		padding-inline: 10px;
+	}
+	.block-end[data-compact] .press kbd {
+		display: none;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.hud,

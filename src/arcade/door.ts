@@ -146,20 +146,34 @@ function listen() {
 	});
 
 	document.addEventListener("astro:before-swap", (event) => {
+		if (
+			isArcade(event.from) &&
+			event.to.pathname + event.to.search === door.from
+		) {
+			const top = door.scroll;
+			document.addEventListener(
+				"astro:after-swap",
+				() => scrollTo({ top, behavior: "instant" }),
+				{ once: true },
+			);
+		}
 		const { door: way } = document.documentElement.dataset;
 		if (!way) return;
 		event.newDocument.documentElement.dataset.door = way;
 		door.transition = event.viewTransition;
 		void quietly(event.viewTransition.ready);
-		setTimeout(door.release, 4000);
+		setTimeout(() => {
+			if (door.transition === event.viewTransition) door.release();
+		}, 4000);
 	});
 
 	document.addEventListener("astro:after-swap", () => {
 		if (document.documentElement.dataset.door !== "out") return;
-		if (location.pathname + location.search === door.from)
-			scrollTo({ top: door.scroll, behavior: "instant" });
+		const { transition } = door;
 		dispatchEvent(new Event("resize"));
-		setTimeout(door.release, 160);
+		setTimeout(() => {
+			if (door.transition === transition) door.release();
+		}, 160);
 	});
 }
 

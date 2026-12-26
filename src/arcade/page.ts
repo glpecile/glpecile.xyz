@@ -11,11 +11,10 @@ const GUTTER = 52;
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-const loaded = (frame: HTMLIFrameElement, limit: number) =>
-	Promise.race([
-		new Promise((done) => frame.addEventListener("load", done, { once: true })),
-		wait(limit),
-	]);
+const loaded = (frame: HTMLIFrameElement) =>
+	new Promise<void>((done) =>
+		frame.addEventListener("load", () => done(), { once: true }),
+	);
 
 const paints = () =>
 	new Promise((done) =>
@@ -37,6 +36,7 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	const names = cards.map((card) => card.dataset.name ?? "");
 	const bar = find("bar");
 	const block = find("block");
+	const details = find("details");
 	const pad = find("pad");
 	const touch = matchMedia("(pointer: coarse)").matches;
 	const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -117,11 +117,37 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	home.inert = true;
 	home.tabIndex = -1;
 	let homePath = door.from;
-	const homeLoaded = loaded(home, 1500);
+	let leaving = false;
+	const restoreHome = () => {
+		if (!signal.aborted && homePath === door.from)
+			home.contentWindow?.scrollTo({ top: door.scroll, behavior: "instant" });
+	};
+	// The time limit bounds the transition, not the restoration of a late iframe.
+	async function prepareHome() {
+		await loaded(home);
+		if (signal.aborted) return;
+		await home.contentDocument?.fonts.ready;
+		restoreHome();
+		return true;
+	}
+	const homeReady = prepareHome();
 
+	// Keep the action and picker visible when text grows or safe areas shrink the room.
+	function fitTicket() {
+		delete block.dataset.compact;
+		delete block.dataset.short;
+		if (
+			details.scrollHeight > details.clientHeight ||
+			details.scrollWidth > details.clientWidth
+		) {
+			block.dataset.compact = "";
+			if (details.scrollHeight > details.clientHeight) block.dataset.short = "";
+		}
+	}
 	function show(index: number) {
 		at = index;
 		cards.forEach((card, i) => (card.hidden = i !== index));
+		fitTicket();
 		picks.forEach((pick, i) =>
 			pick.setAttribute("aria-current", i === index ? "true" : "false"),
 		);
@@ -133,14 +159,15 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	}
 	function go(index: number, focus = true) {
 		const next = (index + slugs.length) % slugs.length;
-		if (next === at || playing) return;
+		// A new stand() would cancel the camera move that navigation is awaiting.
+		if (next === at || root.dataset.state !== "walking") return;
 		show(next);
 		if (focus) focusAction();
 		room.stand(next);
 		sound.murmur();
 	}
 	function act() {
-		if (playing) return;
+		if (root.dataset.state !== "walking") return;
 		if (at === 0) back.click();
 		else void start(at);
 	}
@@ -243,6 +270,7 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		);
 	}
 	function exitGame() {
+		if (root.dataset.state !== "playing") return;
 		if (pushed) history.back();
 		else {
 			history.replaceState(history.state, "", "/arcade");
@@ -252,15 +280,17 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	}
 
 	door.exit = async (path) => {
+		leaving = true;
 		if (playing) quit();
 		sound.hush();
 		root.dataset.state = "home";
 		if (path !== homePath) {
 			homePath = path;
-			const ready = loaded(home, 1500);
+			const ready = loaded(home);
 			home.src = path;
-			await ready;
-		}
+			await Promise.race([ready, wait(1500)]);
+		} else restoreHome();
+		if (signal.aborted) return;
 		show(0);
 		await room.enter(0);
 		home.dataset.landed = "";
@@ -271,6 +301,7 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	const letGo = wirePad(pad, () => playing?.frame, signal);
 	const fit = () => {
 		letGo();
+		fitTicket();
 		room.resize();
 		if (playing) aimDeck(playing.index);
 	};
@@ -378,6 +409,7 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 					? event.deltaX
 					: event.deltaY;
 			const now = performance.now();
+			if (event.ctrlKey || event.metaKey) return;
 			if (Math.abs(push) < 12 || now - wheeled < 420) return;
 			wheeled = now;
 			go(Math.min(slugs.length - 1, Math.max(0, at + Math.sign(push))));
@@ -393,18 +425,26 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		root.dataset.state = "home";
 		home.dataset.landed = "";
 		void room.enter(0, true);
-		await homeLoaded;
-		home.contentWindow?.scrollTo(0, door.scroll);
-		await home.contentDocument?.fonts.ready;
+		const ready = await Promise.race([homeReady, wait(1500)]);
+		if (signal.aborted || leaving) return;
+		if (!ready) {
+			// Skip the pullback rather than showing a blank page at full size.
+			delete home.dataset.landed;
+			room.stand(0);
+			room.resize();
+		}
 		await paints();
-		if (signal.aborted) return;
+		if (signal.aborted || leaving) return;
 		door.release();
-		await paints();
-		delete home.dataset.landed;
-		room.stand(0, true);
+		if (ready) {
+			await paints();
+			if (signal.aborted || leaving) return;
+			delete home.dataset.landed;
+			room.stand(0, true);
+		}
 		sound.powerOn();
 		await wait(250);
-		if (signal.aborted) return;
+		if (signal.aborted || leaving) return;
 		sound.murmur();
 	} else {
 		door.release();

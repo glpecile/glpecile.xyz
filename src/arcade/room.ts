@@ -514,12 +514,12 @@ export function createRoom(
 	function standing(index: number): Pose {
 		const x = index * SPACING;
 		const shape = width / height;
-		if (width < 640 && height >= 500) return squeezed(x);
+		if (width < 640 && (height >= 500 || height >= width)) return squeezed(x);
 		if (shape < 0.85)
 			return index === 0
 				? aim(new Vector3(-0.9, 1.7, 4.3), new Vector3(0.42, 0.92, 0))
 				: aim(new Vector3(x - 0.85, 1.6, 3.55), new Vector3(x + 0.05, 0.86, 0));
-		if (height < 500) {
+		if (height < 500 || width < 900) {
 			const from = new Vector3(x - 1.05, 1.6, 2.75);
 			const off = (clear().right * 2 * HALF * from.z) / (2 * height);
 			return aim(from, new Vector3(x + 0.1 - off, 1.24, 0));
