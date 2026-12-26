@@ -270,6 +270,7 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	addEventListener("popstate", route, on);
 	const letGo = wirePad(pad, () => playing?.frame, signal);
 	const fit = () => {
+		letGo();
 		room.resize();
 		if (playing) aimDeck(playing.index);
 	};
@@ -331,13 +332,17 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 			else if (event.key === "ArrowLeft") go(at - 1);
 			else if (event.key === "Escape") go(0);
 			else if (event.key === "Enter" || event.key === " ") {
-				if (event.repeat) return;
+				if (event.repeat) {
+					event.preventDefault();
+					return;
+				}
 				if (
 					event.target instanceof Element &&
 					event.target.closest("a, button")
 				)
 					return;
-				act();
+				if (at === 0) go(1);
+				else act();
 			} else return;
 			event.preventDefault();
 		},

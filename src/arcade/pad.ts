@@ -17,6 +17,7 @@ export function wirePad(
 	game: () => HTMLIFrameElement | undefined,
 	signal: AbortSignal,
 ) {
+	const active = new Set<number>();
 	const held = new Map<number, HTMLElement>();
 
 	function send(type: "keydown" | "keyup", button: HTMLElement) {
@@ -47,7 +48,10 @@ export function wirePad(
 		const button = document
 			.elementFromPoint(event.clientX, event.clientY)
 			?.closest<HTMLElement>("[data-key]");
-		if (!button || !pad.contains(button)) return;
+		if (!button || !pad.contains(button)) {
+			lift(event.pointerId);
+			return;
+		}
 		if (held.get(event.pointerId) === button) return;
 		lift(event.pointerId);
 		const fresh = ![...held.values()].includes(button);
@@ -58,17 +62,43 @@ export function wirePad(
 	}
 
 	const on = { signal };
-	pad.addEventListener("pointerdown", press, on);
 	pad.addEventListener(
-		"pointermove",
+		"pointerdown",
 		(event) => {
-			if (held.has(event.pointerId)) press(event);
+			if (!(
+				event.target instanceof Element && event.target.closest("[data-key]")
+			))
+				return;
+			pad.setPointerCapture(event.pointerId);
+			active.add(event.pointerId);
+			press(event);
 		},
 		on,
 	);
-	for (const type of ["pointerup", "pointercancel"] as const)
-		pad.addEventListener(type, (event) => lift(event.pointerId), on);
+	pad.addEventListener(
+		"pointermove",
+		(event) => {
+			if (active.has(event.pointerId)) press(event);
+		},
+		on,
+	);
+	for (const type of [
+		"pointerup",
+		"pointercancel",
+		"lostpointercapture",
+	] as const)
+		pad.addEventListener(
+			type,
+			(event) => {
+				active.delete(event.pointerId);
+				lift(event.pointerId);
+			},
+			on,
+		);
 	pad.addEventListener("contextmenu", (event) => event.preventDefault(), on);
 
-	return () => [...held.keys()].forEach(lift);
+	return () => {
+		active.clear();
+		[...held.keys()].forEach(lift);
+	};
 }

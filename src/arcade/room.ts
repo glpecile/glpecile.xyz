@@ -34,11 +34,14 @@ import wizUrl from "@/assets/wiz.png?url";
 import { buildCabinet, type Cabinet, TOP } from "./cabinet";
 import { type Point, type Quad, quadMatrix } from "./quad";
 
-const urls = import.meta.glob<string>("../assets/arcade/*.{webp,png}", {
-	eager: true,
-	query: "?url",
-	import: "default",
-});
+const urls = import.meta.glob<string>(
+	["../assets/arcade/*.{webp,png}", "!../assets/arcade/sign.webp"],
+	{
+		eager: true,
+		query: "?url",
+		import: "default",
+	},
+);
 
 const images = new Map<string, HTMLImageElement>();
 let ready: Promise<void> | undefined;
@@ -59,9 +62,11 @@ export function preload(): Promise<void> {
 	ready ??= (async () => {
 		await Promise.all([
 			loadImage("wiz", wizUrl),
-			...Object.entries(urls).map(([path, src]) =>
-				loadImage(path.replace(/^.*\/|\.\w+$/g, ""), src),
-			),
+			...Object.entries(urls)
+
+				.map(([path, src]) =>
+					loadImage(path.replace(/^.*\/|\.\w+$/g, ""), src),
+				),
 			document.fonts
 				.load('700 48px "Pixelify Sans"', "INSERTE FICHA")
 				.catch(() => []),
@@ -102,13 +107,13 @@ function paintedTexture(
 
 const granite = () =>
 	paintedTexture(256, 256, (ctx) => {
-		const tones = ["#c9bda4", "#7a3435"];
+		const tones = ["#525875", "#22263f"];
 		for (let i = 0; i < 4; i++) {
 			const [x, y] = [i % 2, i >> 1];
 			ctx.fillStyle = tones[(x + y) % 2];
 			ctx.fillRect(x * 128, y * 128, 128, 128);
 		}
-		const specks = ["#3b2f2c", "#efe6d2", "#a79a84", "#55302e", "#8d8a80"];
+		const specks = ["#313553", "#72789b", "#555a72"];
 		for (let i = 0; i < 1500; i++) {
 			ctx.fillStyle = specks[i % specks.length];
 			const size = 1 + Math.random() * 3.4;
@@ -182,8 +187,8 @@ export function createRoom(
 	renderer.outputColorSpace = SRGBColorSpace;
 
 	const scene = new Scene();
-	scene.background = new Color(0x0c1512);
-	scene.fog = new Fog(0x0c1512, 6, 17);
+	scene.background = new Color(0x101321);
+	scene.fog = new Fog(0x101321, 6, 17);
 	const camera = new PerspectiveCamera(FOV, 1, 0.02, 40);
 	camera.rotation.order = "YXZ";
 
@@ -218,11 +223,11 @@ export function createRoom(
 	const back = -0.62;
 	const wall = (w: number) => {
 		const group = new Group();
-		const low = panel(w, 1.3, 0x4f9b7f);
+		const low = panel(w, 1.3, 0x223457);
 		low.position.y = 0.65;
-		const stripe = panel(w, 0.07, 0x7a2430);
+		const stripe = panel(w, 0.07, 0x698def);
 		stripe.position.set(0, 1.33, 0.002);
-		const high = panel(w, 2.1, 0xeadfc0);
+		const high = panel(w, 2.1, 0x454962);
 		high.position.y = 2.4;
 		const skirt = panel(w, 0.14, 0x2a211f);
 		skirt.position.set(0, 0.07, 0.004);
@@ -235,7 +240,7 @@ export function createRoom(
 	const start = add(wall(12), -3.4, 0, 3);
 	start.rotation.y = Math.PI / 2;
 
-	const ceiling = panel(length, 9, 0x8f9a86);
+	const ceiling = panel(length, 9, 0x262841);
 	ceiling.rotation.x = Math.PI / 2;
 	add(ceiling, middle, 3.3, 3);
 
@@ -255,7 +260,25 @@ export function createRoom(
 	floor.rotation.x = -Math.PI / 2;
 	add(floor, middle, 0, 3.4);
 
-	add(picture(3.5, 1.17, "sign"), SPACING * 2.05, 2.66, back + 0.03);
+	const sign = paintedTexture(512, 128, (ctx) => {
+		ctx.fillStyle = "#141928";
+		ctx.fillRect(0, 0, 512, 128);
+		ctx.strokeStyle = "#779cf7";
+		ctx.lineWidth = 4;
+		ctx.strokeRect(6, 6, 500, 116);
+		for (const x of [26, 404]) {
+			for (const [i, color] of ["#4666be", "#759af8", "#a5ceff"].entries()) {
+				ctx.fillStyle = color;
+				ctx.fillRect(x, 48 + i * 14, 82, 8);
+			}
+		}
+		ctx.fillStyle = "#92bcff";
+		ctx.font = '700 84px "Pixelify Sans", monospace';
+		ctx.textAlign = "center";
+		ctx.fillText("arcade", 256, 86, 264);
+	});
+	textures.set("sign", sign);
+	add(picture(3.5, 0.875, "sign"), SPACING * 2.05, 2.78, back + 0.03);
 	add(picture(0.56, 0.84, "poster-golpear"), -1.35, 1.9, back + 0.02);
 	add(
 		picture(0.56, 0.84, "poster-torneo"),
@@ -288,7 +311,7 @@ export function createRoom(
 		add(bar, last + 3.05, y, z);
 	}
 
-	const tubes = [0.2, 0.5, 0.86].map((part, index) => {
+	[0.2, 0.5, 0.86].forEach((part, index) => {
 		const x = -1 + part * (last + 2);
 		const material = new MeshBasicMaterial({ color: 0xf1fff6 });
 		add(
@@ -297,9 +320,8 @@ export function createRoom(
 			3.2,
 			index % 2 ? 2.1 : 1.3,
 		);
-		const light = new PointLight(0xe9fff0, 4.2, 9, 1.5);
+		const light = new PointLight(0xc6dbff, 4.2, 9, 1.5);
 		add(light, x, 2.95, index % 2 ? 2.1 : 1.4);
-		return { material, light };
 	});
 	scene.add(new HemisphereLight(0xc4d8e6, 0x5a3c3a, 0.8));
 
@@ -460,7 +482,7 @@ export function createRoom(
 	function standing(index: number): Pose {
 		const x = index * SPACING;
 		const shape = width / height;
-		if (shape < 0.85 && width < 640) return squeezed(x);
+		if (width < 640 && height >= 500) return squeezed(x);
 		if (shape < 0.85)
 			return index === 0
 				? aim(new Vector3(-0.9, 1.7, 4.3), new Vector3(0.42, 0.92, 0))
@@ -544,7 +566,7 @@ export function createRoom(
 			error = Math.max(error, Math.abs(pose[i] - goal[i]));
 		}
 		const free = inside === undefined ? 1 : 0;
-		const follow = 1 - Math.exp(-6 * dt);
+		const follow = 1 - Math.exp(-(inside ? 12 : 6) * dt);
 		sway.x += (look.x * free - sway.x) * follow;
 		sway.y += (look.y * free - sway.y) * follow;
 		const settled =
@@ -588,13 +610,6 @@ export function createRoom(
 			}
 		});
 		if (!still) fan.rotation.y = now * 1.9;
-
-		const flicker =
-			!still &&
-			Math.sin(now * 1.1) > 0.93 &&
-			now * 23 - Math.floor(now * 23) < 0.5;
-		tubes[1].light.intensity = flicker ? 1.8 : 4.2;
-		tubes[1].material.color.setHex(flicker ? 0x9fb3a6 : 0xf1fff6);
 
 		spot.position.x +=
 			(at * SPACING - spot.position.x) * (1 - Math.exp(-6 * dt));
@@ -665,7 +680,7 @@ export function createRoom(
 		width = canvas.clientWidth;
 		height = canvas.clientHeight;
 		rects = slugs.map((_, index) => rectOf(index));
-		const pixel = Math.min(width, height) < 560 ? 2 : 3;
+		const pixel = Math.max(2, Math.ceil(Math.sqrt((width * height) / 320000)));
 		const [w, h] = [Math.ceil(width / pixel), Math.ceil(height / pixel)];
 		renderer.setSize(w, h, false);
 		target.setSize(w, h);
@@ -778,7 +793,7 @@ export function createRoom(
 			at = index;
 			inside = undefined;
 			landed = undefined;
-			go(standing(index), slow ? 3.6 : 6);
+			go(standing(index), slow ? 3.6 : 10);
 		},
 		/** Moves in until the screen covers its rectangle. */
 		enter(index: number, cut = false): Promise<void> {
@@ -787,7 +802,7 @@ export function createRoom(
 			due = performance.now() + LIMIT;
 			return new Promise((resolve) => {
 				landed = resolve;
-				go(facing(index), 6.5);
+				go(facing(index), index ? 12 : 6.5);
 				if (cut || still) {
 					rest();
 					moveCamera(0);

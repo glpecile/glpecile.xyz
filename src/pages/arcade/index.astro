@@ -31,7 +31,7 @@ const machines = [
 ];
 const title = "Arcade";
 const description =
-	"Walk out of the page and into a small Buenos Aires arcade. Five games, playable in the browser.";
+	"Walk out of the page and into a virtual arcade. Five games, playable in the browser.";
 ---
 
 <SiteLayout
@@ -64,7 +64,7 @@ const description =
 					<svg viewBox="0 0 9 9" aria-hidden="true" class="pixel">
 						<path d="M4 1h1v2h3v3H5v2H4V7H3V6H2V5H1V4h1V3h1V2h1z"></path>
 					</svg>
-					back to the page
+					back to site
 				</a>
 				<button
 					data-mute
@@ -77,13 +77,16 @@ const description =
 				</button>
 			</div>
 
-			<div data-block class="block-end absolute flex flex-col gap-3">
+			<div
+				data-block
+				class="block-end pointer-events-auto absolute flex flex-col"
+			>
 				<div aria-live="polite">
 					<article data-card="site" data-name="glpecile" class="ticket">
-						<h2>Fichines</h2>
+						<h2>arcade</h2>
 						<p>
-							The site you came from runs on the blue machine. The other five
-							play games I made for IATON, a hackathon with friends.
+							Five games I made for IATON, a hackathon with friends. The blue
+							machine takes you back to the site.
 						</p>
 						<div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
 							<button
@@ -99,7 +102,7 @@ const description =
 							<span class="facts pointer-fine:hidden">swipe to walk</span>
 						</div>
 					</article>
-					{games.map((game) => (
+					{games.map((game, index) => (
 						<article
 							data-card={game.slug}
 							data-name={game.title}
@@ -108,26 +111,33 @@ const description =
 							class="ticket"
 							hidden
 						>
-							<h2>{game.title}</h2>
+							<div class="flex items-center justify-between gap-2">
+								<h2>{game.title}</h2>
+								<span class="counter shrink-0 font-mono" aria-hidden="true">
+									{String(index + 1).padStart(2, "0")} /{" "}
+									{String(games.length).padStart(2, "0")}
+								</span>
+							</div>
 							<p>{game.pitch}</p>
 							<p class="facts mt-2">
-								{game.made} · {game.engine} · in {game.language}
-								<br />
-								{game.controls}
+								{game.made} · {game.engine} · {game.language}
 							</p>
-							<button
-								type="button"
-								class="press pointer-events-auto mt-3"
-								data-play
-							>
-								<span
-									class="size-6 shrink-0"
-									aria-hidden="true"
-									set:html={token}
-								/>
-								insert token
-								<kbd class="hidden pointer-fine:inline">⏎</kbd>
-							</button>
+							<div class="actions mt-3 flex items-center gap-3">
+								<button
+									type="button"
+									class="press pointer-events-auto shrink-0"
+									data-play
+								>
+									<span
+										class="size-5 shrink-0"
+										aria-hidden="true"
+										set:html={token}
+									/>
+									insert token
+									<kbd class="hidden pointer-fine:inline">⏎</kbd>
+								</button>
+								<span class="facts text-balance">{game.controls}</span>
+							</div>
 						</article>
 					))}
 				</div>
@@ -251,7 +261,7 @@ const description =
 		</div>
 
 		<div class="flat absolute inset-0 overflow-y-auto p-6">
-			<h2 class="mb-1 text-3xl">Fichines</h2>
+			<h2 class="mb-1 text-3xl">arcade</h2>
 			<p class="mb-6 max-w-prose">
 				This browser cannot draw the room, but the games still work.{" "}
 				<a href="/" class="underline">
@@ -306,43 +316,26 @@ const description =
 	}
 
 	.arcade {
-		--paper: #fff7dc;
-		--night: #14191a;
-		--gold: #ffd34d;
-		--step: 3px;
+		--paper: #f4f6fc;
+		--night: #171b25;
+		--blue: #93baff;
 		--tap: 2.5rem;
 		--edge: 1rem;
 		--left: max(var(--edge), env(safe-area-inset-left));
 		--right: max(var(--edge), env(safe-area-inset-right));
 		-webkit-touch-callout: none;
-		/* A box with one square pixel missing from every corner. */
-		--notch: polygon(
-			0 var(--step),
-			var(--step) var(--step),
-			var(--step) 0,
-			calc(100% - var(--step)) 0,
-			calc(100% - var(--step)) var(--step),
-			100% var(--step),
-			100% calc(100% - var(--step)),
-			calc(100% - var(--step)) calc(100% - var(--step)),
-			calc(100% - var(--step)) 100%,
-			var(--step) 100%,
-			var(--step) calc(100% - var(--step)),
-			0 calc(100% - var(--step))
-		);
-		background: #0c1512;
+		background: #101321;
 		color: var(--paper);
-		font-family: "Pixelify Sans", var(--font-mono);
-		font-size: 1.0625rem;
+		font-family: var(--font-sans);
+		font-size: 0.875rem;
 		line-height: 1.3;
 		font-variant-ligatures: none;
 		letter-spacing: 0;
 	}
 
 	.arcade :focus-visible {
-		outline: 3px solid var(--gold);
+		outline: 2px solid var(--blue);
 		outline-offset: -3px;
-		border-radius: 0;
 	}
 
 	.arcade canvas {
@@ -390,6 +383,18 @@ const description =
 		top: max(var(--edge), env(safe-area-inset-top));
 	}
 
+	.block-end,
+	.bar .key {
+		background: var(--night);
+		border-radius: 14px;
+		box-shadow:
+			inset 0 0 0 1px #ffffff26,
+			0 4px 16px #0003;
+	}
+	.block-end nav {
+		padding: 0.5rem;
+		border-top: 1px solid #ffffff1f;
+	}
 	.block-end {
 		bottom: max(var(--edge), env(safe-area-inset-bottom));
 		left: var(--left);
@@ -404,7 +409,7 @@ const description =
 	}
 
 	.loading {
-		color: var(--gold);
+		color: var(--blue);
 		font-size: 1.25rem;
 		font-weight: 700;
 		opacity: 0;
@@ -445,7 +450,7 @@ const description =
 	}
 
 	.flat {
-		background: #0c1512;
+		background: #101321;
 		display: none;
 		z-index: 4;
 	}
@@ -455,17 +460,16 @@ const description =
 	}
 
 	.ticket {
-		background: var(--paper);
-		clip-path: var(--notch);
-		color: var(--night);
+		color: #d8dfec;
 		padding: 1rem 1.125rem 1.125rem;
 	}
 
 	.ticket h2 {
-		font-size: 1.75rem;
-		font-weight: 700;
+		font: 700 1.25rem var(--font-mono);
+		color: var(--paper);
+		letter-spacing: -0.04em;
 		line-height: 1.1;
-		margin-bottom: 0.35rem;
+		margin-bottom: 0.5rem;
 	}
 
 	.ticket p,
@@ -477,15 +481,17 @@ const description =
 		line-height: 1.45;
 	}
 
+	.counter,
 	.ticket .facts,
 	.facts {
-		color: color-mix(in srgb, currentcolor 72%, transparent);
+		color: #b1bdd2;
 		font-size: 0.8125rem;
 	}
 
 	kbd {
-		border: 2px solid currentcolor;
-		font: inherit;
+		border: 1px solid currentcolor;
+		border-radius: 4px;
+		font-family: var(--font-mono);
 		font-size: 0.8em;
 		line-height: 1;
 		padding: 0.05em 0.35em 0.15em;
@@ -493,13 +499,13 @@ const description =
 
 	.press {
 		align-items: center;
-		background: var(--night);
-		clip-path: var(--notch);
-		color: var(--gold);
+		background: var(--paper);
+		color: var(--night);
+		border-radius: 8px;
 		cursor: pointer;
 		display: inline-flex;
-		font-size: 1.1875rem;
-		font-weight: 700;
+		font-size: 0.875rem;
+		font-weight: 575;
 		gap: 0.6rem;
 		min-height: 2.75rem;
 		padding: 0.4rem 1rem 0.5rem;
@@ -508,7 +514,7 @@ const description =
 	.key {
 		align-items: center;
 		background: var(--night);
-		clip-path: var(--notch);
+		border-radius: 8px;
 		color: var(--paper);
 		cursor: pointer;
 		display: inline-flex;
@@ -536,17 +542,17 @@ const description =
 	.press:active,
 	.key:active,
 	.pick:active {
-		translate: 0 3px;
+		translate: 0 1px;
 	}
 
 	@media (hover: hover) and (pointer: fine) {
 		.press:hover {
-			background: #2c3a36;
+			background: var(--blue);
 		}
 
-		.key:hover {
-			background: var(--paper);
-			color: var(--night);
+		.key:hover,
+		.bar .key:hover {
+			background: #343e53;
 		}
 
 		.pick:hover {
@@ -567,11 +573,11 @@ const description =
 	}
 
 	.pick {
-		clip-path: var(--notch);
+		border-radius: 8px;
 		cursor: pointer;
 		display: block;
 		height: var(--tap);
-		opacity: 0.55;
+		opacity: 0.72;
 		overflow: hidden;
 		width: 100%;
 	}
@@ -588,17 +594,19 @@ const description =
 	}
 
 	.pick[aria-current="true"] {
-		box-shadow: inset 0 -4px 0 var(--gold);
+		box-shadow: 0 0 0 2px var(--blue);
 		opacity: 1;
 	}
 
-	.pick[aria-current="true"] :global(img) {
-		height: calc(100% - 4px);
+	.arcade .press:focus-visible,
+	.arcade .pick:focus-visible {
+		outline-color: var(--paper);
+		outline-offset: 2px;
 	}
 
 	/* Fills from left to right while esc is down. */
 	.hold {
-		background: linear-gradient(#3f7a62, #3f7a62) no-repeat 0 0 / 0 100%
+		background: linear-gradient(#345a94, #345a94) no-repeat 0 0 / 0 100%
 			var(--night);
 		transition: background-size 120ms ease-out;
 	}
@@ -621,10 +629,10 @@ const description =
 	}
 
 	.pad button {
-		--face: #2b3531;
+		--face: #323b50;
 		align-items: center;
 		background: var(--face);
-		box-shadow: 0 5px 0 #070b0a;
+		box-shadow: 0 5px 0 #0b101c;
 		color: var(--paper);
 		display: flex;
 		font-weight: 700;
@@ -634,8 +642,8 @@ const description =
 	}
 
 	.pad button[data-down] {
-		box-shadow: 0 1px 0 #070b0a;
-		color: var(--gold);
+		box-shadow: 0 1px 0 #0b101c;
+		color: var(--blue);
 		translate: 0 4px;
 	}
 
@@ -674,7 +682,7 @@ const description =
 		--cap: 4.75rem;
 		align-items: center;
 		display: flex;
-		font-size: 1.5rem;
+		font-size: 1.125rem;
 		gap: 0.75rem;
 	}
 
@@ -746,8 +754,7 @@ const description =
 		}
 
 		.block-end {
-			gap: 0.5rem;
-			width: min(24rem, 48vw);
+			width: min(24rem, max(18.5rem, 48vw));
 		}
 
 		.deck {
@@ -814,9 +821,12 @@ const description =
 		}
 
 		.ticket h2 {
-			font-size: 1.5rem;
+			font-size: 1.125rem;
 		}
 
+		.block-end nav {
+			padding: 0.375rem;
+		}
 		.ticket p.facts {
 			display: none;
 		}
@@ -828,7 +838,35 @@ const description =
 			line-height: 1.25;
 		}
 		.ticket h2 {
-			font-size: 1.25rem;
+			font-size: 1rem;
+		}
+	}
+	@media (max-width: 360px) {
+		.ticket {
+			padding: 0.75rem;
+		}
+		.ticket h2 {
+			font-size: 1rem;
+		}
+		.counter,
+		.ticket .actions .facts {
+			display: none;
+		}
+		.block-end nav,
+		.block-end ol {
+			gap: 4px;
+		}
+	}
+	@media (max-height: 350px) {
+		.ticket .actions .facts,
+		.counter {
+			display: none;
+		}
+		.ticket h2 {
+			margin-bottom: 0.25rem;
+		}
+		.ticket .mt-3 {
+			margin-top: 0.5rem;
 		}
 	}
 	@media (max-height: 275px), (max-width: 739px) and (max-height: 350px) {
