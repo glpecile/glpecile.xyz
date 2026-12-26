@@ -31,7 +31,7 @@ const machines = [
 ];
 const title = "Arcade";
 const description =
-	"Walk out of the page and into a virtual arcade. Five games, playable in the browser.";
+	"Walk out of this page and into a 3D arcade. Play the five games I made for IATON in your browser.";
 ---
 
 <SiteLayout
@@ -86,11 +86,10 @@ const description =
 					data-details
 					class="overflow-y-auto overscroll-contain"
 				>
-					<article data-card="site" data-name="glpecile" class="ticket">
-						<h2>arcade</h2>
+					<div data-card="site" data-name="glpecile" class="ticket">
 						<p>
-							Five games I made for IATON, a hackathon with friends. The blue
-							machine takes you back to the site.
+							The blue machine runs this site. The other five run games I made
+							for IATON, a hackathon with friends.
 						</p>
 						<div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
 							<button
@@ -105,8 +104,8 @@ const description =
 							</span>
 							<span class="facts pointer-fine:hidden">swipe to walk</span>
 						</div>
-					</article>
-					{games.map((game, index) => (
+					</div>
+					{games.map((game) => (
 						<article
 							data-card={game.slug}
 							data-name={game.title}
@@ -115,13 +114,7 @@ const description =
 							class="ticket"
 							hidden
 						>
-							<div class="flex items-center justify-between gap-2">
-								<h2>{game.title}</h2>
-								<span class="counter shrink-0 font-mono" aria-hidden="true">
-									{String(index + 1).padStart(2, "0")} /{" "}
-									{String(games.length).padStart(2, "0")}
-								</span>
-							</div>
+							<h2>{game.title}</h2>
 							<p>{game.pitch}</p>
 							<p class="facts mt-2">
 								{game.made} · {game.engine} · {game.language}
@@ -132,13 +125,13 @@ const description =
 									class="press pointer-events-auto shrink-0"
 									data-play
 								>
-									<span
-										class="size-5 shrink-0"
-										aria-hidden="true"
-										set:html={token}
-									/>
+									<span class="slot" aria-hidden="true">
+										<span class="coin" set:html={token} />
+									</span>
 									insert token
-									<kbd class="hidden pointer-fine:inline">⏎</kbd>
+									<kbd class="hidden pointer-fine:inline" aria-hidden="true">
+										⏎
+									</kbd>
 								</button>
 								<span class="facts text-balance">{game.controls}</span>
 							</div>
@@ -146,21 +139,8 @@ const description =
 					))}
 				</div>
 
-				<nav
-					aria-label="Machines"
-					class="pointer-events-auto flex shrink-0 items-center gap-1.5"
-				>
-					<button
-						type="button"
-						class="key square"
-						data-step="-1"
-						aria-label="Previous machine"
-					>
-						<svg viewBox="0 0 9 9" aria-hidden="true" class="pixel">
-							<path d="M6 1h1v7H6V7H5V6H4V5H3V4h1V3h1V2h1z"></path>
-						</svg>
-					</button>
-					<ol class="flex min-w-0 flex-1 items-center gap-1.5">
+				<nav aria-label="Machines" class="shrink-0">
+					<ol class="flex gap-[4px]">
 						{machines.map((machine) => (
 							<li class="min-w-0 flex-1">
 								<button
@@ -181,16 +161,6 @@ const description =
 							</li>
 						))}
 					</ol>
-					<button
-						type="button"
-						class="key square"
-						data-step="1"
-						aria-label="Next machine"
-					>
-						<svg viewBox="0 0 9 9" aria-hidden="true" class="pixel">
-							<path d="M2 1h1v1h1v1h1v1h1v1H5v1H4v1H3v1H2z"></path>
-						</svg>
-					</button>
 				</nav>
 			</div>
 		</main>
@@ -247,7 +217,7 @@ const description =
 			<span class="facts label hidden pointer-fine:inline">
 				or hold <kbd>esc</kbd>
 			</span>
-			<span class="turn facts">Turn the phone to see it bigger</span>
+			<span class="turn facts">turn your phone for a bigger screen</span>
 			<span
 				data-playing
 				class="label min-w-0 flex-1 truncate text-right font-bold"
@@ -267,7 +237,7 @@ const description =
 		<div class="flat absolute inset-0 overflow-y-auto p-6">
 			<h2 class="mb-1 text-3xl">arcade</h2>
 			<p class="mb-6 max-w-prose">
-				This browser cannot draw the room, but the games still work.{" "}
+				This browser can’t draw the room. Pick a game below to open it directly.{" "}
 				<a href="/" class="underline">
 					Back to the site.
 				</a>
@@ -323,8 +293,8 @@ const description =
 		--paper: #f4f6fc;
 		--night: #171b25;
 		--blue: #93baff;
-		--tap: 2.5rem;
-		--edge: 1rem;
+		--tap: 44px;
+		--edge: min(1rem, 16px);
 		--left: max(var(--edge), env(safe-area-inset-left));
 		--right: max(var(--edge), env(safe-area-inset-right));
 		-webkit-touch-callout: none;
@@ -375,12 +345,6 @@ const description =
 		}
 	}
 
-	@media (pointer: coarse) {
-		.arcade {
-			--tap: 2.75rem;
-		}
-	}
-
 	.bar {
 		left: var(--left);
 		right: var(--right);
@@ -390,14 +354,11 @@ const description =
 	.block-end,
 	.bar .key {
 		background: var(--night);
-		border-radius: 14px;
-		box-shadow:
-			inset 0 0 0 1px #ffffff26,
-			0 4px 16px #0003;
+		border-radius: 4px;
+		box-shadow: inset 0 0 0 1px #ffffff26;
 	}
 	.block-end nav {
-		padding: 0.5rem;
-		border-top: 1px solid #ffffff1f;
+		padding: 6px;
 	}
 	.block-end {
 		--bottom: max(var(--edge), env(safe-area-inset-bottom));
@@ -491,7 +452,6 @@ const description =
 		line-height: 1.45;
 	}
 
-	.counter,
 	.ticket .facts,
 	.facts {
 		color: #b1bdd2;
@@ -507,11 +467,34 @@ const description =
 		padding: 0.05em 0.35em 0.15em;
 	}
 
+	.slot {
+		display: flex;
+		align-items: center;
+		overflow: clip;
+		width: 28px;
+		border-right: 4px solid var(--night);
+		box-shadow:
+			inset -2px 0 #ff893d,
+			2px 0 #ff893d;
+	}
+	.coin {
+		width: 20px;
+		flex: none;
+		transition: translate 160ms var(--ease-reveal);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.press:hover .coin {
+			translate: 4px;
+		}
+	}
+	.arcade[data-state="entering"] .coin {
+		translate: 26px;
+	}
 	.press {
 		align-items: center;
 		background: var(--paper);
 		color: var(--night);
-		border-radius: 8px;
+		border-radius: 4px;
 		cursor: pointer;
 		display: inline-flex;
 		font-size: 0.875rem;
@@ -524,7 +507,7 @@ const description =
 	.key {
 		align-items: center;
 		background: var(--night);
-		border-radius: 8px;
+		border-radius: 4px;
 		color: var(--paper);
 		cursor: pointer;
 		display: inline-flex;
@@ -583,7 +566,7 @@ const description =
 	}
 
 	.pick {
-		border-radius: 8px;
+		border-radius: 4px;
 		cursor: pointer;
 		display: block;
 		height: var(--tap);
@@ -834,9 +817,6 @@ const description =
 			font-size: 1.125rem;
 		}
 
-		.block-end nav {
-			padding: 0.375rem;
-		}
 		.ticket p.facts {
 			display: none;
 		}
@@ -851,14 +831,9 @@ const description =
 			font-size: 1rem;
 		}
 	}
-	@media (max-width: 800px), (max-height: 499px) {
-		.block-end nav {
-			--tap: 44px;
-			padding: 6px;
-		}
-		.block-end nav,
+	@media (max-width: 340px) {
 		.block-end ol {
-			gap: 4px;
+			gap: 2px;
 		}
 	}
 	@media (max-width: 360px) {
@@ -868,14 +843,12 @@ const description =
 		.ticket h2 {
 			font-size: 1rem;
 		}
-		.counter,
 		.ticket .actions .facts {
 			display: none;
 		}
 	}
 	@media (max-height: 350px) {
-		.ticket .actions .facts,
-		.counter {
+		.ticket .actions .facts {
 			display: none;
 		}
 		.ticket h2 {
@@ -897,7 +870,6 @@ const description =
 		}
 	}
 	.block-end[data-compact] .facts,
-	.block-end[data-compact] .counter,
 	.block-end[data-short] .ticket > p {
 		display: none;
 	}
@@ -917,6 +889,7 @@ const description =
 	@media (prefers-reduced-motion: reduce) {
 		.hud,
 		.deck,
+		.coin,
 		.press,
 		.key,
 		.pick {

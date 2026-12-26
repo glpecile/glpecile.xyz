@@ -335,7 +335,7 @@ export const siteConfig = {
 			slug: "piopio",
 			title: "Piopio vs. las citas",
 			pitch:
-				"Seven dates in one week, and he would prefer not to. Shoot the word NO, or sit down, do nothing and win.",
+				"Seven dates this week. Piopio would rather stay home. Shoot the word NO, or sit down and wait to win.",
 			made: "Dec 2026",
 			engine: "Phaser",
 			language: "Spanish",
@@ -345,7 +345,7 @@ export const siteConfig = {
 			slug: "reconocer",
 			title: "Reconocer",
 			pitch:
-				"Two broken-down trains, window to window. Time runs backwards for one of you. Talk through the fogged glass.",
+				"Two stalled trains, window to window. Talk through the fogged glass. Time runs backwards for one of you.",
 			made: "Dec 2026",
 			engine: "Godot",
 			language: "Spanish",
@@ -355,7 +355,7 @@ export const siteConfig = {
 			slug: "toast",
 			title: "Toast to the Past",
 			pitch:
-				"Send toast twenty minutes into the past, crash into strangers and reach Jon Hamm before Friday at nine.",
+				"Send toast 20 minutes into the past. Crash into strangers and reach Jon Hamm before Friday at nine.",
 			made: "Dec 2026",
 			engine: "Godot",
 			language: "English",
@@ -366,7 +366,7 @@ export const siteConfig = {
 			slug: "seis",
 			title: "6°",
 			pitch:
-				"A book of six games, from 1952 to 2021. The last page goes down to a basement where Kevin Bacon waits.",
+				"Six games in a book, 1952 to 2021. Kevin Bacon waits in the basement under the last page.",
 			made: "Nov 2026",
 			engine: "Godot",
 			language: "Spanish",

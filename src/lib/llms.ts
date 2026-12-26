@@ -340,7 +340,7 @@ const renderGame = (game: ArcadeGame) =>
 		`- Made: ${game.made}, with ${game.engine}`,
 		`- Language: ${game.language}`,
 		`- Controls: ${game.controls}`,
-		`- Game only, without the arcade: ${toAbsoluteUrl(`/arcade/play/${game.slug}/`)}`,
+		`- Play directly: ${toAbsoluteUrl(`/arcade/play/${game.slug}/`)}`,
 		"",
 	]);
 
@@ -348,10 +348,10 @@ export function renderArcadeMarkdown() {
 	return joinLines([
 		"# Arcade",
 		"",
-		`> Games by ${siteConfig.author}, made for IATON, a hackathon with friends. All of them run in the browser.`,
+		`> ${siteConfig.author} made these browser games for IATON, a hackathon with friends.`,
 		"",
 		`- Canonical HTML: ${toAbsoluteUrl("/arcade")}`,
-		"- The HTML page is a 3D arcade room. The site runs on the first machine and each game runs on its own cabinet.",
+		"- Pick a cabinet to play. The blue machine takes you back to the page you came from.",
 		"",
 		...siteConfig.arcade.map(renderGame),
 	]);

@@ -335,15 +335,6 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	picks.forEach((pick, index) =>
 		pick.addEventListener("click", (event) => go(index, event.detail > 0), on),
 	);
-	for (const step of [-1, 1])
-		root
-			.querySelector(`[data-step="${step}"]`)
-			?.addEventListener(
-				"click",
-				(event) =>
-					go(at + step, event instanceof MouseEvent && event.detail > 0),
-				on,
-			);
 	root.addEventListener(
 		"click",
 		(event) => {
