@@ -20,6 +20,7 @@ function audio() {
 	return context;
 }
 
+// Effect levels target the loudest 100 ms of Wiz’s strong bubble cues (about -24 dBFS RMS).
 type Note = {
 	from: number;
 	to?: number;
@@ -64,29 +65,29 @@ export function toggleMuted() {
 /** A metal token: bright partials that do not line up, then the rattle inside. */
 export const coin = () =>
 	notes([
-		{ from: 3120, length: 0.22, gain: 0.05 },
-		{ from: 4710, length: 0.16, gain: 0.03 },
-		{ from: 2380, at: 0.09, length: 0.2, gain: 0.05 },
-		{ from: 1890, at: 0.19, length: 0.09, gain: 0.035, type: "triangle" },
-		{ from: 1420, at: 0.27, length: 0.08, gain: 0.03, type: "triangle" },
+		{ from: 3120, length: 0.22, gain: 0.165 },
+		{ from: 4710, length: 0.16, gain: 0.09 },
+		{ from: 2380, at: 0.09, length: 0.2, gain: 0.165 },
+		{ from: 1890, at: 0.19, length: 0.09, gain: 0.105, type: "triangle" },
+		{ from: 1420, at: 0.27, length: 0.08, gain: 0.09, type: "triangle" },
 	]);
 
 export const step = () =>
 	notes([
-		{ from: 190, to: 70, length: 0.07, gain: 0.09 },
-		{ from: 170, to: 60, at: 0.2, length: 0.07, gain: 0.07 },
+		{ from: 190, to: 70, length: 0.105, gain: 0.31 },
+		{ from: 170, to: 60, at: 0.2, length: 0.105, gain: 0.25 },
 	]);
 
 export const powerOn = () =>
 	notes([
-		{ from: 60, to: 95, length: 0.18, gain: 0.14, type: "triangle" },
-		{ from: 500, to: 7800, at: 0.03, length: 0.35, gain: 0.012 },
+		{ from: 60, to: 95, length: 0.18, gain: 0.27, type: "triangle" },
+		{ from: 500, to: 7800, at: 0.03, length: 0.35, gain: 0.055 },
 	]);
 
 export const powerOff = () =>
 	notes([
-		{ from: 6200, to: 180, length: 0.22, gain: 0.014 },
-		{ from: 90, to: 45, length: 0.14, gain: 0.12, type: "triangle" },
+		{ from: 6200, to: 180, length: 0.22, gain: 0.08 },
+		{ from: 90, to: 45, length: 0.14, gain: 0.31, type: "triangle" },
 	]);
 
 const scale = [523, 587, 659, 784, 880, 1047, 1175, 1319];
@@ -115,7 +116,7 @@ export function murmur() {
 					from: scale[root + Math.floor(Math.random() * 5)],
 					at: i * beat,
 					length: beat * 1.2,
-					gain: 0.012,
+					gain: 0.15,
 					type: "square" as const,
 				})),
 				pan,

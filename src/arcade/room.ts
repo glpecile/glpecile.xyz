@@ -105,6 +105,38 @@ function paintedTexture(
 	return texture;
 }
 
+// Bake the small metalwork once for all six cabinets and their reflections.
+const coinDoor = () =>
+	paintedTexture(256, 320, (ctx) => {
+		ctx.fillStyle = "#101218";
+		ctx.fillRect(0, 0, 256, 320);
+		ctx.fillStyle = "#606777";
+		ctx.fillRect(6, 6, 244, 308);
+		ctx.fillStyle = "#2c303b";
+		ctx.fillRect(10, 10, 236, 300);
+		for (const x of [28, 228])
+			for (const y of [28, 292]) {
+				ctx.fillStyle = "#a3aab6";
+				ctx.beginPath();
+				ctx.arc(x, y, 6, 0, Math.PI * 2);
+				ctx.fill();
+				ctx.fillStyle = "#17181c";
+				ctx.fillRect(x - 4, y - 1, 8, 2);
+			}
+		for (const x of [48, 152]) {
+			ctx.fillStyle = "#11141b";
+			ctx.fillRect(x, 44, 56, 98);
+			ctx.fillStyle = "#79808b";
+			ctx.fillRect(x + 8, 109, 40, 12);
+		}
+		ctx.fillStyle = "#606777";
+		ctx.fillRect(70, 192, 116, 84);
+		ctx.fillStyle = "#11141b";
+		ctx.fillRect(76, 198, 104, 72);
+		ctx.fillStyle = "#343948";
+		ctx.fillRect(80, 204, 96, 40);
+	});
+
 const granite = () =>
 	paintedTexture(256, 256, (ctx) => {
 		const tones = ["#525875", "#22263f"];
@@ -341,6 +373,7 @@ export function createRoom(
 	fan.add(hub);
 	add(fan, SPACING * 2.6, 2.86, 2.2);
 
+	textures.set("coinDoor", coinDoor());
 	const label = insertToken();
 	const cabinets: Cabinet[] = slugs.map((slug, index) => {
 		const cabinet = buildCabinet(slug, art);
@@ -409,7 +442,6 @@ export function createRoom(
 		type: HalfFloatType,
 		minFilter: NearestFilter,
 		magFilter: NearestFilter,
-		samples: 4,
 	});
 	const post = new ShaderMaterial({
 		depthTest: false,
@@ -442,7 +474,7 @@ export function createRoom(
 				color = pow(max(color, 0.0), vec3(1.0 / 2.2));
 				float edge = length((vUv - 0.5) * vec2(1.1, 0.9));
 				color *= 1.0 - 0.42 * smoothstep(0.35, 0.8, edge);
-				color = floor(color * 22.0 + bayer(gl_FragCoord.xy)) / 22.0;
+				color = floor(color * 48.0 + bayer(gl_FragCoord.xy)) / 48.0;
 				gl_FragColor = vec4(color, 1.0);
 			}`,
 	});
@@ -680,7 +712,8 @@ export function createRoom(
 		width = canvas.clientWidth;
 		height = canvas.clientHeight;
 		rects = slugs.map((_, index) => rectOf(index));
-		const pixel = Math.max(2, Math.ceil(Math.sqrt((width * height) / 320000)));
+		// Preserve a CSS pixel per sample on smaller screens and cap GPU work on large displays.
+		const pixel = Math.max(1, Math.sqrt((width * height) / 560000));
 		const [w, h] = [Math.ceil(width / pixel), Math.ceil(height / pixel)];
 		renderer.setSize(w, h, false);
 		target.setSize(w, h);

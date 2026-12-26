@@ -9,6 +9,7 @@ import {
 	Mesh,
 	MeshBasicMaterial,
 	MeshLambertMaterial,
+	MeshPhongMaterial,
 	NearestFilter,
 	NoBlending,
 	PlaneGeometry,
@@ -102,7 +103,6 @@ function strip(
 	from: readonly [number, number],
 	to: readonly [number, number],
 	material: MeshLambertMaterial | MeshBasicMaterial,
-	inset = 0.025,
 ) {
 	const dz = to[0] - from[0];
 	const dy = to[1] - from[1];
@@ -110,7 +110,7 @@ function strip(
 	const mesh = new Mesh(new PlaneGeometry(WIDTH - 0.04, length), material);
 	mesh.rotation.x = Math.atan2(dz, dy);
 	mesh.position.set(0, (from[1] + to[1]) / 2, (from[0] + to[0]) / 2);
-	mesh.translateZ(-inset);
+
 	return mesh;
 }
 
@@ -316,7 +316,9 @@ function sideGeometry(flip: boolean): BufferGeometry {
 	const shape = new Shape(profile.map(([z, y]) => new Vector2(z, y)));
 	const geometry = new ExtrudeGeometry(shape, {
 		depth: 0.028,
-		bevelEnabled: false,
+		bevelThickness: 0.004,
+		bevelSize: 0.004,
+		bevelSegments: 2,
 	});
 	const uv = geometry.getAttribute("uv");
 	const at = geometry.getAttribute("position");
@@ -342,57 +344,74 @@ export function buildCabinet(slug: string, art: ArtLoader): Cabinet {
 	right.position.x = WIDTH / 2;
 	group.add(left, right);
 
-	const paintOf = [
-		undefined,
-		body,
-		ink,
-		trim,
-		ink,
-		ink,
-		ink,
-		undefined,
-		body,
-		body,
-	];
-	paintOf.forEach((material, index) => {
-		if (material)
-			group.add(strip(profile[index], profile[index + 1], material));
-	});
-	const marquee = strip(
-		profile[7],
-		profile[8],
-		new MeshBasicMaterial({ map: art(`marquee-${slug}`) }),
-		0.012,
+	// Adjacent faces share their inset corners so the joints stay closed at oblique angles.
+	const faces = [
+		[0.315, 0],
+		[0.315, 0.76],
+		[0.475, 0.82],
+		[0.475, 0.88],
+		[0.215, 0.96],
+		[0.099, 1.59],
+		[0.358, 1.6],
+		[0.358, 1.91],
+		profile[9],
+		profile[10],
+	] as const;
+	const marquee = new MeshBasicMaterial({ map: art(`marquee-${slug}`) });
+	[body, ink, trim, ink, ink, ink, marquee, body, body].forEach(
+		(material, index) => {
+			group.add(strip(faces[index], faces[index + 1], material));
+		},
 	);
-	group.add(marquee);
 
 	group.add(box([WIDTH - 0.05, 1.8, 0.42], [0, 1, -0.17], ink));
 
-	const steel = lambert(0x4a4d55);
-	group.add(box([0.3, 0.36, 0.02], [0, 0.38, 0.325], steel));
-	const slot = box([0.045, 0.06, 0.012], [-0.06, 0.47, 0.34], glow(0xff7a2f));
-	group.add(slot);
-	group.add(box([0.045, 0.06, 0.012], [0.06, 0.47, 0.34], glow(0xff7a2f)));
-	group.add(box([0.12, 0.08, 0.014], [0, 0.28, 0.338], lambert(0x17181c)));
+	const steel = lambert(0x929aa7);
+	const door = new Mesh(
+		new PlaneGeometry(0.32, 0.4),
+		new MeshLambertMaterial({ map: art("coinDoor") }),
+	);
+	door.position.set(0, 0.39, 0.323);
+	group.add(door);
+	const lamp = glow(0xff893d);
+	function coinSlot(x: number) {
+		const light = box([0.048, 0.056, 0.012], [x, 0.5, 0.33], lamp);
+		group.add(light, box([0.009, 0.037, 0.006], [x, 0.5, 0.338], ink));
+		return light;
+	}
+	const slot = coinSlot(-0.065);
+	coinSlot(0.065);
+	group.add(box([WIDTH - 0.05, 0.06, 0.024], [0, 0.04, 0.32], ink));
+	for (const y of [1.6, 1.91])
+		group.add(box([WIDTH - 0.05, 0.018, 0.024], [0, y, 0.36], ink));
 
 	const deck = new Group();
-	deck.position.set(0, 0.94, 0.36);
+	deck.position.set(0, 0.92, 0.345);
 	deck.rotation.x = Math.atan2(0.08, 0.26);
+	const glossy = (color: number) =>
+		new MeshPhongMaterial({ color, shininess: 28, specular: 0x9a9a9a });
+	const collar = new CylinderGeometry(0.039, 0.045, 0.012, 20);
+	const socket = new Mesh(collar, body);
+	socket.position.set(-0.24, 0.006, 0);
+	deck.add(socket);
 	const stick = new Mesh(new CylinderGeometry(0.009, 0.009, 0.09, 6), steel);
 	stick.position.set(-0.24, 0.045, 0);
 	const knob = new Mesh(
-		new SphereGeometry(0.03, 10, 8),
-		lambert(paint.buttons[0]),
+		new SphereGeometry(0.035, 20, 14),
+		glossy(paint.buttons[0]),
 	);
 	knob.position.set(-0.24, 0.1, 0);
 	deck.add(stick, knob);
 	paint.buttons.forEach((color, index) => {
 		const button = new Mesh(
-			new CylinderGeometry(0.026, 0.03, 0.022, 10),
-			lambert(color),
+			new CylinderGeometry(0.027, 0.032, 0.018, 20),
+			glossy(color),
 		);
-		button.position.set(0.06 + index * 0.09, 0.006, index % 2 ? -0.03 : 0.01);
-		deck.add(button);
+		const ring = new Mesh(collar, body);
+		ring.position.set(0.06 + index * 0.095, 0.006, index % 2 ? -0.03 : 0.01);
+		button.position.copy(ring.position);
+		button.position.y = 0.02;
+		deck.add(ring, button);
 	});
 	group.add(deck);
 
@@ -429,7 +448,7 @@ export function buildCabinet(slug: string, art: ArtLoader): Cabinet {
 		resize(aspect) {
 			const w = Math.min(0.74, 0.52 * aspect);
 			screen.scale.set(w, w / aspect, 1);
-			frame.scale.set(w + 0.012, w / aspect + 0.012, 1);
+			frame.scale.set(w + 0.022, w / aspect + 0.022, 1);
 			uniforms.aspect.value = aspect;
 		},
 	};
