@@ -1,2 +1,6 @@
-/** The arcade token: a coin with Wiz's hat on it. */
-export const token = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="hsl(var(--card))" stroke="hsl(var(--foreground) / 0.35)"/><circle cx="12" cy="12" r="8.7" fill="none" stroke="hsl(var(--foreground) / 0.25)" stroke-width=".8" stroke-dasharray="1 1.28"/><path fill="hsl(var(--link))" d="M5.6 15.6q1.9-1 3.6-1.2l1.9-5.5q.6-1.7 2.3-1.3l2.9.8-2 .8 1.2 5.2q1.7.3 2.9 1.2-2.6 1.6-6.4 1.6t-6.4-1.6z"/></svg>`;
+export const token = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <path fill="var(--coin-edge, hsl(var(--heading)))" d="M5 0h6v1h2v1h1v1h1v2h1v6h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z"/>
+  <path fill="var(--coin-face, hsl(var(--card)))" d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2z"/>
+  <path fill="var(--coin-edge, hsl(var(--heading)))" d="M7 4h2v7h2v1H5v-1h2V7H5V6h1V5h1z"/>
+  <path fill="#fff" d="M5 2h4v1H5zM3 3h2v1H4v2H3z"/>
+</svg>`;
