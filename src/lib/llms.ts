@@ -247,7 +247,7 @@ export function renderWorkMarkdown() {
 			? siteConfig.projects.map(renderProjectEntry)
 			: ["No projects yet."]),
 		"",
-		"## Open source contributions",
+		"## Some open source contributions",
 		"",
 		...siteConfig.contributions.map(
 			({ name, url, pr, summary, article }) =>
