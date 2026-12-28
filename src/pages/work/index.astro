@@ -33,14 +33,14 @@ const cvFileName = cvDownloadName();
 
 <SiteLayout
 	title="Work"
-	description="Work history, projects, skills, education, languages, certificates, and a downloadable CV."
+	description="Work history, projects, open source contributions, skills, education, languages, certificates, and a downloadable CV."
 	path="/work"
 	previewPath="/work/preview"
 >
 	<section class="space-y-5">
 		<PageIntro
 			title="Work experience."
-			description="+ projects, skills, education & certificates."
+			description="+ projects, open source, skills, education & certificates."
 		/>
 
 		<div class="space-y-2" data-reveal>
@@ -139,6 +139,62 @@ const cvFileName = cvDownloadName();
 				))}
 			</ol>
 		)}
+	</section>
+
+	<section class="space-y-4" data-reveal>
+		<SectionLabel
+			label="open source contributions"
+			count={siteConfig.contributions.length}
+		/>
+		<ul class="space-y-5">
+			{siteConfig.contributions.map(({ name, url, pr, summary, article }) => (
+				<li data-tui-row>
+					<a
+						href={url}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="group grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 no-underline"
+					>
+						<svg
+							aria-hidden="true"
+							viewBox="0 0 16 16"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.5"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							class="mt-1 size-4 text-tone-soft group-hover:text-link group-focus-visible:text-link"
+						>
+							<circle cx="3" cy="3" r="1.75" />
+							<circle cx="3" cy="13" r="1.75" />
+							<circle cx="13" cy="13" r="1.75" />
+							<path d="M3 4.75v6.5M13 11.25V6a3 3 0 0 0-3-3H8m2-2L8 3l2 2" />
+						</svg>
+						<span class="flex flex-wrap items-baseline gap-x-3">
+							<span class="font-[575]">{name}</span>
+							<span
+								aria-hidden="true"
+								class="hidden flex-1 -translate-y-1 border-b border-dashed border-border sm:block"
+							></span>
+							<span class="ml-auto font-mono text-xs text-tone-soft group-hover:text-link group-focus-visible:text-link">
+								<span class="sr-only">pull request </span>#{pr}
+							</span>
+						</span>
+						<span class="col-start-2 text-sm leading-6 text-tone-soft">
+							{summary}
+						</span>
+					</a>
+					{article && (
+						<a
+							class="site-link ml-7 inline-block text-sm leading-6"
+							href={article}
+						>
+							How the rubber band works
+						</a>
+					)}
+				</li>
+			))}
+		</ul>
 	</section>
 
 	<div class="absolute">

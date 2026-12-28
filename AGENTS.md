@@ -14,7 +14,7 @@ Project-specific guidance for working in this repo.
 
 ## Gotchas
 
-- Assume the user is already running a dev server. Do not start another one unless they explicitly ask. To check rendered output, ask the user for its port.
+- For visual checks, reuse a running dev server for this checkout if available. Otherwise start one with `bun run dev`, read the port from its output, and stop only the server you started when finished. Do not ask the user for a port or permission to start it.
 - Always run code validation after making changes. Commands: `bun run check` (astro type check, after any `.astro` or content-schema change), `bun run lint` (oxlint with `.oxlintrc.json`, and `oxfmt --check`), `bun run test` (unit tests) and `bun run build` (production build).
 - Unit tests are colocated as `src/**/*.test.ts` and run with `bun test`, which resolves the `@/*` and `#config/*` aliases from `tsconfig.json`. Import from `bun:test`, and swap globals with `src/lib/test-globals.ts`, since bun has no `vi.stubGlobal`. Add tests for new pure helpers in `src/lib/`.
 - Content collections are defined in `src/content.config.ts`. Posts live in `src/content/{blog,projects}/` as MDX with kebab-case slugs.

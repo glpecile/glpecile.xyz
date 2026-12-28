@@ -144,7 +144,7 @@ export function renderLlmsTxt(posts: BlogPost[]) {
 		"## Portfolio",
 		"",
 		`- [Home](${toAbsoluteUrl(getMarkdownPath("/"))}): Short profile, featured work, recent writing, and public links`,
-		`- [Work](${toAbsoluteUrl(getMarkdownPath("/work"))}): Full work history, education, certificates, and the CV download link`,
+		`- [Work](${toAbsoluteUrl(getMarkdownPath("/work"))}): Full work history, projects, open source contributions, education, certificates, and the CV download link`,
 		`- [Films](${toAbsoluteUrl(getMarkdownPath("/films"))}): Recently watched films from Letterboxd`,
 		`- [Arcade](${toAbsoluteUrl(getMarkdownPath("/arcade"))}): Browser games made for a hackathon with friends, with play links`,
 		`- [CV PDF](${toAbsoluteUrl(siteConfig.cv.href)}): Downloadable resume PDF generated from the same work page data; prefer the work markdown link for text extraction`,
@@ -230,7 +230,7 @@ export function renderWorkMarkdown() {
 	return joinLines([
 		"# Work",
 		"",
-		`> Work history, education, certificates, and CV for ${siteConfig.author}.`,
+		`> Work history, projects, open source contributions, education, certificates, and CV for ${siteConfig.author}.`,
 		"",
 		`- Canonical HTML: ${toAbsoluteUrl("/work")}`,
 		`- CV PDF: ${toAbsoluteUrl(siteConfig.cv.href)}`,
@@ -246,6 +246,13 @@ export function renderWorkMarkdown() {
 		...(siteConfig.projects.length > 0
 			? siteConfig.projects.map(renderProjectEntry)
 			: ["No projects yet."]),
+		"",
+		"## Open source contributions",
+		"",
+		...siteConfig.contributions.map(
+			({ name, url, pr, summary, article }) =>
+				`- [${name} #${pr}](${url}) — ${summary}${article ? ` [How the rubber band works](${toAbsoluteUrl(article)})` : ""}`,
+		),
 		"",
 		"## Skills",
 		"",

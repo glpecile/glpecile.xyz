@@ -385,6 +385,35 @@ export const siteConfig = {
 			controls: "mouse, keyboard or touch",
 		},
 	] satisfies ArcadeGame[],
+	// Only include pull requests merged upstream.
+	contributions: [
+		{
+			name: "Nitro UI",
+			repo: "margelo/nitro-ui",
+			pr: 1621,
+			summary:
+				"Fixed an Android crash when rotating the screen or switching themes.",
+		},
+		{
+			name: "React Native Bottom Sheet",
+			repo: "software-mansion/react-native-bottom-sheet",
+			pr: 141,
+			summary:
+				"Added a rubber-band effect when dragging a sheet past its highest snap point.",
+			article: "/blog/shinobu",
+		},
+		{
+			name: "react-map-gl",
+			repo: "visgl/react-map-gl",
+			pr: 2521,
+			summary:
+				"Restored the missing Mapbox search styles in the geocoder example.",
+		},
+	].map(({ repo, pr, ...entry }) => ({
+		...entry,
+		pr,
+		url: `https://github.com/${repo}/pull/${pr}`,
+	})),
 	skills: [
 		{
 			category: "Frontend & UI",
