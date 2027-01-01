@@ -7,7 +7,7 @@ import { Component, Suspense, useState, type ReactNode } from "react";
 import { TextMorph } from "torph/react";
 
 import type { FilmWithBlur } from "@/lib/blur";
-import type { LetterboxdFilm } from "@/lib/letterboxd";
+import { type LetterboxdFilm, resizePoster } from "@/lib/letterboxd";
 import { textMorphOptions } from "@/lib/text-morph";
 import { cn } from "@/lib/utils";
 
@@ -74,6 +74,11 @@ const groupFilmsByMonth = <T extends LetterboxdFilm>(filmList: T[]) => {
 	return groups;
 };
 
+const posterSrcSet = (url: string) => {
+	const small = resizePoster(url, "0-300-0-450");
+	return small ? `${small} 300w, ${url} 600w` : undefined;
+};
+
 // Raw Letterboxd poster URL in both the build-time and runtime render, backed
 // by the same inline blur. Matching the `src` lets the browser reuse the loaded
 // image when the island hydrates, so there is no reload flash. (The runtime
@@ -82,12 +87,16 @@ const groupFilmsByMonth = <T extends LetterboxdFilm>(filmList: T[]) => {
 // on hover like a focused one.
 const Poster = ({
 	film,
+	sizes,
 	className,
 }: {
 	film: FilmWithBlur;
+	sizes: string;
 	className: string;
 }) => (
 	<img
+		sizes={sizes}
+		srcSet={posterSrcSet(film.image)}
 		src={film.image}
 		alt=""
 		width={300}
@@ -114,6 +123,7 @@ const FilmGrid = ({ films }: { films: FilmWithBlur[] }) => (
 					{film.image ? (
 						<Poster
 							film={film}
+							sizes="(min-width: 48rem) 144px, (min-width: 40rem) 30vw, calc(50vw - 2rem)"
 							className="w-full group-active:scale-[0.97] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-(--ease-reveal) motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:rotate-(--tilt)"
 						/>
 					) : (
@@ -165,7 +175,7 @@ const FilmTimeline = ({
 										aria-hidden="true"
 										className="block shrink-0"
 									>
-										<Poster film={film} className="w-16 sm:w-20" />
+										<Poster film={film} sizes="80px" className="w-16 sm:w-20" />
 									</a>
 								)}
 								<div className="flex-1">
