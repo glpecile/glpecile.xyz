@@ -3,7 +3,6 @@ import * as React from "react";
 import {
 	GeolocateControl,
 	Layer,
-	default as MapGL,
 	type MapRef,
 	Marker,
 	Source,
@@ -19,13 +18,13 @@ import {
 	labelMapCanvas,
 	MapFrame,
 	MapTokenGate,
+	SiteMap,
 } from "@/components/map/map-frame";
 import {
 	type GeocodeFeature,
 	searchPlaces,
 } from "@/components/map/search-demo";
 import { useSiteTheme } from "@/components/map/use-site-theme";
-import { mapboxToken } from "@/lib/mapbox";
 
 const initialViewState = {
 	longitude: -58.38,
@@ -165,17 +164,9 @@ export function GrandFinaleDemo() {
 
 				{/* Map */}
 				<div className="p-4">
-					<MapGL
+					<SiteMap
 						ref={mapRef}
-						mapboxAccessToken={mapboxToken}
 						initialViewState={initialViewState}
-						mapStyle={
-							theme === "dark"
-								? "mapbox://styles/mapbox/dark-v11"
-								: "mapbox://styles/mapbox/light-v11"
-						}
-						interactiveLayerIds={[]}
-						attributionControl={false}
 						onLoad={(event) => {
 							labelMapCanvas(
 								event.target,
@@ -250,7 +241,7 @@ export function GrandFinaleDemo() {
 								});
 							}}
 						/>
-					</MapGL>
+					</SiteMap>
 				</div>
 
 				{/* Controls */}

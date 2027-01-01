@@ -1,11 +1,11 @@
 import * as React from "react";
-import { default as MapGL, type MapRef, Marker } from "react-map-gl/mapbox";
+import { type MapRef, Marker } from "react-map-gl/mapbox";
 import {
 	labelMapCanvas,
 	MapFrame,
 	MapTokenGate,
+	SiteMap,
 } from "@/components/map/map-frame";
-import { useSiteTheme } from "@/components/map/use-site-theme";
 import { mapboxToken } from "@/lib/mapbox";
 
 const initialViewState = {
@@ -50,7 +50,6 @@ export const searchPlaces = async (
 };
 
 export function SearchDemo() {
-	const theme = useSiteTheme();
 	const mapRef = React.useRef<MapRef>(null);
 	const [query, setQuery] = React.useState("");
 	const [results, setResults] = React.useState<GeocodeFeature[]>([]);
@@ -138,17 +137,9 @@ export function SearchDemo() {
 						</ul>
 					) : null}
 				</div>
-				<MapGL
+				<SiteMap
 					ref={mapRef}
-					mapboxAccessToken={mapboxToken}
 					initialViewState={initialViewState}
-					mapStyle={
-						theme === "dark"
-							? "mapbox://styles/mapbox/dark-v11"
-							: "mapbox://styles/mapbox/light-v11"
-					}
-					interactiveLayerIds={[]}
-					attributionControl={false}
 					onLoad={(event) => labelMapCanvas(event.target, "Geocoding search")}
 					style={{ width: "100%", height: 380 }}
 				>
@@ -166,7 +157,7 @@ export function SearchDemo() {
 							</span>
 						</Marker>
 					) : null}
-				</MapGL>
+				</SiteMap>
 			</MapFrame>
 		</MapTokenGate>
 	);

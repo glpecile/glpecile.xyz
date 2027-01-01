@@ -116,7 +116,12 @@ const introExtra = `Jump with ${navShortcutCopy}.<span class="block">Move throug
 		</p>
 
 		<div>
-			<FilmListLoader client:load limit={4} layout="grid" films={latestFilms} />
+			<FilmListLoader
+				client:visible={{ rootMargin: "300px" }}
+				limit={4}
+				layout="grid"
+				films={latestFilms}
+			/>
 		</div>
 
 		<MoreLink href="/films" label="all films" />
