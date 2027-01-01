@@ -127,11 +127,12 @@ const headings = Astro.props.headings.filter(
 		});
 
 		// Smooth-scroll to sections on click; stays instant under reduced motion.
+		// The keyboard follows the link natively, which also moves the tab position.
 		links.forEach((link, index) => {
 			link.addEventListener("click", (event) => {
 				const target = targets[index];
 
-				if (!target) {
+				if (!target || event.detail === 0) {
 					return;
 				}
 
