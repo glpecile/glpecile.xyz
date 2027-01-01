@@ -1,19 +1,13 @@
 import type * as GeoJSONTypes from "geojson";
 import * as React from "react";
-import {
-	Layer,
-	default as MapGL,
-	type MapRef,
-	Marker,
-	Source,
-} from "react-map-gl/mapbox";
+import { Layer, type MapRef, Marker, Source } from "react-map-gl/mapbox";
 import {
 	labelMapCanvas,
 	MapFrame,
 	MapTokenGate,
+	SiteMap,
 } from "@/components/map/map-frame";
 import { useSiteTheme } from "@/components/map/use-site-theme";
-import { mapboxToken } from "@/lib/mapbox";
 
 export const STEPS = 64;
 export const EARTH_RADIUS_KM = 6371;
@@ -156,17 +150,9 @@ export function CircleDemo() {
 		<MapTokenGate>
 			<MapFrame label="react-map-gl · geojson circle">
 				<div className="p-4">
-					<MapGL
+					<SiteMap
 						ref={mapRef}
-						mapboxAccessToken={mapboxToken}
 						initialViewState={initialViewState}
-						mapStyle={
-							theme === "dark"
-								? "mapbox://styles/mapbox/dark-v11"
-								: "mapbox://styles/mapbox/light-v11"
-						}
-						interactiveLayerIds={[]}
-						attributionControl={false}
 						onLoad={(event) => {
 							labelMapCanvas(event.target, "GeoJSON circle over Buenos Aires");
 							setMapReady(true);
@@ -203,7 +189,7 @@ export function CircleDemo() {
 								●
 							</span>
 						</Marker>
-					</MapGL>
+					</SiteMap>
 				</div>
 				<div className="flex items-center gap-3 px-4 py-3 font-mono text-xs text-tone-soft">
 					<label htmlFor="circle-radius" className="shrink-0">

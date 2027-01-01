@@ -1,7 +1,29 @@
+import { createRoot } from "react-dom/client";
 import { toast } from "sonner";
 
-/** Shows a pill toast that greets the visitor; a click on the pill dismisses it. */
-export const sayHello = () =>
+import { Toaster } from "@/components/ui/sonner";
+
+let host: HTMLElement | undefined;
+
+/** Adds the empty toast region to the page, once per page. */
+export function mountToaster() {
+	if (host?.isConnected) return;
+	host = document.createElement("div");
+	document.body.append(host);
+	const root = createRoot(host);
+	root.render(<Toaster position="bottom-center" />);
+	document.addEventListener(
+		"astro:before-swap",
+		() => {
+			toast.dismiss();
+			root.unmount();
+		},
+		{ once: true },
+	);
+}
+
+/** Shows a pill toast that greets the visitor; a click on the pill dismisses it. Call `mountToaster` first. */
+export function sayHello() {
 	toast.custom(
 		(id) => (
 			<button
@@ -22,3 +44,4 @@ export const sayHello = () =>
 			className: "group/toast flex w-full justify-center",
 		},
 	);
+}

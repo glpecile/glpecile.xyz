@@ -1,12 +1,11 @@
 import * as React from "react";
-import { default as MapGL, type MapRef, Marker } from "react-map-gl/mapbox";
+import { type MapRef, Marker } from "react-map-gl/mapbox";
 import {
 	labelMapCanvas,
 	MapFrame,
 	MapTokenGate,
+	SiteMap,
 } from "@/components/map/map-frame";
-import { useSiteTheme } from "@/components/map/use-site-theme";
-import { mapboxToken } from "@/lib/mapbox";
 
 type Place = {
 	id: string;
@@ -77,7 +76,6 @@ const initialViewState = {
 };
 
 export function FlyToDemo() {
-	const theme = useSiteTheme();
 	const mapRef = React.useRef<MapRef>(null);
 	const [activeId, setActiveId] = React.useState<string | null>(null);
 
@@ -95,17 +93,9 @@ export function FlyToDemo() {
 	return (
 		<MapTokenGate>
 			<MapFrame label="react-map-gl · flyTo">
-				<MapGL
+				<SiteMap
 					ref={mapRef}
-					mapboxAccessToken={mapboxToken}
 					initialViewState={initialViewState}
-					mapStyle={
-						theme === "dark"
-							? "mapbox://styles/mapbox/dark-v11"
-							: "mapbox://styles/mapbox/light-v11"
-					}
-					interactiveLayerIds={[]}
-					attributionControl={false}
 					onLoad={(event) =>
 						labelMapCanvas(event.target, "Seven wonders of the world")
 					}
@@ -131,7 +121,7 @@ export function FlyToDemo() {
 							</span>
 						</Marker>
 					))}
-				</MapGL>
+				</SiteMap>
 				<ul className="m-0 list-none divide-y divide-[hsl(var(--tone-faint)/0.18)] border-t border-border p-0 font-mono text-xs">
 					{places.map((place) => {
 						const isActive = activeId === place.id;

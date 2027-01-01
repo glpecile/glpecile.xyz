@@ -37,7 +37,7 @@ const themeItems = siteConfig.shortcuts.theme;
 				</ThemeSwitch.Option>
 			))}
 		</ThemeSwitch>
-		<MobileDrawer menu="footer" client:load />
+		<MobileDrawer menu="footer" client:media="(width < 40rem)" />
 	</div>
 </footer>
 

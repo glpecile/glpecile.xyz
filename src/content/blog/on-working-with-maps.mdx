@@ -132,7 +132,7 @@ keeps it alive.
 
 Try it. Pick a place. Watch the camera decide to be elsewhere:
 
-<FlyToDemo client:only="react" />
+<FlyToDemo client:visible={{ rootMargin: "300px" }} />
 
 It's worth saying out loud what just happened. The map _responded_ to a click
 that wasn't on the map. The list and the map don't know about each other — the
@@ -175,7 +175,7 @@ you'll be tempted to call it on mount so the map "just works". Don't. That's
 the _weird_. Let the crosshair sit there; the user will reach for it when they
 want to be found:
 
-<LocateDemo client:only="react" />
+<LocateDemo client:visible={{ rootMargin: "300px" }} />
 
 `trackUserLocation` keeps the marker pinned to the user as they move. That's
 the right default _once they've opted in_. Before that, it's surveillance
@@ -230,7 +230,7 @@ camera thrash, but because of the network races. A fast typist on a slow
 connection will out-type their own results, and you'll start flying to places
 they didn't mean:
 
-<SearchDemo client:only="react" />
+<SearchDemo client:visible={{ rootMargin: "300px" }} />
 
 ## Drawing shapes: GeoJSON circles and the radius problem
 
@@ -357,7 +357,7 @@ const theme = useSiteTheme();
 
 Drag the slider. The circle breathes:
 
-<CircleDemo client:only="react" />
+<CircleDemo client:visible={{ rootMargin: "300px" }} />
 
 This is the pattern I keep coming back to: React holds the state, GeoJSON is
 the shape, and the map just renders it. You're not animating the circle —
@@ -560,7 +560,7 @@ of expressing dynamic visual logic through paint expressions alone.
 
 Search a place. Drag the radius. Hit the crosshair.
 
-<GrandFinaleDemo client:only="react" />
+<GrandFinaleDemo client:visible={{ rootMargin: "300px" }} />
 
 Every pattern from this post — `flyTo`, geolocation, GeoJSON shapes, theme-aware
 colors — lives in that one map. Same camera. Same React state. Different things
