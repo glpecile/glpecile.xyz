@@ -22,6 +22,17 @@ type CfFetchInit = RequestInit & {
 	cf?: { cacheTtl?: number; cacheEverything?: boolean };
 };
 
+const POSTER_SIZE_PATTERN = /-0-\d+-0-\d+-crop\.jpg/;
+
+/** Poster sizes that the CDN serves, as they appear in the URL. */
+type PosterSize = "0-35-0-52" | "0-300-0-450";
+
+/** Rewrites a poster URL to another size, or returns null without a size in it. */
+export const resizePoster = (url: string, size: PosterSize): string | null =>
+	POSTER_SIZE_PATTERN.test(url)
+		? url.replace(POSTER_SIZE_PATTERN, `-${size}-crop.jpg`)
+		: null;
+
 const EDGE_CACHE_TTL = 3600;
 
 const edgeFetch = (url: string, init: CfFetchInit = {}) => {

@@ -1,24 +1,12 @@
 import { Buffer } from "node:buffer";
 
-import type { LetterboxdFilm } from "@/lib/letterboxd";
-
-// Smallest resized poster variant Letterboxd's CDN serves; other
-// arbitrary sizes are rejected with a 403.
-const TINY_POSTER_SIZE = "0-35-0-52";
-
-const POSTER_SIZE_PATTERN = /-0-\d+-0-\d+-crop\.jpg/;
+import { type LetterboxdFilm, resizePoster } from "@/lib/letterboxd";
 
 export const toDataUri = (mime: string, data: Uint8Array): string =>
 	`data:${mime};base64,${Buffer.from(data).toString("base64")}`;
 
-/** Rewrites a Letterboxd poster URL to its tiny placeholder variant. */
-export const tinyPosterUrl = (url: string): string | null =>
-	POSTER_SIZE_PATTERN.test(url)
-		? url.replace(POSTER_SIZE_PATTERN, `-${TINY_POSTER_SIZE}-crop.jpg`)
-		: null;
-
 const createBlurPlaceholder = async (url: string): Promise<string | null> => {
-	const tinyUrl = tinyPosterUrl(url);
+	const tinyUrl = resizePoster(url, "0-35-0-52");
 	if (!tinyUrl) return null;
 
 	try {
