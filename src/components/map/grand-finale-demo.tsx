@@ -20,11 +20,9 @@ import {
 	MapTokenGate,
 	SiteMap,
 } from "@/components/map/map-frame";
-import {
-	type GeocodeFeature,
-	searchPlaces,
-} from "@/components/map/search-demo";
+import { PlaceSearch } from "@/components/map/place-search";
 import { useSiteTheme } from "@/components/map/use-site-theme";
+import type { GeocodeFeature } from "@/lib/geocode";
 
 const initialViewState = {
 	longitude: -58.38,
@@ -35,10 +33,6 @@ const initialViewState = {
 export function GrandFinaleDemo() {
 	const theme = useSiteTheme();
 	const mapRef = React.useRef<MapRef>(null);
-
-	const [query, setQuery] = React.useState("");
-	const [results, setResults] = React.useState<GeocodeFeature[]>([]);
-	const [showResults, setShowResults] = React.useState(false);
 
 	const [center, setCenter] = React.useState({
 		longitude: initialViewState.longitude,
@@ -51,33 +45,6 @@ export function GrandFinaleDemo() {
 		latitude: number;
 	} | null>(null);
 	const [mapReady, setMapReady] = React.useState(false);
-
-	const skipSearchRef = React.useRef(false);
-
-	React.useEffect(() => {
-		if (skipSearchRef.current) {
-			skipSearchRef.current = false;
-			return;
-		}
-
-		if (!query.trim()) {
-			return;
-		}
-
-		let cancelled = false;
-		const handle = window.setTimeout(async () => {
-			const features = await searchPlaces(query);
-			if (!cancelled) {
-				setResults(features);
-				setShowResults(true);
-			}
-		}, 250);
-
-		return () => {
-			cancelled = true;
-			window.clearTimeout(handle);
-		};
-	}, [query]);
 
 	const circleData = React.useMemo(
 		() =>
@@ -101,10 +68,6 @@ export function GrandFinaleDemo() {
 	}, [circleData, mapReady]);
 
 	const selectFeature = (feature: GeocodeFeature) => {
-		setResults([]);
-		setShowResults(false);
-		skipSearchRef.current = true;
-		setQuery(feature.place_name);
 		setSearchedLabel(feature.place_name);
 		setCenter({
 			longitude: feature.center[0],
@@ -122,45 +85,11 @@ export function GrandFinaleDemo() {
 	return (
 		<MapTokenGate>
 			<MapFrame label="react-map-gl · the whole thing">
-				{/* Search bar */}
-				<div className="relative border-b border-border bg-muted/30">
-					<div className="flex items-center gap-2 px-3 py-2 font-mono text-sm">
-						<span aria-hidden="true" className="text-tone-faint">
-							&gt;
-						</span>
-						<input
-							type="search"
-							placeholder="search a place, then adjust the radius…"
-							value={query}
-							onChange={(event) => {
-								const value = event.currentTarget.value;
-								setQuery(value);
-								if (!value.trim()) {
-									setResults([]);
-									setShowResults(false);
-									setSearchedLabel(null);
-								}
-							}}
-							aria-label="Search a location"
-							className="flex-1 bg-transparent font-mono text-sm text-tone-mid placeholder:text-tone-faint focus:outline-none"
-						/>
-					</div>
-					{showResults && results.length > 0 ? (
-						<ul className="absolute inset-x-0 top-full z-10 m-0 list-none border-y border-border bg-background p-0">
-							{results.map((feature) => (
-								<li key={feature.id} className="mt-0">
-									<button
-										type="button"
-										onClick={() => selectFeature(feature)}
-										className="block w-full px-4 py-2 text-left font-mono text-xs text-tone-soft hover:bg-muted hover:text-tone-mid"
-									>
-										{feature.place_name}
-									</button>
-								</li>
-							))}
-						</ul>
-					) : null}
-				</div>
+				<PlaceSearch
+					placeholder="search a place, then adjust the radius…"
+					onSelect={selectFeature}
+					onClear={() => setSearchedLabel(null)}
+				/>
 
 				{/* Map */}
 				<div className="p-4">
