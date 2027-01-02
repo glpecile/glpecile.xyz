@@ -4,6 +4,7 @@ import { door } from "./door";
 import { wirePad } from "./pad";
 import { createRoom, preload, type Rect, type Room } from "./room";
 import * as sound from "./sound";
+import { createVisit, type Visit } from "./visit";
 
 const HOLD = 700;
 /** Landscape leave button gutter in px. */
@@ -56,7 +57,10 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	const { pull } = door;
 	door.pull = false;
 	let at = Math.max(0, slugs.indexOf(location.hash.slice(1)));
-	let playing: { index: number; frame: HTMLIFrameElement } | undefined;
+	const visit = createVisit(({ name }) => (root.dataset.state = name));
+	const isIn = (name: Visit["name"]) => visit.now.name === name;
+	/** Whether the visit is still in the state that `move` returned. */
+	const isOn = (mine: Visit) => !signal.aborted && visit.now === mine;
 	let swiped = false;
 	let holdTimer = 0;
 	let ignoreEsc = false;
@@ -67,7 +71,7 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		delete leave.dataset.holding;
 	};
 	const startHold = () => {
-		if (root.dataset.state !== "playing" || holdTimer) return;
+		if (!isIn("playing") || holdTimer) return;
 		leave.dataset.holding = "";
 		holdTimer = window.setTimeout(() => {
 			stopHold();
@@ -113,14 +117,14 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 				right: block.offsetLeft + block.offsetWidth,
 			}),
 			onPick: (index) => {
-				if (swiped || root.dataset.state !== "walking") return;
+				if (swiped || !isIn("walking")) return;
 				if (index === at) act();
 				else go(index);
 			},
 			onStep: sound.step,
 		});
 	} catch {
-		root.dataset.state = "flat";
+		visit.move({ name: "flat" });
 		releaseDoor();
 		return;
 	}
@@ -145,7 +149,6 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	home.inert = true;
 	home.tabIndex = -1;
 	let homePath = door.from;
-	let leaving = false;
 	const restoreHome = () => {
 		if (!signal.aborted && homePath === door.from)
 			home.contentWindow?.scrollTo({ top: door.scroll, behavior: "instant" });
@@ -185,14 +188,14 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	}
 	function go(index: number, focus = true) {
 		const next = (index + slugs.length) % slugs.length;
-		if (next === at || root.dataset.state !== "walking") return;
+		if (next === at || !isIn("walking")) return;
 		show(next);
 		if (focus) focusAction();
 		room.stand(next);
 		sound.murmur();
 	}
 	function act() {
-		if (root.dataset.state !== "walking") return;
+		if (!isIn("walking")) return;
 		if (at === 0) back.click();
 		else void start(at);
 	}
@@ -204,9 +207,10 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	function route() {
 		if (location.pathname.replace(/\/+$/, "") !== "/arcade") return;
 		const index = slugs.indexOf(location.hash.slice(1));
-		if (playing?.index === index) return;
-		if (playing) quit();
-		if (index > 0) void play(index);
+		if (visit.game?.index === index) return;
+		if (isIn("leaving")) cancelExit();
+		quit();
+		if (index > 0 && isIn("walking")) void play(index);
 	}
 
 	function watchEscape(frame: HTMLIFrameElement) {
@@ -245,21 +249,20 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		const frame = makeFrame(touch ? "" : src, names[index]);
 		frame.style.visibility = "hidden";
 		frame.addEventListener("load", () => watchEscape(frame));
-		playing = { index, frame };
-		const mine = playing;
+		const game = { index, frame };
 		aimDeck(index);
-		root.dataset.state = "entering";
+		const entering = visit.move({ name: "entering", game });
 		find("playing").textContent = names[index];
 		sound.coin();
 		await room.insert(index);
-		if (playing !== mine) return;
+		if (!isOn(entering)) return;
 		sound.hush();
 		sound.powerOn();
 		frame.style.visibility = "";
 		room.attach(index, frame);
 		await room.enter(index);
-		if (playing !== mine) return;
-		root.dataset.state = "playing";
+		if (!isOn(entering)) return;
+		visit.move({ name: "playing", game });
 		frame.dataset.landed = "";
 		if (touch) frame.src = src;
 		home.hidden = true;
@@ -267,15 +270,14 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	}
 
 	function quit() {
-		if (!playing) return;
-		const { index, frame } = playing;
+		if (!visit.game) return;
+		const { index, frame } = visit.game;
 		stopHold();
 		letGo();
-		playing = undefined;
 		delete frame.dataset.landed;
 		delete home.dataset.landed;
 		home.hidden = false;
-		root.dataset.state = "walking";
+		visit.move({ name: "walking" });
 		room.stand(index);
 		sound.powerOff();
 		sound.murmur();
@@ -289,7 +291,7 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		);
 	}
 	function exitGame() {
-		if (root.dataset.state !== "playing") return;
+		if (!isIn("playing")) return;
 		const state = history.state as { arcadeFromRoom?: boolean } | null;
 		if (state?.arcadeFromRoom) history.back();
 		else {
@@ -298,41 +300,42 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		}
 	}
 
+	function cancelExit() {
+		visit.move({ name: "walking" });
+		delete home.dataset.landed;
+		released = true;
+		door.release();
+		room.stand(at);
+		sound.murmur();
+	}
 	door.exit = async (path, navSignal) => {
-		const aborted = () => signal.aborted || navSignal.aborted;
-		const rollback = () => {
-			if (signal.aborted) return;
-			leaving = false;
-			delete home.dataset.landed;
-			if (!playing && root.dataset.state === "home") {
-				root.dataset.state = "walking";
-				room.stand(at);
-				sound.murmur();
-			}
-		};
-		if (aborted()) return;
-		navSignal.addEventListener("abort", rollback, { once: true });
-		leaving = true;
-		if (playing) quit();
+		if (signal.aborted || navSignal.aborted) return;
+		quit();
 		sound.hush();
-		root.dataset.state = "home";
+		const leaving = visit.move({ name: "leaving" });
+		navSignal.addEventListener(
+			"abort",
+			() => {
+				if (isOn(leaving)) cancelExit();
+			},
+			{ once: true },
+		);
 		if (path !== homePath) {
 			homePath = path;
 			const ready = loaded(home);
 			home.src = path;
 			await Promise.race([ready, wait(1500)]);
 		} else restoreHome();
-		if (aborted()) return;
+		if (!isOn(leaving)) return;
 		show(0);
 		await room.enter(0);
-		if (aborted()) return;
+		if (!isOn(leaving)) return;
 		home.dataset.landed = "";
 		await paints();
-		if (aborted()) delete home.dataset.landed;
 	};
 
 	addEventListener("popstate", route, on);
-	const letGo = wirePad(pad, () => playing?.frame, signal);
+	const letGo = wirePad(pad, () => visit.game?.frame, signal);
 	const fit = () => {
 		letGo();
 		fitTicket();
@@ -368,7 +371,7 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 				else await document.documentElement.requestFullscreen?.();
 			} catch {}
 			syncFull();
-			playing?.frame.focus({ preventScroll: true });
+			visit.game?.frame.focus({ preventScroll: true });
 		},
 		on,
 	);
@@ -406,11 +409,11 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 		"keydown",
 		(event) => {
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
-			if (root.dataset.state === "playing") {
+			if (isIn("playing")) {
 				if (event.isTrusted && event.key === "Escape") startHold();
 				return;
 			}
-			if (root.dataset.state !== "walking") return;
+			if (!isIn("walking")) return;
 			if (event.key === "ArrowRight") go(at + 1);
 			else if (event.key === "ArrowLeft") go(at - 1);
 			else if (event.key === "Escape") {
@@ -498,48 +501,47 @@ async function open(root: HTMLElement, signal: AbortSignal) {
 	room.attach(0, home);
 
 	if (pull && at === 0) {
-		root.dataset.state = "home";
+		const arriving = visit.move({ name: "arriving" });
 		home.dataset.landed = "";
 		void room.enter(0, true);
 		const ready = await Promise.race([homeReady, wait(1500)]);
-		if (signal.aborted || leaving) return;
+		if (!isOn(arriving)) return;
 		if (!ready) {
 			delete home.dataset.landed;
 			room.stand(0, false, true);
 		}
 		await paints();
-		if (signal.aborted || leaving) return;
+		if (!isOn(arriving)) return;
 		releaseDoor();
 		if (ready) {
 			await paints();
-			if (signal.aborted || leaving) return;
+			if (!isOn(arriving)) return;
 			delete home.dataset.landed;
 			room.stand(0, true);
 		}
 		sound.powerOn();
 		await wait(250);
-		if (signal.aborted || leaving) return;
+		if (!isOn(arriving)) return;
 		sound.murmur();
 	} else {
 		releaseDoor();
 		room.stand(at);
 	}
-	if (root.dataset.state === "home" || !root.dataset.state)
-		root.dataset.state = "walking";
+	visit.move({ name: "walking" });
 	route();
 }
 
-let visit: AbortController | undefined;
+let session: AbortController | undefined;
 
 document.addEventListener("astro:before-swap", () => {
-	visit?.abort();
-	visit = undefined;
+	session?.abort();
+	session = undefined;
 });
 
 document.addEventListener("astro:page-load", () => {
 	const root = document.querySelector<HTMLElement>("[data-arcade]");
-	if (!root || visit || root.dataset.open !== undefined) return;
+	if (!root || session || root.dataset.open !== undefined) return;
 	root.dataset.open = "";
-	visit = new AbortController();
-	void open(root, visit.signal);
+	session = new AbortController();
+	void open(root, session.signal);
 });

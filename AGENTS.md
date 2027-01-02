@@ -49,6 +49,7 @@ Project-specific guidance for working in this repo.
 - The copies in `public/arcade/play` differ from the originals: Godot shells point at the shared engine, Piopio has no phone block and its touch buttons follow a sliding thumb, and 6° has no "needs a keyboard" notice. Apply these again after you copy a new build.
 - Check phone landscape at 292 px of height: Safari with its tab bar leaves no more than that. Keep buttons out of the side safe areas there: the Dynamic Island covers them, and simulator screenshots do not draw it.
 - Cloudflare rejects static files over 25 MiB. `seis/index.pck` is 24.8 MiB.
+- `src/arcade/visit.ts` holds the state of a visit and the allowed steps between states. `data-state` on the arcade root mirrors its name for the CSS. Add a state or a step there, and test it in `visit.test.ts`.
 - `#<slug>` in the URL means that game is on. Leaving a game goes back in history.
 - `public/arcade/play` holds built games. Oxlint and oxfmt skip it.
 
